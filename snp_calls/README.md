@@ -13,17 +13,18 @@ fastp v1.1.0
 bwa v2.3
 samtools v1.23
 picard v3.4.0
+```
 ---
 
 ### 1. Read trimming
 
 **📥 Inputs**
-• `R1`: Raw read pair 1
-• `R2`: Raw read pair 2
+• `R1`: raw read pair 1
+• `R2`: raw read pair 2
 
 **📥 Outputs**
-• `trimmed R1`: "trimmed/trimmed_${R1}"
-• `trimmed R2`: "trimmed/trimmed_${R2}"
+• `trimmed R1`: trimmed read pair 1
+• `trimmed R2`: trimmed read pair 2
 
 ⚙️ **Download RNA-seq datasets from NCBI**  
 ```
@@ -43,22 +44,52 @@ fastp \
 ### 2. Read alignment
 
 **📥 Inputs**
-• `trimmed R1`: "trimmed/trimmed_${R1}"
-• `trimmed R2`: "trimmed/trimmed_${R2}"
+• `trimmed R1`: trimmed read pair 1
+• `trimmed R2`: trimmed read pair 2
+• `reference.fa`: BlacSF5-v10.2.fasta (SF5 nuclear genome) + SF5_mito.fasta (SF5 mitochondrial genome)
 
 **📥 Outputs**
-• `trimmed R1`: "trimmed/trimmed_${R1}"
-• `trimmed R2`: "trimmed/trimmed_${R2}"
+• `*.bam`: alignment outputs
 
 ```
-# ${r1} = trimmed R1
-# ${r2} = trimmed R2
-bwa-mem2 mem -t "$THREADS" "$ref" "$r1" "$r2" 2> "$log" | \
-samtools sort -@ "$THREADS" -o "$bam" - 2>> "$log"
+bwa-mem2 index -p Bremia "$ref"
+bwa-mem2 mem -t "$THREADS" Bremia "$r1" "$r2" 2> "$log" | \
+samtools sort -@ "$THREADS" -o "$raw_bam" - 2>> "$log"
+samtools index -@ "$THREADS" "$raw_bam" 2>> "$log"
+```
 
-# 2. Index the BAM
-samtools index -@ "$THREADS" "$bam" 2>> "$log"
+### 3. Duplicate marking
 
-# 3. Generate statistics
-samtools flagstat -@ "$THREADS" "$bam" > "$stats" 2>> "$log"
+For merged bam files, the same read group was assigned to all reads, and this step was run. 
+
+**📥 Inputs**
+• `*.bam`: alignment outputs
+
+**📥 Outputs**
+• `*.dedup.sorted.bam`: deduplicated alignment outputs
+
+```
+picard MarkDuplicates \
+  I="$raw_bam" \
+  O="$dedup_bam" \
+  M="$dedup_metrics" \
+  CREATE_INDEX=true \
+  VALIDATION_STRINGENCY=SILENT \
+  2>> "$log"
+```
+
+### 4. SNP calling 
+
+**📥 Inputs**
+• `*.dedup.sorted.bam`: deduplicated alignment outputs
+• `reference.fa`: BlacSF5-v10.2.fasta (SF5 nuclear genome) + SF5_mito.fasta (SF5 mitochondrial genome)
+
+**📥 Outputs**
+• `*.vcf.gz`: variant calls
+
+```
+gatk HaplotypeCaller \
+    -R "$reference" \
+    -I "$dedup_bam" \
+    -O "${accession}.vcf.gz"
 ```
