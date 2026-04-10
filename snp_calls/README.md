@@ -24,7 +24,7 @@ picard v3.4.0
 • `trimmed R1`: trimmed read pair 1  
 • `trimmed R2`: trimmed read pair 2  
 
-⚙️ **Download RNA-seq datasets from NCBI**    
+⚙️ 
 ```
 out1="trimmed/trimmed_${R1}"
 out2="trimmed/trimmed_${R2}"
@@ -38,7 +38,7 @@ fastp \
   --cut_tail --cut_window_size 4 --cut_mean_quality 15 \
   --length_required 40
 ```
-
+---
 ### 2. Read alignment  
 
 **📥 Inputs**  
@@ -49,13 +49,14 @@ fastp \
 **📥 Outputs**  
 • `*.bam`: alignment outputs  
 
+⚙️ 
 ```
 bwa-mem2 index -p Bremia "$ref"
 bwa-mem2 mem -t "$THREADS" Bremia "$r1" "$r2" 2> "$log" | \
 samtools sort -@ "$THREADS" -o "$raw_bam" - 2>> "$log"
 samtools index -@ "$THREADS" "$raw_bam" 2>> "$log"
 ```
-
+---
 ### 3. Duplicate marking  
 
 For merged bam files, the same read group was assigned to all reads, and this step was run.   
@@ -65,7 +66,7 @@ For merged bam files, the same read group was assigned to all reads, and this st
 
 **📥 Outputs**  
 • `*.dedup.sorted.bam`: deduplicated alignment outputs  
-
+⚙️ 
 ```
 picard MarkDuplicates \
   I="$raw_bam" \
@@ -75,7 +76,7 @@ picard MarkDuplicates \
   VALIDATION_STRINGENCY=SILENT \
   2>> "$log"
 ```
-
+---
 ### 4. SNP calling   
 
 **📥 Inputs**  
@@ -84,10 +85,11 @@ picard MarkDuplicates \
 
 **📥 Outputs**  
 • `*.vcf.gz`: variant calls  
-
+⚙️ 
 ```
 gatk HaplotypeCaller \
     -R "$reference" \
     -I "$dedup_bam" \
     -O "${accession}.vcf.gz"
 ```
+---
