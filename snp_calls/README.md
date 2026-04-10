@@ -25,7 +25,7 @@ picard v3.4.0
 • `trimmed R2`: trimmed read pair 2  
 
   
-⚙️ 
+⚙️⚙️⚙️ 
 ```
 out1="trimmed/trimmed_${R1}"
 out2="trimmed/trimmed_${R2}"
@@ -51,7 +51,7 @@ fastp \
 • `*.bam`: alignment outputs  
 
   
-⚙️ 
+⚙️⚙️⚙️ 
 ```
 bwa-mem2 index -p Bremia "$ref"
 bwa-mem2 mem -t "$THREADS" Bremia "$r1" "$r2" 2> "$log" | \
@@ -70,7 +70,7 @@ For merged bam files, the same read group was assigned to all reads, and this st
 • `*.dedup.sorted.bam`: deduplicated alignment outputs  
 
   
-⚙️ 
+⚙️⚙️⚙️ 
 ```
 picard MarkDuplicates \
   I="$raw_bam" \
@@ -91,7 +91,7 @@ picard MarkDuplicates \
 • `*.vcf.gz`: variant calls  
 
   
-⚙️ 
+⚙️⚙️⚙️ 
 ```
 gatk HaplotypeCaller \
     -R "$reference" \
