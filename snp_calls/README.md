@@ -7,8 +7,6 @@
 ## Software version
 
 ```
-fastqc v0.12.1
-multiqc v1.33
 fastp v1.1.0
 bwa v2.3
 samtools v1.23
@@ -18,15 +16,15 @@ picard v3.4.0
 
 ### 1. Read trimming
 
-**📥 Inputs**
-• `R1`: raw read pair 1
-• `R2`: raw read pair 2
+**📥 Inputs**  
+• `R1`: raw read pair 1  
+• `R2`: raw read pair 2  
 
-**📥 Outputs**
-• `trimmed R1`: trimmed read pair 1
-• `trimmed R2`: trimmed read pair 2
+**📥 Outputs**  
+• `trimmed R1`: trimmed read pair 1  
+• `trimmed R2`: trimmed read pair 2  
 
-⚙️ **Download RNA-seq datasets from NCBI**  
+⚙️ **Download RNA-seq datasets from NCBI**    
 ```
 out1="trimmed/trimmed_${R1}"
 out2="trimmed/trimmed_${R2}"
@@ -41,15 +39,15 @@ fastp \
   --length_required 40
 ```
 
-### 2. Read alignment
+### 2. Read alignment  
 
-**📥 Inputs**
-• `trimmed R1`: trimmed read pair 1
-• `trimmed R2`: trimmed read pair 2
-• `reference.fa`: BlacSF5-v10.2.fasta (SF5 nuclear genome) + SF5_mito.fasta (SF5 mitochondrial genome)
+**📥 Inputs**  
+• `trimmed R1`: trimmed read pair 1  
+• `trimmed R2`: trimmed read pair 2  
+• `reference.fa`: BlacSF5-v10.2.fasta (SF5 nuclear genome) + SF5_mito.fasta (SF5 mitochondrial genome)  
 
-**📥 Outputs**
-• `*.bam`: alignment outputs
+**📥 Outputs**  
+• `*.bam`: alignment outputs  
 
 ```
 bwa-mem2 index -p Bremia "$ref"
@@ -58,15 +56,15 @@ samtools sort -@ "$THREADS" -o "$raw_bam" - 2>> "$log"
 samtools index -@ "$THREADS" "$raw_bam" 2>> "$log"
 ```
 
-### 3. Duplicate marking
+### 3. Duplicate marking  
 
-For merged bam files, the same read group was assigned to all reads, and this step was run. 
+For merged bam files, the same read group was assigned to all reads, and this step was run.   
 
-**📥 Inputs**
-• `*.bam`: alignment outputs
+**📥 Inputs**  
+• `*.bam`: alignment outputs  
 
-**📥 Outputs**
-• `*.dedup.sorted.bam`: deduplicated alignment outputs
+**📥 Outputs**  
+• `*.dedup.sorted.bam`: deduplicated alignment outputs  
 
 ```
 picard MarkDuplicates \
@@ -78,14 +76,14 @@ picard MarkDuplicates \
   2>> "$log"
 ```
 
-### 4. SNP calling 
+### 4. SNP calling   
 
-**📥 Inputs**
-• `*.dedup.sorted.bam`: deduplicated alignment outputs
-• `reference.fa`: BlacSF5-v10.2.fasta (SF5 nuclear genome) + SF5_mito.fasta (SF5 mitochondrial genome)
+**📥 Inputs**  
+• `*.dedup.sorted.bam`: deduplicated alignment outputs  
+• `reference.fa`: BlacSF5-v10.2.fasta (SF5 nuclear genome) + SF5_mito.fasta (SF5 mitochondrial genome)  
 
-**📥 Outputs**
-• `*.vcf.gz`: variant calls
+**📥 Outputs**  
+• `*.vcf.gz`: variant calls  
 
 ```
 gatk HaplotypeCaller \
