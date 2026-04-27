@@ -1,1 +1,64 @@
 
+# Mitochondria analyses
+
+## Data availability 
+
+
+## Software version
+
+```
+bcftools v1.23.1
+iqtree v3.1.1
+plink v1.9.0-b.8
+```
+
+
+### 1. VCF processing
+
+**📥 Inputs**  
+• `*.mito.g.vcf.gz`: variant calling files for mitochondria
+
+**📥 Outputs**  
+• `all_mito.filtered.vcf.gz`: merged and filtered mitocondrial SNPs
+
+  
+⚙️⚙️⚙️ 
+```
+#merge & filter 
+bcftools merge -Oz -o all_mito.vcf.gz *.mito.g.vcf.gz
+bcftools view -v snps all_mito.vcf.gz -Ou | bcftools filter -e 'QUAL<30' -Ou | bcftools view  -i 'F_MISSING<0.3' -Oz -o all_mito.filtered.vcf.gz
+```
+
+### 2. Phylogenetic tree
+
+**📥 Inputs**  
+• `all_mito.filtered.vcf.gz`: merged and filtered mitocondrial SNPs
+
+**📥 Outputs**  
+• `all_mito.filtered.min4.phy.iqtree`: iqtree output
+
+
+⚙️⚙️⚙️ 
+```
+vcf2phylip.py --input all_mito.filtered.vcf.gz
+iqtree -s all_mito.filtered.min4.phy -m GTR+ASC -B 1000 --bnni -nt AUTO
+```
+
+
+### 3. PCA analysis
+
+**📥 Inputs**  
+• `all_mito.filtered.vcf.gz`: merged and filtered mitocondrial SNPs
+
+**📥 Outputs**  
+• `*.pca.eigenv*`: plink output
+
+⚙️⚙️⚙️ 
+```
+plink --vcf all_mito.filtered.vcf.gz --allow-extra-chr --make-bed --out mito
+plink --bfile mito --allow-extra-chr --pca --out mito.pca
+```
+
+
+
+
