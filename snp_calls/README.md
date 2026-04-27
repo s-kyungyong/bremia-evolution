@@ -11,6 +11,8 @@ fastp v1.1.0
 bwa v2.3
 samtools v1.23
 picard v3.4.0
+bcftools v1.23.1
+iqtree v3.1.1
 ```
 ---
 
@@ -115,28 +117,46 @@ gatk HaplotypeCaller \
 # Mitochondria analyses
 
 
-bcftools merge -Oz -o all_mito.vcf.gz ../../001.Merge_Final/*/*.mito.g.vcf.gz
-bcftools view all_mito.gz | grep -v "#" | wc -l
-2534
+### 1. VCF processing
 
-bcftools view -v snps,indels all_mito.vcf.gz -Ou | bcftools filter -e 'QUAL<30' -Oz -o all_mito.filtered.vcf.gz
+**📥 Inputs**  
+• `*.mito.g.vcf.gz`: variant calling files for mitochondria
 
+**📥 Outputs**  
+• `all_mito.filtered.vcf.gz`: merged and filtered mitocondrial SNPs
+
+  
+⚙️⚙️⚙️ 
+```
+#merge & filter 
+bcftools merge -Oz -o all_mito.vcf.gz *.mito.g.vcf.gz
 bcftools view -v snps all_mito.vcf.gz -Ou | bcftools filter -e 'QUAL<30' -Ou | bcftools view  -i 'F_MISSING<0.3' -Oz -o all_mito.filtered.vcf.gz
-bcftools view all_mito.filtered.vcf.gz | grep -v "#" | wc -l
-322
+```
 
-python ../../../Software/vcf2phylip/vcf2phylip.py --input all_mito.filtered.vcf.gz
-Total of genotypes processed: 322
-Genotypes excluded because they exceeded the amount of missing data allowed: 0
-Genotypes that passed missing data filter but were excluded for being MNPs: 83
-SNPs that passed the filters: 239
+### 2. Phylogenetic tree
 
-iqtree -s all_mito.filtered.min4.phy -m GTR+ASC -B 1000 --bnni -nt AUTO -o 203
+**📥 Inputs**  
+• `all_mito.filtered.vcf.gz`: merged and filtered mitocondrial SNPs
 
+**📥 Outputs**  
+• `all_mito.filtered.min4.phy.iqtree`: iqtree output
 
 
+⚙️⚙️⚙️ 
+```
+vcf2phylip.py --input all_mito.filtered.vcf.gz
+iqtree -s all_mito.filtered.min4.phy -m GTR+ASC -B 1000 --bnni -nt AUTO
+```
+
+
+### 3. PCA analysis
+
+
+⚙️⚙️⚙️ 
+```
 plink --vcf all_mito.filtered.vcf.gz --allow-extra-chr --make-bed --out mito
 plink --bfile mito --allow-extra-chr --pca --out mito.pca
+```
 
 
 
