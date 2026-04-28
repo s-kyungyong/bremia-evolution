@@ -37,7 +37,7 @@ bcftools view -v snps all_mito.vcf.gz -Ou | bcftools filter -e 'QUAL<30' -Ou | b
 • `all_mito.filtered.vcf.gz`: merged and filtered mitocondrial SNPs
 
 **📥 Outputs**  
-• `all_mito.filtered.min4.phy.log`: iqtree output
+• `all_mito.filtered.min4.phy.iqtree`: iqtree output. The unrooted tree is in this log
 
 
 ⚙️⚙️⚙️ 
@@ -49,6 +49,10 @@ iqtree -s all_mito.filtered.min4.phy \
   -B 1000 --bnni \
   -nt AUTO
 ```
+
+
+
+
 
 ---
 
