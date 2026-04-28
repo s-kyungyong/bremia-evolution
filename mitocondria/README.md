@@ -11,6 +11,7 @@ bcftools v1.23.1
 iqtree v3.1.1
 plink v1.9.0-b.8
 ```
+---
 
 
 ### 1. VCF processing
@@ -28,6 +29,7 @@ plink v1.9.0-b.8
 bcftools merge -Oz -o all_mito.vcf.gz *.mito.g.vcf.gz
 bcftools view -v snps all_mito.vcf.gz -Ou | bcftools filter -e 'QUAL<30' -Ou | bcftools view  -i 'F_MISSING<0.3' -Oz -o all_mito.filtered.vcf.gz
 ```
+---
 
 ### 2. Phylogenetic tree
 
@@ -44,6 +46,7 @@ vcf2phylip.py --input all_mito.filtered.vcf.gz
 iqtree -s all_mito.filtered.min4.phy -m GTR+ASC -B 1000 --bnni -nt AUTO
 ```
 
+---
 
 ### 3. PCA analysis
 
