@@ -43,7 +43,11 @@ bcftools view -v snps all_mito.vcf.gz -Ou | bcftools filter -e 'QUAL<30' -Ou | b
 ⚙️⚙️⚙️ 
 ```
 vcf2phylip.py --input all_mito.filtered.vcf.gz
-iqtree -s all_mito.filtered.min4.phy -m GTR+ASC -B 1000 --bnni -nt AUTO
+iqtree -s all_mito.filtered.min4.phy \
+  -st DNA \
+  -m GTR+F+ASC \
+  -B 1000 --bnni \
+  -nt AUTO
 ```
 
 ---
