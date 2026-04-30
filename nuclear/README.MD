@@ -70,3 +70,17 @@ for f in */*.per-base.bed.gz; do
 done
 ```
 
+
+
+bcftools mpileup \
+  -f /quobyte/fzmichelgrp/skyungyong/01.Bremia-GenoPheno/0000.Reference/SF5.reference.fa \
+  -b bam.list \
+  -a FORMAT/DP,FORMAT/AD,FORMAT/SP \
+  --threads 64 \
+  -Ou | \
+bcftools call \
+  -mv \
+  -Oz \
+  --threads 64 \
+  -o cohort.raw.vcf.gz
+
