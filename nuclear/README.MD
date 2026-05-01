@@ -72,15 +72,22 @@ done
 
 
 
+chromosomes=(Chr1 Chr2 Chr3 Chr4 Chr5 Chr6 Chr7 Chr8 Chr9 Chr10 Chr11 Chr12 Chr13 Chr14 Chr15 Chr16 Chr17 mitochondria)
+
+selected=${chromosomes[$SLURM_ARRAY_TASK_ID]}
+
+echo "Processing $selected"
+
 bcftools mpileup \
   -f /quobyte/fzmichelgrp/skyungyong/01.Bremia-GenoPheno/0000.Reference/SF5.reference.fa \
+  -r "$selected" \
   -b bam.list \
   -a FORMAT/DP,FORMAT/AD,FORMAT/SP \
-  --threads 64 \
-  -Ou | \
+  --threads 4 \
+  -Ou 2> mpileup.${selected}.log | \
 bcftools call \
   -mv \
   -Oz \
-  --threads 64 \
-  -o cohort.raw.vcf.gz
-
+  --threads 4 \
+  -o ${selected}.raw.vcf.gz \
+  2> call.${selected}.log
