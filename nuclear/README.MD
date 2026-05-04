@@ -91,3 +91,25 @@ bcftools call \
   --threads 4 \
   -o ${selected}.raw.vcf.gz \
   2> call.${selected}.log
+
+
+bcftools concat --threads 4 -Oz -o reliable.all_snps.vcf.gz *.gz
+
+
+bcftools norm -m -both -Oz -f ../../../0000.Reference/SF5.reference.fa --threads 4 -o inclusive.all_snps.norm.vcf.gz inclusive.all_snps.vcf.gz
+tabix -p vcf cohort.norm.vcf.gz
+
+plink2 --vcf balanced.all_snps.norm.vcf.gz \
+       --set-all-var-ids @:#:\$r:\$a \
+       --new-id-max-allele-len 100 \
+       --make-pgen \
+       --out balanced_pgen
+
+
+plink2 --pfile balanced_pgen \
+  --maf 0.02 \
+  --geno 0.05 \
+  --mind 0.05 \
+  --snps-only \
+  --make-pgen \
+  --out balanced_qc_refined
