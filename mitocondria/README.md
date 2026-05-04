@@ -12,7 +12,8 @@ iqtree v3.1.1
 plink v1.9.0-b.8
 ```
 ---
-
+bcftools v1.23.1
+iqtree v3.1.1
 
 ---
 ### 4. SNP calling   
