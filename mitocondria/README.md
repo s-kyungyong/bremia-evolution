@@ -14,6 +14,37 @@ plink v1.9.0-b.8
 ---
 
 
+---
+### 4. SNP calling   
+
+**📥 Inputs**  
+• `*.dedup.sorted.bam`: deduplicated alignment outputs  
+• `reference.fa`: BlacSF5-v10.2.fasta (SF5 nuclear genome) + SF5_mito.fasta (SF5 mitochondrial genome)  
+
+**📥 Outputs**  
+• `*.vcf.gz`: variant calls  
+
+  
+⚙️⚙️⚙️ 
+```
+gatk HaplotypeCaller \
+    -R "$reference" \
+    -I "$dedup_bam" \
+    -O "${accession}.vcf.gz"
+```
+
+```
+gatk HaplotypeCaller \
+  -R reference.fa \
+  -I sample.dedup.bam \
+  -L mitochondria \
+  --sample-ploidy 1 \
+  -ERC GVCF \
+  -O sample.mito.g.vcf.gz
+``` 
+
+
+
 ### 1. VCF processing
 
 **📥 Inputs**  
