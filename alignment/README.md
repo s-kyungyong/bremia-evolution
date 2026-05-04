@@ -7,7 +7,7 @@
 ## Software version
 
 ```
-fastp v1.1.0
+fastp v1.0.1
 bwa v2.3
 samtools v1.23
 picard v3.4.0
