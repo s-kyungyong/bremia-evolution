@@ -8,11 +8,9 @@
 
 ```
 fastp v1.0.1
-bwa v2.3
-samtools v1.23
-picard v3.4.0
-bcftools v1.23.1
-iqtree v3.1.1
+bwa v2.2.1
+samtools v1.23.1
+picard MarkDuplicates v3.0.0
 ```
 ---
 
