@@ -56,7 +56,23 @@ for folder in */; do
     }' "${folder}/${f}.mosdepth.summary.txt"
 done
 
+for f in */*.per-base.bed.gz; do
+    name=$(basename "$(dirname "$f")")
 
+    zcat "$f" | \
+    awk -v n="$name" '
+    $1 == "mitochondria" {
+        len = $3 - $2
+        genome += len
+        if ($4 >= 10) covered += len
+    }
+    END {
+        if (genome > 0)
+            print n "\t" covered / genome
+        else
+            print n "\tNA"
+    }'
+done
 
 
 ### 1. VCF processing
