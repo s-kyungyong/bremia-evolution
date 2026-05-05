@@ -10,12 +10,63 @@
 bcftools v1.23.1
 iqtree v3.1.1
 plink v1.9.0-b.8
+mosdepth v0.3.10
 ```
----
-bcftools v1.23.1
-iqtree v3.1.1
 
 ---
+
+### 1. Sample assessment
+
+**📥 Inputs**  
+• `*.dedup.sorted.bam`: deduplicated alignment outputs  
+
+```
+for folder in is *; do
+  f="${folder%/}"
+  mosdepth -Q 20 --fast-mode -t 4 ${f}/${f} ${f}/${f}.dedup.sorted.bam
+done
+```
+
+```
+#get mean coverage
+for folder in */; do
+    f="${folder%/}"
+
+    awk -v name="$f" '
+    $1 == "mitochondria" {
+        mean_cov = $4 
+    }
+    END {
+            print name "\t" mean_cov
+    }' "${folder}/${f}.mosdepth.summary.txt"
+done
+```
+```
+#get breadth (10X or more coverage)
+for f in */*.per-base.bed.gz; do
+    name=$(basename "$(dirname "$f")")
+
+    zcat "$f" | \
+    awk -v n="$name" '
+    $1 == "mitochondria" {
+        len = $3 - $2
+        genome += len
+        if ($4 >= 10) covered += len
+    }
+    END {
+        if (genome > 0)
+            print n "\t" covered / genome
+        else
+            print n "\tNA"
+    }'
+done
+```
+
+<img width="568" height="552" alt="image" src="https://github.com/user-attachments/assets/ababefc8-a5e7-4333-a126-85e79ee43864" />
+For mitochondrial genomes across 217 samples, the minimum mean coverage is 197X, the median is 2,336X and the mean is 3,540. The minimum breadth is 0.780, the median is 0.912 and the mean is 0.906.
+
+---
+
 ### 4. SNP calling   
 
 **📥 Inputs**  
@@ -44,35 +95,6 @@ gatk HaplotypeCaller \
   -O sample.mito.g.vcf.gz
 ``` 
 
-for folder in */; do
-    f="${folder%/}"
-
-    awk -v name="$f" '
-    $1 == "mitochondria" {
-        mean_cov = $4 
-    }
-    END {
-            print name "\t" mean_cov
-    }' "${folder}/${f}.mosdepth.summary.txt"
-done
-
-for f in */*.per-base.bed.gz; do
-    name=$(basename "$(dirname "$f")")
-
-    zcat "$f" | \
-    awk -v n="$name" '
-    $1 == "mitochondria" {
-        len = $3 - $2
-        genome += len
-        if ($4 >= 10) covered += len
-    }
-    END {
-        if (genome > 0)
-            print n "\t" covered / genome
-        else
-            print n "\tNA"
-    }'
-done
 
 
 ### 1. VCF processing
