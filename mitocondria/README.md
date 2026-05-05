@@ -44,6 +44,19 @@ gatk HaplotypeCaller \
   -O sample.mito.g.vcf.gz
 ``` 
 
+for folder in */; do
+    f="${folder%/}"
+
+    awk -v name="$f" '
+    $1 == "mitochondria" {
+        mean_cov = $4 
+    }
+    END {
+            print name "\t" mean_cov
+    }' "${folder}/${f}.mosdepth.summary.txt"
+done
+
+
 
 
 ### 1. VCF processing
