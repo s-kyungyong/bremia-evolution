@@ -22,6 +22,7 @@ plink v1.9.0-b.8
 **📥 Outputs**  
 • ``: s
 
+⚙️⚙️⚙️ 
 ```
 #for all 174 samples
 for folder in is *; do
@@ -69,17 +70,24 @@ for f in */*.per-base.bed.gz; do
     }'
 done
 ```
+---
 
+### 2. SNP calling   
 
+**📥 Inputs**  
+• `*.dedup.sorted.bam`: deduplicated alignment outputs  
+• `reference.fa`: BlacSF5-v10.2.fasta (SF5 nuclear genome) + SF5_mito.fasta (SF5 mitochondrial genome)  
 
-chromosomes=(Chr1 Chr2 Chr3 Chr4 Chr5 Chr6 Chr7 Chr8 Chr9 Chr10 Chr11 Chr12 Chr13 Chr14 Chr15 Chr16 Chr17 mitochondria)
+**📥 Outputs**  
+• `mitochondria.vcf.gz`: variant call output for mitochondria
 
+⚙️⚙️⚙️ 
+```  
+chromosomes=(Chr1 Chr2 Chr3 Chr4 Chr5 Chr6 Chr7 Chr8 Chr9 Chr10 Chr11 Chr12 Chr13 Chr14 Chr15 Chr16 Chr17)
 selected=${chromosomes[$SLURM_ARRAY_TASK_ID]}
 
-echo "Processing $selected"
-
 bcftools mpileup \
-  -f /quobyte/fzmichelgrp/skyungyong/01.Bremia-GenoPheno/0000.Reference/SF5.reference.fa \
+  -f reference.fa \
   -r "$selected" \
   -b bam.list \
   -a FORMAT/DP,FORMAT/AD,FORMAT/SP \
@@ -91,9 +99,14 @@ bcftools call \
   --threads 4 \
   -o ${selected}.raw.vcf.gz \
   2> call.${selected}.log
+```  
+```  
+bcftools concat --threads 4 -Oz -o balanced.all_snps.vcf.gz *.gz #or inclusive.all_snps.vcf.gz
+```  
 
+---
 
-bcftools concat --threads 4 -Oz -o reliable.all_snps.vcf.gz *.gz
+### 3. SNP filtering
 
 
 bcftools norm -m -both -Oz -f ../../../0000.Reference/SF5.reference.fa --threads 4 -o inclusive.all_snps.norm.vcf.gz inclusive.all_snps.vcf.gz
