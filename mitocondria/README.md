@@ -20,6 +20,7 @@ mosdepth v0.3.10
 **📥 Inputs**  
 • `*.dedup.sorted.bam`: deduplicated alignment outputs  
 
+⚙️⚙️⚙️ 
 ```
 for folder in is *; do
   f="${folder%/}"
@@ -81,7 +82,7 @@ For mitochondrial genomes across 216 samples, the minimum mean coverage is 197X,
 ⚙️⚙️⚙️ 
 ```
 bcftools mpileup \
-  -f /quobyte/fzmichelgrp/skyungyong/01.Bremia-GenoPheno/0000.Reference/SF5.reference.fa \
+  -f SF5.reference.fa \
   -r mitochondria \
   -b bam.list \
   -a FORMAT/DP,FORMAT/AD,FORMAT/SP \
@@ -98,44 +99,39 @@ bcftools call \
 
 
 
-### 1. VCF processing
+### 2. VCF processing
 
 **📥 Inputs**  
-• `*.mito.g.vcf.gz`: variant calling files for mitochondria
+• `mitochondria.vcf.gz`: variant calling files for mitochondria
 
 **📥 Outputs**  
-• `all_mito.filtered.vcf.gz`: merged and filtered mitocondrial SNPs
+• `mitochondria.filtered.vcf.gz`: merged and filtered mitocondrial SNPs
 
   
 ⚙️⚙️⚙️ 
 ```
-#merge & filter 
-bcftools merge -Oz -o all_mito.vcf.gz *.mito.g.vcf.gz
-bcftools view -v snps all_mito.vcf.gz -Ou | bcftools filter -e 'QUAL<30' -Ou | bcftools view  -i 'F_MISSING<0.3' -Oz -o all_mito.filtered.vcf.gz
+bcftools view -v snps mitochondria.raw.vcf.gz -Ou | bcftools filter -e 'QUAL<30' -Ou | bcftools view  -i 'F_MISSING<0.3' -Oz -o mitochondria.filtered.vcf.gz
 ```
 ---
 
 ### 2. Phylogenetic tree
 
 **📥 Inputs**  
-• `all_mito.filtered.vcf.gz`: merged and filtered mitocondrial SNPs
+• `mitochondria.filtered.vcf.gz`: merged and filtered mitocondrial SNPs
 
 **📥 Outputs**  
-• `all_mito.filtered.min4.phy.iqtree`: iqtree output. The unrooted tree is in this log
+• `mitochondria.filtered.min4.phy.iqtree`: iqtree output. The unrooted tree is in this log
 
 
 ⚙️⚙️⚙️ 
 ```
-vcf2phylip.py --input all_mito.filtered.vcf.gz
-iqtree -s all_mito.filtered.min4.phy \
+vcf2phylip.py --input mitochondria.filtered.vcf.gz #355 sites
+iqtree -s mitochondria.filtered.min4.phy \
   -st DNA \
-  -m GTR+F+ASC \
+  -m GTR+F \
   -B 1000 --bnni \
   -nt AUTO
 ```
-
-
-
 
 
 ---
