@@ -126,9 +126,11 @@ bcftools view -v snps mitochondria.raw.vcf.gz -Ou | bcftools filter -e 'QUAL<30'
 ⚙️⚙️⚙️ 
 ```
 vcf2phylip.py --input mitochondria.filtered.vcf.gz #355 sites
-iqtree -s mitochondria.filtered.min4.phy \
+#run this commend below with -s mitochondria.filtered.min4.phy
+#this will produce mitochondria.filtered.min4.phy.varsites.ph
+iqtree -s mitochondria.filtered.min4.phy.varsites.phy \ 
   -st DNA \
-  -m GTR+F \
+  -m GTR+F+ASC \
   -B 1000 --bnni \
   -nt AUTO
 ```
@@ -139,14 +141,14 @@ iqtree -s mitochondria.filtered.min4.phy \
 ### 5. PCA analysis
 
 **📥 Inputs**  
-• `all_mito.filtered.vcf.gz`: merged and filtered mitocondrial SNPs
+• `mitochondria.filtered.vcf.gz`: merged and filtered mitocondrial SNPs
 
 **📥 Outputs**  
 • `*.pca.eigenv*`: plink output
 
 ⚙️⚙️⚙️ 
 ```
-plink --vcf all_mito.filtered.vcf.gz --allow-extra-chr --make-bed --out mito
+plink --vcf mitochondria.filtered.vcf.gz --allow-extra-chr --make-bed --out mito
 plink --bfile mito --allow-extra-chr --pca --out mito.pca
 ```
 
