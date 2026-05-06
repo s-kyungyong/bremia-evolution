@@ -9,7 +9,7 @@
 ```
 bcftools v1.23.1
 iqtree v3.1.1
-plink v1.9.0-b.8
+plink v2.0.0-a.6.9LM
 mosdepth v0.3.10
 ```
 
@@ -148,8 +148,8 @@ iqtree -s mitochondria.filtered.min4.phy.varsites.phy \
 
 ⚙️⚙️⚙️ 
 ```
-plink --vcf mitochondria.filtered.vcf.gz --allow-extra-chr --make-bed --out mito
-plink --bfile mito --allow-extra-chr --pca --out mito.pca
+plink2 --vcf mitochondria.filtered.vcf.gz --allow-extra-chr --make-bed --out mito
+plink2 --bfile mito --allow-extra-chr --pca --out mito.pca
 ```
 
 
