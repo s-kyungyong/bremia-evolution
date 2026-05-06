@@ -64,36 +64,36 @@ done
 <p align="center">
   <img width="568" height="552" alt="image" src="https://github.com/user-attachments/assets/ababefc8-a5e7-4333-a126-85e79ee43864" />
 </p>
-For mitochondrial genomes across 217 samples, the minimum mean coverage is 197X, the median is 2,336X and the mean is 3,540. The minimum breadth is 0.780, the median is 0.912 and the mean is 0.906.
+For mitochondrial genomes across 216 samples, the minimum mean coverage is 197X, the median is 2,336X and the mean is 3,540. The minimum breadth is 0.780, the median is 0.912 and the mean is 0.906.
 
 ---
 
-### 4. SNP calling   
+### 2. SNP calling   
 
 **📥 Inputs**  
 • `*.dedup.sorted.bam`: deduplicated alignment outputs  
 • `reference.fa`: BlacSF5-v10.2.fasta (SF5 nuclear genome) + SF5_mito.fasta (SF5 mitochondrial genome)  
 
 **📥 Outputs**  
-• `*.vcf.gz`: variant calls  
+• `mitochondria.vcf.gz`: variant call output for mitochondria
 
   
 ⚙️⚙️⚙️ 
 ```
-gatk HaplotypeCaller \
-    -R "$reference" \
-    -I "$dedup_bam" \
-    -O "${accession}.vcf.gz"
-```
-
-```
-gatk HaplotypeCaller \
-  -R reference.fa \
-  -I sample.dedup.bam \
-  -L mitochondria \
-  --sample-ploidy 1 \
-  -ERC GVCF \
-  -O sample.mito.g.vcf.gz
+bcftools mpileup \
+  -f SF5.reference.fa \
+  -r mitochondria \
+  -b bam.list \
+  -a FORMAT/DP,FORMAT/AD,FORMAT/SP \
+  --threads 8 \
+  -Ou 2> mpileup.${selected}.log | \
+bcftools call \
+  -mv \
+  -Oz \
+  --ploidy 1 \
+  --threads 8 \
+  -o ${selected}.raw.vcf.gz \
+  2> call.${selected}.log
 ``` 
 
 
