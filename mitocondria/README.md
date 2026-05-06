@@ -97,9 +97,9 @@ bcftools call \
   2> call.mitochondria.log
 ``` 
 
+---
 
-
-### 2. VCF processing
+### 3. VCF processing
 
 **📥 Inputs**  
 • `mitochondria.vcf.gz`: variant calling files for mitochondria
@@ -114,7 +114,7 @@ bcftools view -v snps mitochondria.raw.vcf.gz -Ou | bcftools filter -e 'QUAL<30'
 ```
 ---
 
-### 2. Phylogenetic tree
+### 4. Phylogenetic tree
 
 **📥 Inputs**  
 • `mitochondria.filtered.vcf.gz`: merged and filtered mitocondrial SNPs
@@ -136,7 +136,7 @@ iqtree -s mitochondria.filtered.min4.phy \
 
 ---
 
-### 3. PCA analysis
+### 5. PCA analysis
 
 **📥 Inputs**  
 • `all_mito.filtered.vcf.gz`: merged and filtered mitocondrial SNPs
