@@ -81,19 +81,19 @@ For mitochondrial genomes across 216 samples, the minimum mean coverage is 197X,
 ⚙️⚙️⚙️ 
 ```
 bcftools mpileup \
-  -f SF5.reference.fa \
+  -f /quobyte/fzmichelgrp/skyungyong/01.Bremia-GenoPheno/0000.Reference/SF5.reference.fa \
   -r mitochondria \
   -b bam.list \
   -a FORMAT/DP,FORMAT/AD,FORMAT/SP \
   --threads 8 \
-  -Ou 2> mpileup.${selected}.log | \
+  -Ou 2> mpileup.mitochondria.log | \
 bcftools call \
   -mv \
   -Oz \
   --ploidy 1 \
   --threads 8 \
-  -o ${selected}.raw.vcf.gz \
-  2> call.${selected}.log
+  -o mitochondria.raw.vcf.gz \
+  2> call.mitochondria.log
 ``` 
 
 
