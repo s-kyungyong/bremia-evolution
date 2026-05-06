@@ -108,21 +108,58 @@ bcftools concat --threads 4 -Oz -o balanced.all_snps.vcf.gz *.gz #or inclusive.a
 
 ### 3. SNP filtering
 
+```  
+bcftools view \
+  -m2 -M2 -v snps \
+  inclusive.all_snps.vcf.gz \
+| bcftools filter \
+  -i 'QUAL>=30' \
+| bcftools filter \
+  -e 'FMT/DP<5' \
+  -S . \
+| bcftools +fill-tags \
+  -- -t AC,AN,AF,MAF,F_MISSING \
+| bcftools view \
+  -i 'F_MISSING<0.2 && AC>=2 && AC<=AN-2' \
+  -Oz -o inclusive.all_snps.biallelic.filtered.vcf.gz
 
-bcftools norm -m -both -Oz -f ../../../0000.Reference/SF5.reference.fa --threads 4 -o inclusive.all_snps.norm.vcf.gz inclusive.all_snps.vcf.gz
-tabix -p vcf cohort.norm.vcf.gz
+tabix -p inclusive.all_snps.biallelic.filtered.vcf.gz
+```  
 
-plink2 --vcf balanced.all_snps.norm.vcf.gz \
+```  
+plink2 \
+  --vcf inclusive.all_snps.biallelic.filtered.vcf.gz  \
+  --set-all-var-ids @:#:\$r:\$a \
+  --allow-extra-chr \
+  --make-bed \
+  --out inclusive.filtered
+
+plink2 \
+  --bfile inclusive.filtered \
+  --allow-extra-chr \
+  --indep-pairwise 50 10 0.2 \
+  --out inclusive.filtered.ld
+
+plink2 \
+  --bfile inclusive.filtered \
+  --allow-extra-chr \
+  --extract inclusive.filtered.ld.prune.in \
+  --make-bed \
+  --out inclusive.filtered.ldpruned
+
+plink2 --bfile inclusive.filtered.ldpruned --allow-extra-chr --pca --out inclusive.filtered.ldpruned.pca
+```  
+
+plink2 --vcf inclusive.all_snps.vcf.gz \
        --set-all-var-ids @:#:\$r:\$a \
        --new-id-max-allele-len 100 \
        --make-pgen \
-       --out balanced_pgen
+       --out inclusive_pgen
 
-
-plink2 --pfile balanced_pgen \
+plink2 --pfile inclusive_pgen \
   --maf 0.02 \
   --geno 0.05 \
   --mind 0.05 \
   --snps-only \
   --make-pgen \
-  --out balanced_qc_refined
+  --out inclusive_qc_refined
