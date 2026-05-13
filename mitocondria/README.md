@@ -63,9 +63,9 @@ for f in */*.per-base.bed.gz; do
 done
 ```
 <p align="center">
-  <img width="568" height="552" alt="image" src="https://github.com/user-attachments/assets/ababefc8-a5e7-4333-a126-85e79ee43864" />
+  <img width="563" height="557" alt="image" src="https://github.com/user-attachments/assets/7e6da6d9-d427-46db-b68e-d4e26a47888a" />
 </p>
-For mitochondrial genomes across 216 samples, the minimum mean coverage is 197X, the median is 2,336X and the mean is 3,540. The minimum breadth is 0.780, the median is 0.912 and the mean is 0.906.
+For mitochondrial genomes across 205 samples, the minimum mean coverage is 197X, the median is 2,345X and the mean is 3,633. The minimum breadth is 0.780, the median is 0.912 and the mean is 0.907.
 
 ---
 
