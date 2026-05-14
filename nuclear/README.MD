@@ -24,7 +24,7 @@ plink v1.9.0-b.8
 
 ⚙️⚙️⚙️ 
 ```
-#for all 174 samples
+#for all 205 samples
 for folder in is *; do
   f="${folder%/}"
   mosdepth -Q 20 --fast-mode -t 4 ${f}/${f} ${f}/${f}.dedup.sorted.bam
