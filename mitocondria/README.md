@@ -128,10 +128,10 @@ bcftools view -v snps mitochondria.raw.vcf.gz -Ou | bcftools filter -e 'QUAL<30'
 vcf2phylip.py --input mitochondria.filtered.vcf.gz #355 sites
 raxml-ng \
   --all \
-  --msa mitochondria.filtered.min4.phy.varsites.phy \
+  --msa mitochondria.filtered.min4.phy \
   --model GTR+ASC_LEWIS \
   --tree pars{20},rand{20} \
-  --bs-trees 1000 \
+  --bs-trees 500 \
   --prefix mt_GTR_ASC_all \
   --threads auto
 ```
