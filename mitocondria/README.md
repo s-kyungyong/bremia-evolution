@@ -8,7 +8,7 @@
 
 ```
 bcftools v1.23.1
-iqtree v3.1.1
+raxml-ng v2.0.0
 plink v2.0.0-a.6.9LM
 mosdepth v0.3.10
 ```
@@ -126,13 +126,14 @@ bcftools view -v snps mitochondria.raw.vcf.gz -Ou | bcftools filter -e 'QUAL<30'
 ⚙️⚙️⚙️ 
 ```
 vcf2phylip.py --input mitochondria.filtered.vcf.gz #355 sites
-#run this commend below with -s mitochondria.filtered.min4.phy
-#this will produce mitochondria.filtered.min4.phy.varsites.ph
-iqtree -s mitochondria.filtered.min4.phy.varsites.phy \ 
-  -st DNA \
-  -m GTR+F+ASC \
-  -B 1000 --bnni \
-  -nt AUTO
+raxml-ng \
+  --all \
+  --msa mitochondria.filtered.min4.phy.varsites.phy \
+  --model GTR+ASC_LEWIS \
+  --tree pars{20},rand{20} \
+  --bs-trees 1000 \
+  --prefix mt_GTR_ASC_all \
+  --threads auto
 ```
 
 
