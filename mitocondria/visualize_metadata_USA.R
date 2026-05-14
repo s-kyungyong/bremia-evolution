@@ -10,7 +10,7 @@ library(tidyr)
 # Input file
 # -----------------------------
 
-metadata_file <- "00.isolate_metadata.txt"
+metadata_file <- "isolate_metadata.txt"
 
 # -----------------------------
 # Load metadata
@@ -135,15 +135,25 @@ county_map <- bind_rows(
     isolate_bin = case_when(
       n_isolates == 0 ~ "0",
       n_isolates <= 4 ~ "1–4",
-      n_isolates <= 16 ~ "5–16",
-      n_isolates <= 29 ~ "17–29",
-      n_isolates > 29 ~ ">29"
+      n_isolates <= 7 ~ "5–7",
+      n_isolates == 11 ~ "11",
+      n_isolates == 19 ~ "19",
+      n_isolates == 35 ~ "35"
     ),
     isolate_bin = factor(
       isolate_bin,
-      levels = c("0", "1–4", "5–16", "17–29", ">29")
+      levels = c("0", "1–4", "5–7", "11", "19", "35")
     )
   )
+
+county_colors <- c(
+  "0"   = "#f0f0f0",
+  "1–4" = "#FFFFB2",
+  "5–7" = "#FECC5C",
+  "11"  = "#FD8D3C",
+  "19"  = "#F03B20",
+  "35"  = "#BD0026"
+)
 
 state_boundaries <- states(cb = TRUE, class = "sf") %>%
   filter(STUSPS %in% c("CA", "AZ")) %>%
@@ -155,17 +165,13 @@ p_county <- ggplot(county_map) +
     data = state_boundaries,
     fill = NA,
     color = "black",
-    linewidth = 0.8
+    linewidth = 0.15
   ) +
   scale_fill_manual(
-    values = c(
-      "0" = "#f0f0f0",
-      "1–4" = "#fee391",
-      "5–16" = "#fd8d3c",
-      "17–29" = "#bd0026",
-      ">29" = "black"
-    ),
-    name = "Number of isolates"
+    values = county_colors,
+    breaks = c("0", "1–4", "5–7", "11", "19", "35"),
+    drop = FALSE,
+    name = "Isolates per county"
   ) +
   coord_sf(xlim = c(-125, -108), ylim = c(31, 42)) +
   theme_void(base_size = 12) +
@@ -175,15 +181,9 @@ p_county <- ggplot(county_map) +
 
 print(p_county)
 
-ggsave(
-  filename = "ca_az_county_isolate_map.pdf",
-  plot = p_county,
-  width = 8,
-  height = 7
-)
 
 # -----------------------------
-# Collection years: 5-year bins
+# Collection years: 5-year bins (USA)
 # -----------------------------
 
 make_5yr_bins <- function(start_year = 1960, end_year = 2025) {
@@ -222,8 +222,8 @@ plot_collection_periods <- function(data, title, y_max = 35,
   
   ggplot(period_counts, aes(x = period_5yr, y = n)) +
     geom_col(fill = "#3F4788") +
-    geom_text(aes(label = n), vjust = -0.3, size = 3) +
-    coord_cartesian(ylim = c(0, y_max)) +
+#    geom_text(aes(label = n), vjust = -0.3, size = 3) +
+    coord_cartesian(ylim = c(0, 40)) +
     theme_minimal(base_size = 12) +
     labs(
       x = "Collection period (5-year bins)",
@@ -240,9 +240,18 @@ p_us_years <- plot_collection_periods(
 
 print(p_us_years)
 
-ggsave(
-  filename = "us_isolate_collection_years.pdf",
-  plot = p_us_years,
-  width = 10,
-  height = 5
+
+
+# -----------------------------
+# Collection years: 5-year bins (North America)
+# -----------------------------
+north_america_meta <- meta %>%
+  filter(Continent == "North America")
+
+
+p_us_years <- plot_collection_periods(
+  north_america_meta,
+  title = "North America isolate collection over time"
 )
+
+print(p_us_years)
