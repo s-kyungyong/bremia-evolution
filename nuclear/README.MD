@@ -70,6 +70,12 @@ for f in */*.per-base.bed.gz; do
     }'
 done
 ```
+
+<p align="center">
+
+</p>
+We used 11X depth and 0.578 breadth as cutoffs and selected 161 samples for downstream analyses. 
+
 ---
 
 ### 2. SNP calling   
