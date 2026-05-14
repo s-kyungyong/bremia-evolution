@@ -8,7 +8,7 @@ library(readr)
 
 pca_file <- "mito.pca.eigenvec"
 eig_file <- "mito.pca.eigenval"
-metadata_file <- "meta.txt"
+metadata_file <- "isolate_metadata.txt"
 
 # -----------------------------
 # Load PCA results
@@ -27,18 +27,18 @@ pca <- pca %>%
 # -----------------------------
 
 meta <- read_tsv(metadata_file, show_col_types = FALSE) %>%
-  mutate(Label = as.character(Label))
+  mutate(Label = as.character(Identifier))
 
 # -----------------------------
 # Merge PCA and metadata
 # -----------------------------
 
 pca_meta <- pca %>%
-  left_join(meta, by = c("IID" = "Label")) %>%
+  left_join(meta, by = c("IID" = "Identifier")) %>%
   mutate(
     Continent = if_else(is.na(Continent) | Continent == "", "Unknown", Continent),
     Country = if_else(is.na(Country) | Country == "", "Unknown", Country),
-    Year = suppressWarnings(as.numeric(if_else(is.na(Year) | Year == "", NA_character_, as.character(Year))))
+#    Year = suppressWarnings(as.numeric(if_else(is.na(Year) | Year == "", NA_character_, as.character(Year))))
   )
 
 # -----------------------------
@@ -55,7 +55,7 @@ pc2_label <- paste0("PC2 (", round(var_explained[2], 2), "%)")
 # -----------------------------
 
 plot_pca <- function(data, title = NULL) {
-  ggplot(data, aes(x = PC1, y = PC2, color = Continent)) +
+  ggplot(data, aes(x = PC1, y = PC2, color = as.factor(Continent))) +
     geom_point(size = 2.5, alpha = 0.9) +
     theme_minimal(base_size = 12) +
     labs(
@@ -80,7 +80,7 @@ plot_pca(
 # -----------------------------
 
 group1_pca_meta <- pca_meta %>%
-  filter(PC1 < 0.125, PC2 > 0.15)
+  filter(PC1 < 0.125, PC2 < -0.1)
 
 plot_pca(
   group1_pca_meta,
@@ -88,9 +88,39 @@ plot_pca(
 )
 
 group2_pca_meta <- pca_meta %>%
-  filter(PC1 < 0.125, PC2 < 0.05, PC2 > -0.05)
+  filter(PC1 < 0.125, PC2 < 0.05, PC2 > 0.00)
 
 plot_pca(
   group2_pca_meta,
   title = "Mitochondrial SNP PCA: Group 2"
 )
+
+
+
+# -----------------------------
+# interactive plots
+# -----------------------------
+
+library(ggplot2)
+library(plotly)
+
+p <- ggplot(
+  pca_meta,
+  aes(
+    x = PC1,
+    y = PC2,
+    color = Continent,
+    text = paste0(
+      "IID: ", IID,
+      "<br>Continent: ", Continent,
+      "<br>Country: ", Country,
+      "<br>mt_group: ", Group,
+      "<br>PC1: ", round(PC1, 4),
+      "<br>PC2: ", round(PC2, 4)
+    )
+  )
+) +
+  geom_point(size = 2) +
+  theme_minimal()
+
+ggplotly(p, tooltip = "text")
