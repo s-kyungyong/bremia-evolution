@@ -169,3 +169,25 @@ plink2 --pfile inclusive_pgen \
   --snps-only \
   --make-pgen \
   --out inclusive_qc_refined
+
+
+
+Hetrokaryon
+
+while read -r folder cov; do
+    vcf=$(find "$folder" -maxdepth 1 -name "*.vcf" | head -n 1)
+
+    if [ -z "$vcf" ]; then
+        echo "No VCF found in $folder; skipping"
+        continue
+    fi
+
+    echo "Processing $folder with coverage $cov"
+    
+    python ../../Software/VCFvariance/VCFvariance.exact_replicate.py \
+        -i "$vcf" \
+        -e mitochondria \
+        -c "$cov"
+
+done < folder2cov.list
+
