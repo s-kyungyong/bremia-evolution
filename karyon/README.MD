@@ -1,7 +1,7 @@
 
 
 
-### 1. Sample filtering
+### 1. Identifying cleanly mappable regions
 
 **📥 Inputs**  
 • `*.dedup.sorted.bam`: deduplicated alignment outputs for SF5
@@ -25,10 +25,23 @@ Rscript Define_mappable_positions.R
 ```
 
 ----
+### 2. Isolate variants across those regions
 
+**📥 Inputs**  
+• `SF5.mappable_positions.bed`: coordinates of confidently mappable regions in SF5
+• `inclusive.all_snps.vcf.gz`: joint variant calls
 
+**📥 Outputs**  
+• `inclusive.all_snps.clean_mappable.snps.vcf.gzd`: variants across regions of interests
 
+⚙️⚙️⚙️ 
+```
 bedtools intersect -header -a ../01.NUCLEAR/inclusive/inclusive.all_snps.vcf.gz -b SF5.mappable_positions.bed -u | bgzip > inclusive.all_snps.clean_mappable.snps.vcf.gz
+```
+
+----
+### 3. Isolate variants across those regions
+
 
 bcftools view   --threads 4   -s 10996   -Ou   inclusive.all_snps.clean_mappable.snps.vcf.gz | bcftools +fill-tags   --threads 4   -Ou   -- -t AC,AN | bcftools view   --threads 4   -i 'GT="het" && AC=1 && AN=2'   -Oz -o 266A.clean_mappable.het_sites.vcf.gz
 
