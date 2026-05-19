@@ -1,14 +1,31 @@
 
 
-samtools view -b -q 30 -F 2308 ../../001.Merge_Final/266A/266A.dedup.sorted.bam > 266A.primary.bam
-samtools view -b -q 30 -F 2308 ../../001.Merge_Final/266B/266B.dedup.sorted.bam > 266B.primary.bam
-samtools view -b -q 30 -F 2308 ../../001.Merge_Final/266C/266C.dedup.sorted.bam > 266C.primary.bam
 
-for bam in *.bam; do samtools index $bam; done
+### 1. Sample filtering
 
-mosdepth --by 10000 --threads 16 266A.mosdepth 266A.primary.bam
-mosdepth --by 10000 --threads 16 266B.mosdepth 266B.primary.bam
-mosdepth --by 10000 --threads 16 266C.mosdepth 266C.primary.bam
+**📥 Inputs**  
+• `*.dedup.sorted.bam`: deduplicated alignment outputs for SF5
+
+**📥 Outputs**  
+• `SF5.mappable_positions.bed`: coordinates of confidently mappable regions in SF5
+
+⚙️⚙️⚙️ 
+```
+for sample in 266A 266B 266C; do
+  inbam="${sample}.dedup.sorted.bam"
+  outbam="${sample}.primary.mapq30.bam"
+  
+  samtools view -b -q 30 -F 2308 "$inbam" > "$outbam"
+  samtools index "$outbam"
+  mosdepth --by 10000 ${sample}.mosdepth "$outbam"
+done
+
+# regions were selected using Define_mappable_positions.R
+Rscript Define_mappable_positions.R
+```
+
+----
+
 
 
 bedtools intersect -header -a ../01.NUCLEAR/inclusive/inclusive.all_snps.vcf.gz -b SF5.mappable_positions.bed -u | bgzip > inclusive.all_snps.clean_mappable.snps.vcf.gz
