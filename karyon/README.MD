@@ -20,9 +20,9 @@ sample=266A
 vcf=inclusive.all_snps.clean_mappable.snps.vcf.gz
 
 bcftools query \
-  -s "$sample" \
+  -s 10996 \
   -f '%CHROM\t%POS\t%REF\t%ALT[\t%GT\t%DP\t%AD]\n' \
-  "$vcf" \
+  inclusive.all_snps.clean_mappable.snps.vcf.gz \
 | awk -F'\t' '$5 ~ /0[\/|]1|1[\/|]0/ {
     split($7, ad, ",");
     if (ad[1]+ad[2] >= 10 && ad[1] >= 3 && ad[2] >= 3) {
@@ -30,4 +30,4 @@ bcftools query \
       print $1, $2, $5, $6, ad[1], ad[2], ab
     }
   }' OFS='\t' \
-> ${sample}.clean_mappable.het_allele_balance.tsv
+> 266A.clean_mappable.het_allele_balance.tsv
