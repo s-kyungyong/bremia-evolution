@@ -32,32 +32,60 @@ Rscript Define_mappable_positions.R
 • `inclusive.all_snps.vcf.gz`: joint variant calls
 
 **📥 Outputs**  
-• `inclusive.all_snps.clean_mappable.snps.vcf.gzd`: variants across regions of interests
+• `inclusive.all_snps.clean_mappable.snps.vcf.gz`: variants across regions of interests
 
 ⚙️⚙️⚙️ 
 ```
-bedtools intersect -header -a ../01.NUCLEAR/inclusive/inclusive.all_snps.vcf.gz -b SF5.mappable_positions.bed -u | bgzip > inclusive.all_snps.clean_mappable.snps.vcf.gz
+bedtools intersect -header -a inclusive.all_snps.vcf.gz -b SF5.mappable_positions.bed -u | bgzip > inclusive.all_snps.clean_mappable.snps.vcf.gz
 ```
 
 ----
-### 3. Isolate variants across those regions
+### 3. Heterozygous sites
+
+**📥 Inputs**  
+• `inclusive.all_snps.clean_mappable.snps.vcf.gz`: variants across regions of interests
+
+**📥 Outputs**  
 
 
-bcftools view   --threads 4   -s 10996   -Ou   inclusive.all_snps.clean_mappable.snps.vcf.gz | bcftools +fill-tags   --threads 4   -Ou   -- -t AC,AN | bcftools view   --threads 4   -i 'GT="het" && AC=1 && AN=2'   -Oz -o 266A.clean_mappable.het_sites.vcf.gz
+```
+vcf="inclusive.all_snps.clean_mappable.snps.vcf.gz"
+meta="isolate_metadata.txt"
 
+mkdir -p het_sites allele_balance
 
-sample=266A
-vcf=inclusive.all_snps.clean_mappable.snps.vcf.gz
+tail -n +2 "$meta" | while IFS=$'\t' read -r Identifier Isolate Year County State Continent Country Group mito_depth mito_breadth nuclear_depth nuclear_breadth; do
+  sample="$Identifier"
 
-bcftools query \
-  -s 10996 \
-  -f '%CHROM\t%POS\t%REF\t%ALT[\t%GT\t%DP\t%AD]\n' \
-  inclusive.all_snps.clean_mappable.snps.vcf.gz \
-| awk -F'\t' '$5 ~ /0[\/|]1|1[\/|]0/ {
-    split($7, ad, ",");
-    if (ad[1]+ad[2] >= 10 && ad[1] >= 3 && ad[2] >= 3) {
-      ab = ad[2] / (ad[1] + ad[2]);
-      print $1, $2, $5, $6, ad[1], ad[2], ab
-    }
-  }' OFS='\t' \
-> 266A.clean_mappable.het_allele_balance.tsv
+  echo "Processing $sample"
+
+  bcftools view \
+    --threads 4 \
+    -s "$sample" \
+    -Ou \
+    "$vcf" \
+  | bcftools +fill-tags \
+    --threads 4 \
+    -Ou \
+    -- -t AC,AN \
+  | bcftools view \
+    --threads 4 \
+    -i 'GT="het" && AC=1 && AN=2' \
+    -Oz -o "het_sites/${sample}.clean_mappable.het_sites.vcf.gz"
+
+  tabix -p vcf "het_sites/${sample}.clean_mappable.het_sites.vcf.gz"
+
+  bcftools query \
+    -s "$sample" \
+    -f '%CHROM\t%POS\t%REF\t%ALT[\t%GT\t%DP\t%AD]\n' \
+    "$vcf" \
+  | awk -F'\t' '$5 ~ /0[\/|]1|1[\/|]0/ {
+      split($7, ad, ",");
+      if (ad[1]+ad[2] >= 10 && ad[1] >= 3 && ad[2] >= 3) {
+        ab = ad[2] / (ad[1] + ad[2]);
+        print $1, $2, $5, $6, ad[1], ad[2], ab #chrom, pos, ref, alt, ref_depth, alt_depth alt_balance
+      }
+    }' OFS='\t' \
+    > "allele_balance/${sample}.clean_mappable.het_allele_balance.tsv"
+done
+```
