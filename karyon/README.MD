@@ -32,11 +32,11 @@ Rscript Define_mappable_positions.R
 • `inclusive.all_snps.vcf.gz`: joint variant calls
 
 **📥 Outputs**  
-• `inclusive.all_snps.clean_mappable.snps.vcf.gz`: variants across regions of interests
+• `inclusive.all_snps.clean_mappable.vcf.gz`: variants across regions of interests
 
 ⚙️⚙️⚙️ 
 ```
-bedtools intersect -header -a inclusive.all_snps.vcf.gz -b SF5.mappable_positions.bed -u | bgzip > inclusive.all_snps.clean_mappable.snps.vcf.gz
+bedtools intersect -header -a inclusive.all_snps.vcf.gz -b SF5.mappable_positions.bed -u | bgzip > inclusive.all_snps.clean_mappable.vcf.gz
 ```
 
 ----
@@ -49,7 +49,7 @@ bedtools intersect -header -a inclusive.all_snps.vcf.gz -b SF5.mappable_position
 
 
 ```
-vcf="inclusive.all_snps.clean_mappable.snps.vcf.gz"
+vcf="inclusive.all_snps.clean_mappable.vcf.gz"
 meta="isolate_metadata.txt"
 
 mkdir -p het_sites allele_balance
@@ -63,7 +63,7 @@ tail -n +2 "$meta" | while IFS=$'\t' read -r Identifier Isolate Year County Stat
     --threads 4 \
     -s "$sample" \
     -Ou \
-    "$vcf" \
+    "$vcf" \  
   | bcftools +fill-tags \
     --threads 4 \
     -Ou \
@@ -74,6 +74,33 @@ tail -n +2 "$meta" | while IFS=$'\t' read -r Identifier Isolate Year County Stat
     -Oz -o "het_sites/${sample}.clean_mappable.het_sites.vcf.gz"
 
   tabix -p vcf "het_sites/${sample}.clean_mappable.het_sites.vcf.gz"
+done
+```
+
+
+```
+for vcf in *.vcf.gz; do
+  sample=$(basename "$vcf" | cut -d "." -f1)
+  het=$(bcftools view --threads 16 -H "$vcf" | wc -l)
+  echo -e "${sample}\t${het}"
+done > heterozygous_snp_counts.tsv
+```
+
+
+----
+### 4. Allele balance
+
+
+```
+vcf="inclusive.all_snps.clean_mappable.snps.vcf.gz"
+meta="isolate_metadata.txt"
+
+mkdir -p allele_balance
+
+tail -n +2 "$meta" | while IFS=$'\t' read -r Identifier Isolate Year County State Continent Country Group mito_depth mito_breadth nuclear_depth nuclear_breadth; do
+  sample="$Identifier"
+
+  echo "Processing $sample"
 
   bcftools query \
     -s "$sample" \
@@ -89,3 +116,4 @@ tail -n +2 "$meta" | while IFS=$'\t' read -r Identifier Isolate Year County Stat
     > "allele_balance/${sample}.clean_mappable.het_allele_balance.tsv"
 done
 ```
+
