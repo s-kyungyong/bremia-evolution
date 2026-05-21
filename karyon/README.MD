@@ -17,7 +17,7 @@ for sample in 266A 266B 266C; do
   
   samtools view -b -q 30 -F 2308 "$inbam" > "$outbam"
   samtools index "$outbam"
-  mosdepth --by 10000 ${sample}.mosdepth "$outbam"
+  mosdepth --by 5000 ${sample}.mosdepth "$outbam"
 done
 
 # regions were selected using Define_mappable_positions.R
@@ -87,9 +87,26 @@ done > heterozygous_snp_counts.tsv
 ```
 
 
+explain the parameters:
+
 ----
 ### 4. Allele balance
-
+angsd \
+  -i sample.bam \
+  -ref SF5.reference.fa \
+  -rf clean_regions.bed \
+  -GL 1 \
+  -doMajorMinor 1 \
+  -doMaf 1 \
+  -doCounts 1 \
+  -dumpCounts 2 \
+  -minMapQ 30 \
+  -minQ 20 \
+  -uniqueOnly 1 \
+  -remove_bads 1 \
+  -only_proper_pairs 1 \
+  -P 8 \
+  -out sample
 
 ```
 vcf="inclusive.all_snps.clean_mappable.snps.vcf.gz"
