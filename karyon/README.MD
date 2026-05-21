@@ -1,5 +1,63 @@
 
 
+### 1. Identifying cleanly mappable regions
+
+**📥 Inputs**  
+• `*.dedup.sorted.bam`: deduplicated alignment outputs for SF5
+
+**📥 Outputs**  
+• ``: 
+
+⚙️⚙️⚙️ 
+```
+while read -r bam; do
+  inbam=$bam
+  sample=echo $bam | cut -d "." -f 1 
+  outbam=$bam.bam%clean.bam
+  
+  samtools view -b -q 30 -F 2308 "$inbam" > "$outbam"
+  samtools index "$outbam"
+  mosdepth --by 5000 ${sample}.mosdepth "$outbam"
+done
+```
+--------------
+
+### 2. isolate-specific vcf
+
+**📥 Inputs**  
+• `inclusive.all_snps.clean_mappable.snps.vcf.gz`: variants across regions of interests
+
+**📥 Outputs**  
+
+
+```
+vcf="inclusive.all_snps.clean_mappable.vcf.gz"
+meta="isolate_metadata.txt"
+
+mkdir -p isolate_vcf
+
+; do
+  sample="$Identifier"
+
+  echo "Processing $sample"
+
+  bcftools view \
+    --threads 4 \
+    -a \
+    -s "$sample" \
+    -Ou \
+    "$vcf" \  
+
+
+  tabix -p vcf "het_sites/${sample}.clean_mappable.het_sites.vcf.gz"
+done
+
+
+
+########################################################################
+########################################################################
+
+
 
 ### 1. Identifying cleanly mappable regions
 
