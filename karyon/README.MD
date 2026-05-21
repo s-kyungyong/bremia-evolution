@@ -38,12 +38,11 @@ done < bam_list.txt
 
 
 ```
-vcf="inclusive.all_snps.clean_mappable.vcf.gz"
-meta="isolate_metadata.txt"
+vcf="../01.NUCLEAR/inclusive/inclusive.all_snps.vcf.gz"
 
 mkdir -p isolate_vcf
 
-; do
+while read -r accession; do
   sample="$Identifier"
 
   echo "Processing $sample"
@@ -55,9 +54,8 @@ mkdir -p isolate_vcf
     -Ou \
     "$vcf" \  
 
-
   tabix -p vcf "het_sites/${sample}.clean_mappable.het_sites.vcf.gz"
-done
+done < accession.list
 
 
 
