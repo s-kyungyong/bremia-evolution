@@ -27,6 +27,12 @@ while read -r bam; do
 
 done < bam_list.txt
 ```
+```
+python define_confident_windows.py \
+  -i mosdepth_5kb \
+  -o confident_windows \
+  -s mosdepth_5kb_confident_summary.tsv
+```
 --------------
 
 ### 2. isolate-specific vcf
@@ -56,7 +62,13 @@ while read -r accession; do
 
   tabix -p vcf "het_sites/${sample}.clean_mappable.het_sites.vcf.gz"
 done < accession.list
+```
 
+
+```
+
+
+```
 
 
 ########################################################################
