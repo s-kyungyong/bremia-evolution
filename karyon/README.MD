@@ -10,15 +10,22 @@
 
 ⚙️⚙️⚙️ 
 ```
+mkdir -p mapq30_primary mosdepth_5kb callable_windows
+
 while read -r bam; do
-  inbam=$bam
-  sample=echo $bam | cut -d "." -f 1 
-  outbam=$bam.bam%clean.bam
-  
-  samtools view -b -q 30 -F 2308 "$inbam" > "$outbam"
-  samtools index "$outbam"
-  mosdepth --by 5000 ${sample}.mosdepth "$outbam"
-done
+  sample=$(basename "$bam" | cut -d "." -f 1)
+
+  inbam="$bam"
+  outbam="mapq30_primary/${sample}.primary.mapq30.bam"
+
+  samtools view -@16 -b -q 30 -F 2308 "$inbam" > "$outbam"
+  samtools index -@16 "$outbam"
+
+  mosdepth -n --by 5000 --threads 16 \
+    "mosdepth_5kb/${sample}.mosdepth" \
+    "$outbam"
+
+done < bam_list.txt
 ```
 --------------
 
