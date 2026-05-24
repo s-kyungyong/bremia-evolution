@@ -119,6 +119,42 @@ done
 
 ```
 
+### 4. ALLEL BALANCE
+
+mkdir -p allele_balance
+
+for vcf in solate_confident_vcf/*.confident_windows.vcf.gz; do
+  sample=$(basename "$vcf" .confident_windows.vcf.gz)
+
+  echo "Processing $sample"
+
+  bcftools view \
+    --threads 4 \
+    -m2 -M2 \
+    -v snps \
+    -i 'GT="het"' \
+    "$vcf" \
+  | bcftools query \
+    -f '%CHROM\t%POS\t%REF\t%ALT[\t%GT\t%DP\t%AD]\n' \
+  | awk -F'\t' -v OFS='\t' -v sample="$sample" '
+      BEGIN {
+        print "sample", "chrom", "pos", "ref", "alt", "gt", "dp", "ref_depth", "alt_depth", "allele_balance"
+      }
+      {
+        split($7, ad, ",")
+        ref_depth = ad[1]
+        alt_depth = ad[2]
+        total_ad = ref_depth + alt_depth
+
+        if (total_ad >= 10) {
+          ab = alt_depth / total_ad
+          print sample, $1, $2, $3, $4, $5, $6, ref_depth, alt_depth, ab
+        }
+      }
+    ' > "allele_balance/${sample}.biallelic_het_snps.AD10.allele_balance.tsv"
+
+done
+
 ########################################################################
 ########################################################################
 
@@ -213,23 +249,6 @@ done > heterozygous_snp_counts.tsv
 explain the parameters:
 
 ----
-### 4. Allele balance
-angsd \
-  -i sample.bam \
-  -ref SF5.reference.fa \
-  -rf clean_regions.bed \
-  -GL 1 \
-  -doMajorMinor 1 \
-  -doMaf 1 \
-  -doCounts 1 \
-  -dumpCounts 2 \
-  -minMapQ 30 \
-  -minQ 20 \
-  -uniqueOnly 1 \
-  -remove_bads 1 \
-  -only_proper_pairs 1 \
-  -P 8 \
-  -out sample
 
 ```
 vcf="inclusive.all_snps.clean_mappable.snps.vcf.gz"
