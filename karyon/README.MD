@@ -66,10 +66,58 @@ done < accession.list
 
 
 ```
+mkdir -p isolate_confident_vcf
 
+while read -r identifier sample; do
+  echo "Processing identifier=$identifier sample=$sample"
 
+  bed="mosdepth_5kb/confident_windows/${sample}.nuclear.median_0.7_1.3x.bed"
+  invcf="isolate_vcf/${identifier}.vcf.gz"
+  outvcf="isolate_confident_vcf/${identifier}.confident_windows.vcf.gz"
+
+  if [[ $identifier == $sample ]]; then
+        continue
+  fi
+
+  if [[ ! -f "$bed" ]]; then
+    echo "WARNING: BED file not found for $sample: $bed"
+    continue
+  fi
+
+  if [[ ! -f "$invcf" ]]; then
+    echo "WARNING: VCF file not found for $identifier: $invcf"
+    continue
+  fi
+
+  bcftools view \
+    --threads 24 \
+    -R "$bed" \
+    -Oz \
+    -o "$outvcf" \
+    "$invcf"
+
+  tabix -p vcf "$outvcf"
+
+done < accession.2.list
 ```
 
+### 3. heterozygosity
+```
+for vcf in *.confident_windows.vcf.gz; do
+  sample=$(basename "$vcf" .confident_windows.vcf.gz)
+
+  het=$(bcftools view \
+    --threads 4 \
+    -H \
+    -m2 -M2 \
+    -v snps \
+    -i 'GT="het"' \
+    "$vcf" 2>/dev/null | wc -l)
+
+  echo -e "${sample}\t${het}"
+done
+
+```
 
 ########################################################################
 ########################################################################
