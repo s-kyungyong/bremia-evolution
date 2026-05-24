@@ -155,6 +155,11 @@ for vcf in solate_confident_vcf/*.confident_windows.vcf.gz; do
 
 done
 
+```
+--> for Kyle's sript keep frebeys style
+```
+
+
 ########################################################################
 ########################################################################
 
