@@ -139,7 +139,7 @@ done
 • `*.dedup.sorted.bam`: deduplicated alignment outputs in 'bam.list'
 
 **📥 Outputs**  
-• `*.freebayes.vcf`: variant calls from freebayes
+• `*.freebayes.vcf`: variant calls from freebayes  
 * `VCFVariance.variance.log`: analysis output from VCFvariance
 
 ⚙️⚙️⚙️ 
@@ -158,10 +158,8 @@ while read -r folder cov; do
       -e mitochondria \
       -c "$cov"
 #      -p 0 # turn on this parameter if the sample is classified as haploid
+```
 --------------
-
-
-
 
 ### 5. Heterozygosity
 
@@ -172,20 +170,49 @@ while read -r folder cov; do
 **📥 Outputs**  
 
 ```
-for vcf in *.confident_windows.vcf.gz; do
-  sample=$(basename "$vcf" .confident_windows.vcf.gz)
+#!/usr/bin/env bash
+set -euo pipefail
+
+sample_map="accession.list"
+out="heterozygous.list"
+
+echo -e "identifier\tsample\tconfident_bp\thet_sites\thet_sites_per_bp\thet_sites_per_mb" > "$out"
+
+while read -r identifier sample; do
+  [[ -z "${identifier:-}" ]] && continue
+
+  bed="mosdepth_5kb/confident_windows/${sample}.nuclear.median_0.7_1.3x.bed"
+  vcf="isolate_confident_vcf/${identifier}.confident_windows.vcf.gz"
+
+  if [[ ! -f "$bed" ]]; then
+    echo "WARNING: BED not found for identifier=${identifier}, sample=${sample}: $bed" >&2
+    continue
+  fi
+
+  if [[ ! -f "$vcf" ]]; then
+    echo "WARNING: VCF not found for identifier=${identifier}, sample=${sample}: $vcf" >&2
+    continue
+  fi
+
+  bp=$(awk '{sum += $3 - $2} END {print sum + 0}' "$bed")
 
   het=$(bcftools view \
-    --threads 4 \
     -H \
-    -m2 -M2 \
-    -v snps \
-    -i 'GT="het"' \
-    "$vcf" 2>/dev/null | wc -l)
+    "$vcf" | wc -l)
 
-  echo -e "${sample}\t${het}"
-done
+  awk -v identifier="$identifier" \
+      -v sample="$sample" \
+      -v bp="$bp" \
+      -v het="$het" \
+      'BEGIN {
+        if (bp > 0) {
+          print identifier "\t" sample "\t" bp "\t" het "\t" het / bp "\t" het / bp * 1000000
+        } else {
+          print identifier "\t" sample "\t" bp "\t" het "\tNA\tNA"
+        }
+      }' >> "$out"
 
+done < "$sample_map"
 ```
 
 
