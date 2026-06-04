@@ -167,7 +167,11 @@ plink2 \
   --make-bed \
   --out inclusive.filtered.ldpruned
 
-plink2 --bfile inclusive.filtered.ldpruned --allow-extra-chr --pca --out inclusive.filtered.ldpruned.pca
+plink2 \
+  --bfile inclusive.filtered.ldpruned \
+  --allow-extra-chr \
+  --pca \
+  --out inclusive.filtered.ldpruned.pca
 ```  
 
 ``` 
