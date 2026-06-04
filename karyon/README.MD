@@ -7,22 +7,21 @@
 
 ```
 bcftools v1.23.1
-raxml-ng v2.0.0
-plink v2.0.0-a.6.9LM
 mosdepth v0.3.10
 ```
 
 ### 1. Identifying cleanly mappable regions
 
 **📥 Inputs**  
-• `*.dedup.sorted.bam`: deduplicated alignment outputs for SF5
+• `*.dedup.sorted.bam`: deduplicated alignment outputs in 'bam.list'
 
 **📥 Outputs**  
-• ``: 
+• `mosdepth_5kb_confident_summary.tsv`: mosdepth outputs
+• `*.nuclear.median_0.7_1.3x.bed`: confidence genomic windows for each isolates
 
 ⚙️⚙️⚙️ 
 ```
-mkdir -p mapq30_primary mosdepth_5kb callable_windows
+mkdir -p mapq30_primary mosdepth_5kb
 
 while read -r bam; do
   sample=$(basename "$bam" | cut -d "." -f 1)
@@ -30,9 +29,11 @@ while read -r bam; do
   inbam="$bam"
   outbam="mapq30_primary/${sample}.primary.mapq30.bam"
 
+  #get primary alignmetns with q >= 30
   samtools view -@16 -b -q 30 -F 2308 "$inbam" > "$outbam"
   samtools index -@16 "$outbam"
 
+  #get statistics for 5kb windows
   mosdepth -n --by 5000 --threads 16 \
     "mosdepth_5kb/${sample}.mosdepth" \
     "$outbam"
