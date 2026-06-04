@@ -224,7 +224,7 @@ Rscript admixture_visualization.R
 • `inclusive.all_snps.biallelic.filtered.vcf.gz`: filtered joint variant call output for all chromosomes  
 
 **📥 Outputs**  
-• `inclusive_neighbornet_with_traits.nex`: nexus file for neighbornet analysis  
+• `inclusive_neighbornet_with_traits.nex`: nexus file for neighbornet analysis for splitstree  
 
 ``` 
 plink \
