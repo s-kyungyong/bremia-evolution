@@ -209,5 +209,5 @@ log9.out:CV error (K=9): 0.21265
 
 ``` 
 #visualize admixture
-Rscript Admixture_visualization.R
+Rscript admixture_visualization.R
 ``` 
