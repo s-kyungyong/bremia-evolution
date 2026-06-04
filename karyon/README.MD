@@ -180,26 +180,12 @@ out="heterozygous.list"
 echo -e "identifier\tsample\tconfident_bp\thet_sites\thet_sites_per_bp\thet_sites_per_mb" > "$out"
 
 while read -r identifier sample; do
-  [[ -z "${identifier:-}" ]] && continue
 
   bed="mosdepth_5kb/confident_windows/${sample}.nuclear.median_0.7_1.3x.bed"
   vcf="isolate_confident_vcf/${identifier}.confident_windows.vcf.gz"
 
-  if [[ ! -f "$bed" ]]; then
-    echo "WARNING: BED not found for identifier=${identifier}, sample=${sample}: $bed" >&2
-    continue
-  fi
-
-  if [[ ! -f "$vcf" ]]; then
-    echo "WARNING: VCF not found for identifier=${identifier}, sample=${sample}: $vcf" >&2
-    continue
-  fi
-
   bp=$(awk '{sum += $3 - $2} END {print sum + 0}' "$bed")
-
-  het=$(bcftools view \
-    -H \
-    "$vcf" | wc -l)
+  het=$(bcftools view -H "$vcf" | wc -l)
 
   awk -v identifier="$identifier" \
       -v sample="$sample" \
