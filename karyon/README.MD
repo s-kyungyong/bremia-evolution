@@ -55,8 +55,9 @@ python define_confident_windows.py \
 • `*.nuclear.median_0.7_1.3x.bed`: confidence genomic windows for each isolates  
 
 **📥 Outputs**  
-• `*.confident_windows.vcf.gz': variant call outputs for each isolate across confident windows  
+• '*.confident_windows.vcf.gz': variant call outputs for each isolate across confident windows  
 
+⚙️⚙️⚙️ 
 ```
 # Input files
 vcf="inclusive.all_snps.vcf.gz"
@@ -86,11 +87,50 @@ done < "$sample_map"
 
 --------------
 
-### 3. heterozygosity
+### 3. Allell balance
+
+**📥 Inputs**  
+• '*.confident_windows.vcf.gz': variant call outputs for each isolate across confident windows  
+
+**📥 Outputs**  
+• '${sample}.biallelic_het_snps.AD10.allele_balance.tsv': allell balance estimation per isolate
+
+⚙️⚙️⚙️ 
+```
+mkdir -p allele_balance
+for vcf in isolate_confident_vcf/*.confident_windows.vcf.gz; do
+  sample=$(basename "$vcf" .confident_windows.vcf.gz)
+
+  bcftools view \
+    --threads 20 \
+    -m2 -M2 \
+    -v snps \
+    -i 'GT="het"' \
+    "$vcf" \
+  | bcftools query \
+    -f '%CHROM\t%POS\t%REF\t%ALT[\t%GT\t%DP\t%AD]\n' \
+  | awk -F'\t' -v OFS='\t' -v sample="$sample" '
+      BEGIN {
+        print "sample", "chrom", "pos", "ref", "alt", "gt", "dp", "ref_depth", "alt_depth", "allele_balance"
+      }
+      {
+        split($7, ad, ",")
+        ref_depth = ad[1]
+        alt_depth = ad[2]
+        total_ad = ref_depth + alt_depth
+
+        if (total_ad >= 10) {
+          ab = alt_depth / total_ad
+          print sample, $1, $2, $3, $4, $5, $6, ref_depth, alt_depth, ab
+        }
+      }
+    ' > "allele_balance/${sample}.biallelic_het_snps.AD10.allele_balance.tsv"
+done
+```
+
+--------------
 
 
-```
-```
 
 ### 3. heterozygosity
 ```
