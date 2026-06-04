@@ -152,7 +152,8 @@ while read -r folder cov; do
     --min-base-quality 20 \
     --min-mapping-quality 30 \
     ${folder}/*.bam > "${folder}/${vcf}"
-  
+
+  # this python script is re-implementation of https://github.com/kfletcher88/VCFvariance
   python VCFvariance.py \
       -i "${folder}/${vcf}" \
       -e mitochondria \
