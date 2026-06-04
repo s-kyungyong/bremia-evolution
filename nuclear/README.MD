@@ -8,9 +8,11 @@ The following datasets are made available through Zenodo
 
 ```
 mosdepth v0.3.10
+plink v1.9.0-b.8 #for distance calculation (--distance square 1-ibs)
 plink v2.0.0-a.6.9LM
 bcftools v1.23.1
 admixture v1.3.0
+splitstree v6.5.1
 ```
 
 ---
@@ -217,3 +219,22 @@ Rscript admixture_visualization.R
 ``` 
 
 ### 6. NeighborNet
+
+**📥 Inputs**  
+• `inclusive.all_snps.biallelic.filtered.vcf.gz`: filtered joint variant call output for all chromosomes  
+
+**📥 Outputs**  
+• `inclusive_neighbornet_with_traits.nex`: nexus file for neighbornet analysis  
+
+``` 
+plink \
+  --allow-extra-chr \
+  --distance square 1-ibs \
+  --out inclusive.ibs \
+  --vcf inclusive.all_snps.biallelic.filtered.vcf.gz
+``` 
+
+``` 
+#combine distance matrix with metadata 
+Rscript distance2nexus.R
+``` 
