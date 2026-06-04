@@ -1,4 +1,16 @@
+# Karyon analyses
 
+## Data availability 
+
+
+## Software version
+
+```
+bcftools v1.23.1
+raxml-ng v2.0.0
+plink v2.0.0-a.6.9LM
+mosdepth v0.3.10
+```
 
 ### 1. Identifying cleanly mappable regions
 
