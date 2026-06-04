@@ -87,7 +87,7 @@ done < "$sample_map"
 
 --------------
 
-### 3. Allell balance
+### 3. Allele balance
 
 **📥 Inputs**  
 • `*.confident_windows.vcf.gz`: variant call outputs for each isolate across confident windows  
