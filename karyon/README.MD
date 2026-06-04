@@ -185,7 +185,7 @@ while read -r identifier sample; do
   vcf="isolate_confident_vcf/${identifier}.confident_windows.vcf.gz"
 
   bp=$(awk '{sum += $3 - $2} END {print sum + 0}' "$bed")
-  het=$(bcftools view -H "$vcf" | wc -l)
+  het=$(bcftools view -H -m2 -M2 -i 'GT="het"' -v snps "$vcf" | wc -l)
 
   awk -v identifier="$identifier" \
       -v sample="$sample" \
