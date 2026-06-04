@@ -55,7 +55,7 @@ python define_confident_windows.py \
 • `*.nuclear.median_0.7_1.3x.bed`: confidence genomic windows for each isolates  
 
 **📥 Outputs**  
-• '*.confident_windows.vcf.gz': variant call outputs for each isolate across confident windows  
+• `*.confident_windows.vcf.gz`: variant call outputs for each isolate across confident windows  
 
 ⚙️⚙️⚙️ 
 ```
@@ -90,10 +90,10 @@ done < "$sample_map"
 ### 3. Allell balance
 
 **📥 Inputs**  
-• '*.confident_windows.vcf.gz': variant call outputs for each isolate across confident windows  
+• `*.confident_windows.vcf.gz`: variant call outputs for each isolate across confident windows  
 
 **📥 Outputs**  
-• '${sample}.biallelic_het_snps.AD10.allele_balance.tsv': allell balance estimation per isolate
+• `${sample}.biallelic_het_snps.AD10.allele_balance.tsv`: allell balance estimation per isolate
 
 ⚙️⚙️⚙️ 
 ```
