@@ -77,8 +77,8 @@ done
 ### 2. SNP calling   
 
 **📥 Inputs**  
-• `*.dedup.sorted.bam`: deduplicated alignment outputs in 'bam.list'
-• `reference.fa`: BlacSF5-v10.2.fasta (SF5 nuclear genome) + SF5_mito.fasta (SF5 mitochondrial genome)  
+• `*.dedup.sorted.bam`: deduplicated alignment outputs in 'bam.list'  
+• `reference.fa`: BlacSF5-v10.2.fasta (SF5 nuclear genome) + SF5_mito.fasta (SF5 mitochondrial genome)    
 
 **📥 Outputs**  
 • `inclusive.all_snps.vcf.gz`: joint variant call output for all chromosomes
@@ -143,7 +143,7 @@ tabix -p inclusive.all_snps.biallelic.filtered.vcf.gz
 • `inclusive.all_snps.biallelic.filtered.vcf.gz`: filtered joint variant call output for all chromosomes
 
 **📥 Outputs**  
-• `inclusive.filtered.ldpruned.bed`:
+• `inclusive.filtered.ldpruned.bed`: intermediate bed output  
 • `inclusive.filtered.ldpruned.pca.eigen*`: eigen vector outputs for PCA
 
 ```  
@@ -180,10 +180,11 @@ nuclear_genome_PCA.R
 ### 5. Admixture analysis
 
 **📥 Inputs**  
-• `inclusive.all_snps.biallelic.filtered.vcf.gz`: filtered joint variant call output for all chromosomes
+• `inclusive.filtered.ldpruned.bed`: intermediate bed output  
 
 **📥 Outputs**  
-• `inclusive.filtered.ldpruned.pca.eigen*`: eigen vector outputs for PCA
+• `inclusive.filtered.ldpruned.*.Q`: admixture inference output  
+• `inclusive.filtered.ldpruned.*.P`: admixture inference output
 
 
 ```  
