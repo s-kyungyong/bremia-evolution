@@ -1,14 +1,16 @@
 # Nuclear genome analyses
 
 ## Data availability 
--to do: update clean collection data
+The following datasets are made available through Zenodo
+• `inclusive.all_snps.vcf.gz`: joint variant call output for all chromosomes
 
 ## Software version
 
 ```
 mosdepth v0.3.10
-iqtree v3.1.1
-plink v1.9.0-b.8
+plink v2.0.0-a.6.9LM
+bcftools v1.23.1
+admixture v1.3.0
 ```
 
 ---
@@ -16,11 +18,10 @@ plink v1.9.0-b.8
 
 ### 1. Sample filtering
 
+Out of 205 samples, 161 samples were selected by mean depth and breadth. The cutoffs were 11X depth and 0.578 breadth (with 10X or more depth).
+
 **📥 Inputs**  
 • `*.dedup.sorted.bam`: deduplicated alignment outputs  
-
-**📥 Outputs**  
-• ``: s
 
 ⚙️⚙️⚙️ 
 ```
@@ -32,7 +33,7 @@ done
 ```
 
 ```
-#print coverage
+#calculate depth
 for folder in */; do
     f="${folder%/}"
 
@@ -52,6 +53,7 @@ done
 ```
 
 ```
+#calculate breadth
 for f in */*.per-base.bed.gz; do
     name=$(basename "$(dirname "$f")")
 
@@ -70,22 +72,16 @@ for f in */*.per-base.bed.gz; do
     }'
 done
 ```
-
-<p align="center">
-
-</p>
-We used 11X depth and 0.578 breadth as cutoffs and selected 161 samples for downstream analyses. 
-
 ---
 
 ### 2. SNP calling   
 
 **📥 Inputs**  
-• `*.dedup.sorted.bam`: deduplicated alignment outputs  
+• `*.dedup.sorted.bam`: deduplicated alignment outputs in 'bam.list'
 • `reference.fa`: BlacSF5-v10.2.fasta (SF5 nuclear genome) + SF5_mito.fasta (SF5 mitochondrial genome)  
 
 **📥 Outputs**  
-• `mitochondria.vcf.gz`: variant call output for mitochondria
+• `inclusive.all_snps.vcf.gz`: joint variant call output for all chromosomes
 
 ⚙️⚙️⚙️ 
 ```  
@@ -107,12 +103,20 @@ bcftools call \
   2> call.${selected}.log
 ```  
 ```  
-bcftools concat --threads 4 -Oz -o balanced.all_snps.vcf.gz *.gz #or inclusive.all_snps.vcf.gz
+#concat all chromosomal variant calls
+bcftools concat --threads 4 -Oz -o inclusive.all_snps.vcf.gz *.gz 
 ```  
 
 ---
 
 ### 3. SNP filtering
+
+
+**📥 Inputs**  
+• `inclusive.all_snps.vcf.gz`: joint variant call output for all chromosomes
+
+**📥 Outputs**  
+• `inclusive.all_snps.biallelic.filtered.vcf.gz`: filtered joint variant call output for all chromosomes
 
 ```  
 bcftools view \
@@ -131,6 +135,17 @@ bcftools view \
 
 tabix -p inclusive.all_snps.biallelic.filtered.vcf.gz
 ```  
+
+---
+
+### 4. Principal component analysis
+
+**📥 Inputs**  
+• `inclusive.all_snps.biallelic.filtered.vcf.gz`: filtered joint variant call output for all chromosomes
+
+**📥 Outputs**  
+• `inclusive.filtered.ldpruned.bed`:
+• `inclusive.filtered.ldpruned.pca.eigen*`: eigen vector outputs for PCA
 
 ```  
 plink2 \
@@ -156,38 +171,43 @@ plink2 \
 plink2 --bfile inclusive.filtered.ldpruned --allow-extra-chr --pca --out inclusive.filtered.ldpruned.pca
 ```  
 
-plink2 --vcf inclusive.all_snps.vcf.gz \
-       --set-all-var-ids @:#:\$r:\$a \
-       --new-id-max-allele-len 100 \
-       --make-pgen \
-       --out inclusive_pgen
+``` 
+#analyze PC
 
-plink2 --pfile inclusive_pgen \
-  --maf 0.02 \
-  --geno 0.05 \
-  --mind 0.05 \
-  --snps-only \
-  --make-pgen \
-  --out inclusive_qc_refined
+``` 
+
+---
+
+### 5. Admixture analysis
+
+**📥 Inputs**  
+• `inclusive.all_snps.biallelic.filtered.vcf.gz`: filtered joint variant call output for all chromosomes
+
+**📥 Outputs**  
+• `inclusive.filtered.ldpruned.pca.eigen*`: eigen vector outputs for PCA
 
 
+```  
+for K in {2..10}; do
+  admixture -j32 --cv ../inclusive.filtered.ldpruned.bed $K | tee log${K}.out
+done
+```  
+```  
+#estimation for each K is not notably different
+#pick minimum estimation at K=5
+grep 'CV' log*.out
+log10.out:CV error (K=10): 0.21222
+log2.out:CV error (K=2): 0.22251
+log3.out:CV error (K=3): 0.21971
+log4.out:CV error (K=4): 0.21453
+log5.out:CV error (K=5): 0.20820
+log6.out:CV error (K=6): 0.21445
+log7.out:CV error (K=7): 0.21443
+log8.out:CV error (K=8): 0.20969
+log9.out:CV error (K=9): 0.21265
+```  
 
-Hetrokaryon
-
-while read -r folder cov; do
-    vcf=$(find "$folder" -maxdepth 1 -name "*.vcf" | head -n 1)
-
-    if [ -z "$vcf" ]; then
-        echo "No VCF found in $folder; skipping"
-        continue
-    fi
-
-    echo "Processing $folder with coverage $cov"
-    
-    python ../../Software/VCFvariance/VCFvariance.exact_replicate.py \
-        -i "$vcf" \
-        -e mitochondria \
-        -c "$cov"
-
-done < folder2cov.list
-
+``` 
+#visualize admixture
+Rscript Admixture_visualization.R
+``` 
