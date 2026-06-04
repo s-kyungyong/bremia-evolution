@@ -16,7 +16,7 @@ mosdepth v0.3.10
 • `*.dedup.sorted.bam`: deduplicated alignment outputs in 'bam.list'
 
 **📥 Outputs**  
-• `mosdepth_5kb_confident_summary.tsv`: mosdepth outputs
+• `mosdepth_5kb_confident_summary.tsv`: mosdepth outputs  
 • `*.nuclear.median_0.7_1.3x.bed`: confidence genomic windows for each isolates
 
 ⚙️⚙️⚙️ 
@@ -51,67 +51,45 @@ python define_confident_windows.py \
 ### 2. isolate-specific vcf
 
 **📥 Inputs**  
-• `inclusive.all_snps.clean_mappable.snps.vcf.gz`: variants across regions of interests
+• `inclusive.all_snps.vcf.gz`: raw joint variant call output for all chromosomes  
+• `*.nuclear.median_0.7_1.3x.bed`: confidence genomic windows for each isolates  
 
 **📥 Outputs**  
-
+• `*.confident_windows.vcf.gz': variant call outputs for each isolate across confident windows  
 
 ```
-vcf="../01.NUCLEAR/inclusive/inclusive.all_snps.vcf.gz"
+# Input files
+vcf="inclusive.all_snps.vcf.gz"
+sample_map="accession.list"
 
-mkdir -p isolate_vcf
-
-while read -r accession; do
-  sample="$Identifier"
-
-  echo "Processing $sample"
+while read -r identifier sample; do
+  bed="mosdepth_5kb/confident_windows/${sample}.nuclear.median_0.7_1.3x.bed"
+  outvcf="${outdir}/${identifier}.confident_windows.vcf.gz"
 
   bcftools view \
     --threads 4 \
     -a \
-    -s "$sample" \
+    -s "$identifier" \
     -Ou \
-    "$vcf" \  
-
-  tabix -p vcf "het_sites/${sample}.clean_mappable.het_sites.vcf.gz"
-done < accession.list
-```
-
-
-```
-mkdir -p isolate_confident_vcf
-
-while read -r identifier sample; do
-  echo "Processing identifier=$identifier sample=$sample"
-
-  bed="mosdepth_5kb/confident_windows/${sample}.nuclear.median_0.7_1.3x.bed"
-  invcf="isolate_vcf/${identifier}.vcf.gz"
-  outvcf="isolate_confident_vcf/${identifier}.confident_windows.vcf.gz"
-
-  if [[ $identifier == $sample ]]; then
-        continue
-  fi
-
-  if [[ ! -f "$bed" ]]; then
-    echo "WARNING: BED file not found for $sample: $bed"
-    continue
-  fi
-
-  if [[ ! -f "$invcf" ]]; then
-    echo "WARNING: VCF file not found for $identifier: $invcf"
-    continue
-  fi
-
+    "$vcf" |
   bcftools view \
-    --threads 24 \
+    --threads 4 \
     -R "$bed" \
     -Oz \
     -o "$outvcf" \
-    "$invcf"
+    -
 
-  tabix -p vcf "$outvcf"
+  tabix -f -p vcf "$outvcf"
 
-done < accession.2.list
+done < "$sample_map"
+```
+
+--------------
+
+### 3. heterozygosity
+
+
+```
 ```
 
 ### 3. heterozygosity
