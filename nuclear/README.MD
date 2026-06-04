@@ -137,7 +137,6 @@ tabix -p inclusive.all_snps.biallelic.filtered.vcf.gz
 ```  
 
 ---
-
 ### 4. Principal component analysis
 
 **📥 Inputs**  
@@ -173,7 +172,7 @@ plink2 --bfile inclusive.filtered.ldpruned --allow-extra-chr --pca --out inclusi
 
 ``` 
 #analyze PC
-
+nuclear_genome_PCA.R
 ``` 
 
 ---
@@ -211,3 +210,5 @@ log9.out:CV error (K=9): 0.21265
 #visualize admixture
 Rscript admixture_visualization.R
 ``` 
+
+### 6. NeighborNet
