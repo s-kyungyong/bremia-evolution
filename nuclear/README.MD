@@ -1,7 +1,7 @@
 # Nuclear genome analyses
 
 ## Data availability 
-The following datasets are made available through Zenodo
+The following datasets are made available through Zenodo  
 • `inclusive.all_snps.vcf.gz`: joint variant call output for all chromosomes
 
 ## Software version
