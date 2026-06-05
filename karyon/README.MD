@@ -214,3 +214,8 @@ done > heterozygous_snp_counts.tsv
 
 
 
+bcftools query   -f '%CHROM\t%POS[\t%GT:%AD]\n'   ../01.NUCLEAR/inclusive/inclusive.all_snps.biallelic.filtered.vcf.gz   > inclusive.all_snps.biallelic.filt
+ered.GTAD.tsv
+
+bcftools query -l inclusive.all_snps.biallelic.filtered.vcf.gz > samples.txt
+
