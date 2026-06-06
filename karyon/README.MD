@@ -219,3 +219,36 @@ ered.GTAD.tsv
 
 bcftools query -l inclusive.all_snps.biallelic.filtered.vcf.gz > samples.txt
 
+awk 'NR > 1 && $2 == "heterokaryon" {print $1}' metadata.list > heterokaryon_targets.txt
+awk 'NR > 1 && $2 == "heterokaryon" {print $1}' metadata.list > heterokaryon_targets.txt
+
+
+TARGET_LIST="heterokaryon_targets.txt"
+TARGET=$(sed -n "${SLURM_ARRAY_TASK_ID}p" "$TARGET_LIST")
+
+if [[ -z "$TARGET" ]]; then
+    echo "No target found for SLURM_ARRAY_TASK_ID=${SLURM_ARRAY_TASK_ID}"
+    exit 1
+fi
+
+echo "Running target: $TARGET"
+echo "Started: $(date)"
+echo "Host: $(hostname)"
+
+python3 hk_ab_pair_screen.py \
+  --gt-ad-table inclusive.all_snps.biallelic.filtered.GTAD.tsv \
+  --samples samples.txt \
+  --no-header \
+  --metadata metadata.list \
+  --target "$TARGET" \
+  --out "ab_pair_screen_outputs/${TARGET}.AB_pair_screen.tsv" \
+  --n-sites 100000 \
+  --replicates 3 \
+  --seed "${SLURM_ARRAY_TASK_ID}" \
+  --min-target-depth 10 \
+  --min-hom-depth 5 \
+  --target-ab-min 0.2 \
+  --target-ab-max 0.8 \
+  --min-usable-sites 10000
+
+echo "Finished: $(date)"
