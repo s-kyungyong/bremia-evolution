@@ -266,8 +266,8 @@ for homo2 in 8 106 130B 65B 122A 142; do
     folder="${homo1}-${homo2}"
     mkdir -p "$folder"
 
-    bam1=$(find "001.Merge_Final/${homo1}" -maxdepth 1 -name "*.bam" -print -quit)
-    bam2=$(find "001.Merge_Final/${homo2}" -maxdepth 1 -name "*.bam" -print -quit)
+    bam1=$(find "../../001.Merge_Final/${homo1}" -maxdepth 1 -name "*.bam" -print -quit)
+    bam2=$(find "../../001.Merge_Final/${homo2}" -maxdepth 1 -name "*.bam" -print -quit)
 
     samtools merge \
         -@ 40 \
