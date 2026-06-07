@@ -252,3 +252,51 @@ python3 hk_ab_pair_screen.py \
   --min-usable-sites 10000
 
 echo "Finished: $(date)"
+
+
+### 7. Simulating heterokaryon
+
+heterokaryon: 12166 (34|A20M2242)
+homokaryons: 12035 (30|A19M2230) + 10854 (8|1825EZ), 106 (106|C05R1034), 10242 (130B|C14C1485), 12296 (65B|BL28EU), 122A (122A|C13A1410), OR 12038 (142|C18M2011)
+
+```
+homo1="30"
+
+for homo2 in 8 106 130B 65B 122A 142; do
+    folder="${homo1}-${homo2}"
+    mkdir -p "$folder"
+
+    bam1=$(find "001.Merge_Final/${homo1}" -maxdepth 1 -name "*.bam" -print -quit)
+    bam2=$(find "001.Merge_Final/${homo2}" -maxdepth 1 -name "*.bam" -print -quit)
+
+    samtools merge \
+        -@ 40 \
+        -u \
+        - "$bam1" "$bam2" |
+    samtools addreplacerg \
+        -@ 40 \
+        -m overwrite_all \
+        -r "ID:${folder}" \
+        -r "SM:${folder}" \
+        -r "LB:${folder}" \
+        -r "PL:ILLUMINA" \
+        -o "${folder}/${folder}.bam" \
+        -
+
+    samtools index -@ 40 "${folder}/${folder}.bam"
+done
+
+```
+
+    freebayes \
+        -f "$ref" \
+        --min-base-quality 20 \
+        --min-mapping-quality 30 \
+        -b "${folder}/${folder}.bam" \
+        > "${folder}/${folder}.vcf"
+
+done
+
+
+```
+
