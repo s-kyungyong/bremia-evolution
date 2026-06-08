@@ -212,17 +212,18 @@ for vcf in *.vcf.gz; do
 done > heterozygous_snp_counts.tsv
 ```
 
+### 6. Screening homokaryon lineages 
 
 
-bcftools query   -f '%CHROM\t%POS[\t%GT:%AD]\n'   ../01.NUCLEAR/inclusive/inclusive.all_snps.biallelic.filtered.vcf.gz   > inclusive.all_snps.biallelic.filt
-ered.GTAD.tsv
-
+```
+bcftools query   -f '%CHROM\t%POS[\t%GT:%AD]\n'   ../01.NUCLEAR/inclusive/inclusive.all_snps.biallelic.filtered.vcf.gz   > inclusive.all_snps.biallelic.filtered.GTAD.tsv
 bcftools query -l inclusive.all_snps.biallelic.filtered.vcf.gz > samples.txt
 
 awk 'NR > 1 && $2 == "heterokaryon" {print $1}' metadata.list > heterokaryon_targets.txt
 awk 'NR > 1 && $2 == "heterokaryon" {print $1}' metadata.list > heterokaryon_targets.txt
+```
 
-
+```
 TARGET_LIST="heterokaryon_targets.txt"
 TARGET=$(sed -n "${SLURM_ARRAY_TASK_ID}p" "$TARGET_LIST")
 
@@ -235,7 +236,7 @@ echo "Running target: $TARGET"
 echo "Started: $(date)"
 echo "Host: $(hostname)"
 
-python3 hk_ab_pair_screen.py \
+python3 het_ab_pair_screen.py \
   --gt-ad-table inclusive.all_snps.biallelic.filtered.GTAD.tsv \
   --samples samples.txt \
   --no-header \
@@ -252,7 +253,7 @@ python3 hk_ab_pair_screen.py \
   --min-usable-sites 10000
 
 echo "Finished: $(date)"
-
+```
 
 ### 7. Simulating heterokaryon
 
