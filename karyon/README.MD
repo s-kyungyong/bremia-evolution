@@ -287,14 +287,16 @@ for homo2 in 8 106 130B 65B 122A 142; do
 done
 
 ```
-
+homo1="30"
+ref="quobyte/fzmichelgrp/skyungyong/01.Bremia-GenoPheno/0000.Reference/SF5.reference.fa"
+for homo2 in 8 106 130B 65B 122A 142; do
+    folder="${homo1}-${homo2}"
     freebayes \
         -f "$ref" \
         --min-base-quality 20 \
         --min-mapping-quality 30 \
         -b "${folder}/${folder}.bam" \
         > "${folder}/${folder}.vcf"
-
 done
 
 
