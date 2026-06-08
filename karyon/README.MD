@@ -287,6 +287,7 @@ for homo2 in 8 106 130B 65B 122A 142; do
 done
 
 ```
+```
 homo1="30"
 ref="quobyte/fzmichelgrp/skyungyong/01.Bremia-GenoPheno/0000.Reference/SF5.reference.fa"
 for homo2 in 8 106 130B 65B 122A 142; do
@@ -297,8 +298,33 @@ for homo2 in 8 106 130B 65B 122A 142; do
         --min-mapping-quality 30 \
         -b "${folder}/${folder}.bam" \
         > "${folder}/${folder}.vcf"
+     bcftools norm \
+        -f "$ref" \
+        -m -any \
+        "${folder}/${folder}.vcf" \
+        -Oz \
+        -o "${folder}/${folder}.normalized.vcf"
 done
+```
+```
+#for heterokaryon
+bcftools norm  -f "$ref" -m -any ../../001.Merge_Final/34/34.freebayes.vcf > 34.freebayes.normalized.vcf 
 
+vcf1="34.freebayes.normalized.vcf"
+for folder in 30-*; do
+    vcf2="${folder}/${folder}.normalized.vcf"
 
+    python3 compare_common_het_ab.py \
+        --vcf1 "$vcf1" \
+        --vcf2 "$vcf2" \
+        --label1 "34" \
+        --label2 "$folder" \
+        --min-dp 20 \
+        --min-ab 0.2 \
+        --max-ab 0.8 \
+        --out "34_${folder}.comparison.tsv" \
+        --discordant-out "34_${folder}.discordant.tsv" \
+        > "34_${folder}.log" 2>&1
+done
 ```
 
