@@ -256,8 +256,15 @@ echo "Finished: $(date)"
 
 ### 7. Simulating heterokaryon
 
-heterokaryon: 12166 (34|A20M2242)
-homokaryons: 12035 (30|A19M2230) + 10854 (8|1825EZ), 106 (106|C05R1034), 10242 (130B|C14C1485), 12296 (65B|BL28EU), 122A (122A|C13A1410), OR 12038 (142|C18M2011)
+Two homokaryons with similar mean alignment depths will be merged. 12035 (30|A19M2230) is fixed, and one of these homokaryons were used: 10854 (8|1825EZ), 106 (106|C05R1034), 10242 (130B|C14C1485), 12296 (65B|BL28EU), 122A (122A|C13A1410), OR 12038 (142|C18M2011). The target heterokaryon for comparison is 12166 (34|A20M2242).
+
+**📥 Inputs**  
+• `reference.fa`: BlacSF5-v10.2.fasta (SF5 nuclear genome) + SF5_mito.fasta (SF5 mitochondrial genome)  
+• `*.dedup.sorted.bam`: deduplicated alignment outputs in 'bam.list'
+
+**📥 Outputs**  
+• `*.comparison.tsv`: SNP comparison outputs
+* `VCFVariance.variance.log`: analysis output from VCFvariance
 
 ```
 homo1="30"
