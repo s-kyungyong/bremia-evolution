@@ -212,8 +212,15 @@ for vcf in *.vcf.gz; do
 done > heterozygous_snp_counts.tsv
 ```
 
+--------------
+
 ### 6. Screening homokaryon lineages 
 
+**📥 Inputs**  
+• `inclusive.all_snps.vcf.gz`: raw joint variant call output for all chromosomes  
+
+**📥 Outputs**  
+• `*.confident_windows.vcf.gz`: variant call outputs for each isolate across confident windows  
 
 ```
 bcftools query   -f '%CHROM\t%POS[\t%GT:%AD]\n'   ../01.NUCLEAR/inclusive/inclusive.all_snps.biallelic.filtered.vcf.gz   > inclusive.all_snps.biallelic.filtered.GTAD.tsv
@@ -253,7 +260,11 @@ python3 het_ab_pair_screen.py \
   --min-usable-sites 10000
 
 echo "Finished: $(date)"
+
+cat ab_pair_screen_outputs/*.AB_pair_screen.tsv > heterokaryon.AB_pair_screen.tsv
 ```
+
+--------------
 
 ### 7. Simulating heterokaryon
 
