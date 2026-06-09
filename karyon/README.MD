@@ -60,7 +60,6 @@ python define_confident_windows.py \
 
 ⚙️⚙️⚙️ 
 ```
-# Input files
 vcf="inclusive.all_snps.vcf.gz"
 sample_map="accession.list"
 
@@ -131,7 +130,6 @@ done
 
 --------------
 
-
 ### 4. VCFvariance
 
 **📥 Inputs**  
@@ -140,22 +138,23 @@ done
 
 **📥 Outputs**  
 • `*.freebayes.vcf`: variant calls from freebayes  
-* `VCFVariance.variance.log`: analysis output from VCFvariance
+• `VCFVariance.variance.log`: analysis output from VCFvariance
 
 ⚙️⚙️⚙️ 
 ```
 ref="reference.fa"
-while read -r folder cov; do
-  vcf="${folder}.freebayes.vcf"
+
+while read -r sample cov; do
+  vcf="${sample}.freebayes.vcf"
   freebayes \
     -f "$ref" \
     --min-base-quality 20 \
     --min-mapping-quality 30 \
-    ${folder}/*.bam > "${folder}/${vcf}"
+    ${sample}/*.bam > "${sample}/${vcf}"
 
   # this python script is re-implementation of https://github.com/kfletcher88/VCFvariance
   python VCFvariance.py \
-      -i "${folder}/${vcf}" \
+      -i "${sample}/${vcf}" \
       -e mitochondria \
       -c "$cov"
 #      -p 0 # turn on this parameter if the sample is classified as haploid
@@ -169,18 +168,16 @@ while read -r folder cov; do
 • `*.confident_windows.vcf.gz`: variant call outputs for each isolate across confident windows  
 
 **📥 Outputs**  
+• `heterozygous.list`: estimated heterozygosity
 
+⚙️⚙️⚙️ 
 ```
-#!/usr/bin/env bash
-set -euo pipefail
-
 sample_map="accession.list"
 out="heterozygous.list"
 
 echo -e "identifier\tsample\tconfident_bp\thet_sites\thet_sites_per_bp\thet_sites_per_mb" > "$out"
 
 while read -r identifier sample; do
-
   bed="mosdepth_5kb/confident_windows/${sample}.nuclear.median_0.7_1.3x.bed"
   vcf="isolate_confident_vcf/${identifier}.confident_windows.vcf.gz"
 
@@ -202,52 +199,31 @@ while read -r identifier sample; do
 done < "$sample_map"
 ```
 
-
-
-```
-for vcf in *.vcf.gz; do
-  sample=$(basename "$vcf" | cut -d "." -f1)
-  het=$(bcftools view --threads 16 -H "$vcf" | wc -l)
-  echo -e "${sample}\t${het}"
-done > heterozygous_snp_counts.tsv
-```
-
 --------------
 
 ### 6. Screening homokaryon lineages 
 
 **📥 Inputs**  
-• `inclusive.all_snps.vcf.gz`: raw joint variant call output for all chromosomes  
+• `inclusive.all_snps.biallelic.filtered.vcf.gz`: filtered joint variant call output for all chromosomes  
 
 **📥 Outputs**  
-• `*.confident_windows.vcf.gz`: variant call outputs for each isolate across confident windows  
+• `heterokaryon.AB_pair_screen.tsv`: allelle balance comparison between heterokaryons and homokaryons
 
+⚙️⚙️⚙️ 
 ```
-bcftools query   -f '%CHROM\t%POS[\t%GT:%AD]\n'   ../01.NUCLEAR/inclusive/inclusive.all_snps.biallelic.filtered.vcf.gz   > inclusive.all_snps.biallelic.filtered.GTAD.tsv
+bcftools query   -f '%CHROM\t%POS[\t%GT:%AD]\n' inclusive.all_snps.biallelic.filtered.vcf.gz   > inclusive.all_snps.biallelic.filtered.GTAD.tsv
 bcftools query -l inclusive.all_snps.biallelic.filtered.vcf.gz > samples.txt
 
 awk 'NR > 1 && $2 == "heterokaryon" {print $1}' metadata.list > heterokaryon_targets.txt
-awk 'NR > 1 && $2 == "heterokaryon" {print $1}' metadata.list > heterokaryon_targets.txt
-```
-
-```
 TARGET_LIST="heterokaryon_targets.txt"
+
 TARGET=$(sed -n "${SLURM_ARRAY_TASK_ID}p" "$TARGET_LIST")
-
-if [[ -z "$TARGET" ]]; then
-    echo "No target found for SLURM_ARRAY_TASK_ID=${SLURM_ARRAY_TASK_ID}"
-    exit 1
-fi
-
-echo "Running target: $TARGET"
-echo "Started: $(date)"
-echo "Host: $(hostname)"
 
 python3 het_ab_pair_screen.py \
   --gt-ad-table inclusive.all_snps.biallelic.filtered.GTAD.tsv \
-  --samples samples.txt \
+  --samples samples.txt \ # a simple single column list of samples 
   --no-header \
-  --metadata metadata.list \
+  --metadata metadata.list \ # col #1: sample  type; col #2: 10242   Homokaryon and so on
   --target "$TARGET" \
   --out "ab_pair_screen_outputs/${TARGET}.AB_pair_screen.tsv" \
   --n-sites 100000 \
@@ -261,7 +237,10 @@ python3 het_ab_pair_screen.py \
 
 echo "Finished: $(date)"
 
-cat ab_pair_screen_outputs/*.AB_pair_screen.tsv > heterokaryon.AB_pair_screen.tsv
+head -n 1 ab_pair_screen_outputs/10244.AB_pair_screen.tsv  > heterokaryon.AB_pair_screen.tsv
+for file in ab_pair_screen_outputs/*.AB_pair_screen.tsv; do
+    tail -n +2 "$file"
+done >> heterokaryon.AB_pair_screen.tsv
 ```
 
 --------------
@@ -278,6 +257,7 @@ Two homokaryons with similar mean alignment depths will be merged. 12035 (30|A19
 • `*.comparison.tsv`: SNP comparison outputs
 * `VCFVariance.variance.log`: analysis output from VCFvariance
 
+⚙️⚙️⚙️ 
 ```
 homo1="30"
 
