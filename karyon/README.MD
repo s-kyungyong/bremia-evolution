@@ -142,7 +142,7 @@ done
 
 ⚙️⚙️⚙️ 
 ```
-ref="reference.fa"
+ref="SF5.reference.fa"
 
 while read -r sample cov; do
   vcf="${sample}.freebayes.vcf"
@@ -247,7 +247,7 @@ done >> heterokaryon.AB_pair_screen.tsv
 
 ### 7. Simulating heterokaryon
 
-Two homokaryons with similar mean alignment depths will be merged. 12035 (30|A19M2230) is fixed, and one of these homokaryons were used: 10854 (8|1825EZ), 106 (106|C05R1034), 10242 (130B|C14C1485), 12296 (65B|BL28EU), 122A (122A|C13A1410), OR 12038 (142|C18M2011). The target heterokaryon for comparison is 12166 (34|A20M2242).
+Two homokaryons with similar mean alignment depths were merged. 12035 (30|A19M2230) was fixed, and one of these homokaryons were used: 10854 (8|1825EZ), 106 (106|C05R1034), 10242 (130B|C14C1485), 12296 (65B|BL28EU), 122A (122A|C13A1410), OR 12038 (142|C18M2011). The target heterokaryon for comparison was 12166 (34|A20M2242).
 
 **📥 Inputs**  
 • `reference.fa`: BlacSF5-v10.2.fasta (SF5 nuclear genome) + SF5_mito.fasta (SF5 mitochondrial genome)  
@@ -255,7 +255,7 @@ Two homokaryons with similar mean alignment depths will be merged. 12035 (30|A19
 
 **📥 Outputs**  
 • `*.comparison.tsv`: SNP comparison outputs
-* `VCFVariance.variance.log`: analysis output from VCFvariance
+• `VCFVariance.variance.log`: analysis output from VCFvariance
 
 ⚙️⚙️⚙️ 
 ```
@@ -265,8 +265,8 @@ for homo2 in 8 106 130B 65B 122A 142; do
     folder="${homo1}-${homo2}"
     mkdir -p "$folder"
 
-    bam1=$(find "../../001.Merge_Final/${homo1}" -maxdepth 1 -name "*.bam" -print -quit)
-    bam2=$(find "../../001.Merge_Final/${homo2}" -maxdepth 1 -name "*.bam" -print -quit)
+    bam1=$(find "${homo1}" -maxdepth 1 -name "*.bam" -print -quit)
+    bam2=$(find "${homo2}" -maxdepth 1 -name "*.bam" -print -quit)
 
     samtools merge \
         -@ 40 \
@@ -288,7 +288,7 @@ done
 ```
 ```
 homo1="30"
-ref="quobyte/fzmichelgrp/skyungyong/01.Bremia-GenoPheno/0000.Reference/SF5.reference.fa"
+ref="SF5.reference.fa"
 for homo2 in 8 106 130B 65B 122A 142; do
     folder="${homo1}-${homo2}"
     freebayes \
@@ -307,7 +307,7 @@ done
 ```
 ```
 #for heterokaryon
-bcftools norm  -f "$ref" -m -any ../../001.Merge_Final/34/34.freebayes.vcf > 34.freebayes.normalized.vcf 
+bcftools norm  -f "$ref" -m -any 34/34.freebayes.vcf > 34.freebayes.normalized.vcf 
 
 vcf1="34.freebayes.normalized.vcf"
 for folder in 30-*; do
