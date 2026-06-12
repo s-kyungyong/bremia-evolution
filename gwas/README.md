@@ -13,7 +13,7 @@ regenie v4.1.2.gz
 
 **📥 Inputs**  
 • `inclusive.all_snps.vcf.gz`: joint variant call output for all chromosomes  
-• `phenotypes.txt`: list of phenotypes. Below lists each phenotype column
+• `phenotypes.txt`: list of phenotypes. 27 columns indicate tested hosts and the last column indicates the mating type, as listed below.
 
 ```
 1	Lednicky
