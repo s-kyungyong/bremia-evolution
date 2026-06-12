@@ -12,10 +12,10 @@ regenie v4.1.2.gz
 ```
 
 **📥 Inputs**  
-• `inclusive.all_snps.vcf.gz`: joint variant call output for all chromosomes
-• `phenotypes.txt`: list of phenotypes 
+• `inclusive.all_snps.vcf.gz`: joint variant call output for all chromosomes  
+• `phenotypes.txt`: list of phenotypes   
 
 
 ```
-
+bash run_gwas.sh
 ```
