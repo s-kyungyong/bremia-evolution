@@ -374,9 +374,11 @@ make_qq_plot <- function(
       linetype = "dashed",
       linewidth = 0.45
     ) +
-    geom_point(
+    geom_point_rast(
       size = qq_point_size,
-      alpha = qq_point_alpha
+      alpha = qq_point_alpha,
+      raster.dpi = raster_dpi,
+      na.rm = TRUE
     ) +
     coord_equal(
       xlim = c(0, axis_limit),
