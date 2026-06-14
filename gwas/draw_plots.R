@@ -14,6 +14,7 @@
 suppressPackageStartupMessages({
   library(data.table)
   library(ggplot2)
+  library(ggrastr)
 })
 
 ###############################################################################
@@ -42,7 +43,7 @@ qq_point_alpha <- 0.80
 
 # Output format for Illustrator
 plot_device <- cairo_pdf
-
+raster_dpi <- 1200
 ###############################################################################
 # Optional command-line phenotype filter
 #   Rscript plot_regenie_gwas.R
@@ -264,9 +265,10 @@ make_manhattan_plot <- function(
       color = factor(chromosome_group)
     )
   ) +
-    geom_point(
+    geom_point_rast(
       size = manhattan_point_size,
       alpha = manhattan_point_alpha,
+      raster.dpi = raster_dpi,
       na.rm = TRUE
     ) +
     geom_hline(
@@ -275,7 +277,7 @@ make_manhattan_plot <- function(
       linewidth = 0.45
     ) +
     scale_color_manual(
-      values = c("0" = "black", "1" = "grey55"),
+      values = c("0" = "#93c952", "1" = "#f2a330"),
       guide = "none"
     ) +
     scale_x_continuous(
