@@ -1,4 +1,3 @@
-```r
 #!/usr/bin/env Rscript
 
 ###############################################################################
@@ -620,4 +619,3 @@ message("")
 message("Finished.")
 message("Plots and summary table are in: ", output_dir)
 message("Summary: ", summary_file)
-```
