@@ -94,4 +94,84 @@ awk 'NR>1 && $12!="NA"' gwas_regenie/phenotype_14/all/regenie/gwas_PHENO.regenie
 12 1532669 12:1532669:G:C G C 0.808989 89 ADD 3.82513 0.943855 24.4147 6.10973 NA
 
 
+LEAD="6:6785560:C:T"
+
+awk -v lead="$LEAD" '
+NR==1 {print; next}
+($3==lead || $6==lead)
+' Chr6_ld_peak.vcor > Chr6_lead_ld.tsv
+
+for r2 in 0.8 0.7 0.6 0.5 0.4 0.3 0.2; do   awk -v r2="$r2" '
+  NR==1 {next}
+  $NF >= r2 {
+    chr=$1
+    pos=$2
+    if ($3 == "'$LEAD'") {chr=$4; pos=$5}
+    if (min=="" || pos<min) min=pos
+    if (max=="" || pos>max) max=pos
+  }
+  END {print "r2>=" r2, chr, min, max, max-min+1}
+  ' Chr6_lead_ld.tsv; done
+r2>=0.8 6 6785300 6785685 386
+r2>=0.7 6 6785300 6785942 643
+r2>=0.6 6 6785300 6785942 643
+r2>=0.5 6 6785300 6786240 941
+r2>=0.4 6 6646265 7083941 437677
+r2>=0.3 6 5895340 7712444 1817105
+r2>=0.2 6 5786683 7782604 1995922
+
+
+LEAD="15:1836769:C:T"
+
+awk -v lead="$LEAD" '
+NR==1 {print; next}
+($3==lead || $6==lead)
+' Chr15_ld_peak.vcor > Chr15_lead_ld.tsv
+
+for r2 in 0.8 0.7 0.6 0.5 0.4 0.3 0.2; do   awk -v r2="$r2" '
+  NR==1 {next}
+  $NF >= r2 {
+    chr=$1
+    pos=$2
+    if ($3 == "'$LEAD'") {chr=$4; pos=$5}
+    if (min=="" || pos<min) min=pos
+    if (max=="" || pos>max) max=pos
+  }
+  END {print "r2>=" r2, chr, min, max, max-min+1}
+  ' Chr15_lead_ld.tsv; done
+r2>=0.8 15 1835543 1836528 986
+r2>=0.7 15 1834617 1836583 1967
+r2>=0.6 15 1834617 1836583 1967
+r2>=0.5 15 1834617 1910712 76096*
+r2>=0.4 15 1834617 1910712 76096
+r2>=0.3 15 1821385 1910712 89328
+r2>=0.2 15 1240982 2739295 1498314
+
+
+LEAD="12:1532748:G:C"
+
+awk -v lead="$LEAD" '
+NR==1 {print; next}
+($3==lead || $6==lead)
+' Chr12_ld_peak.vcor > Chr12_lead_ld.tsv
+
+for r2 in 0.8 0.7 0.6 0.5 0.4 0.3 0.2; do   awk -v r2="$r2" '
+  NR==1 {next}
+  $NF >= r2 {
+    chr=$1
+    pos=$2
+    if ($3 == "'$LEAD'") {chr=$4; pos=$5}
+    if (min=="" || pos<min) min=pos
+    if (max=="" || pos>max) max=pos
+  }
+  END {print "r2>=" r2, chr, min, max, max-min+1}
+  ' Chr12_lead_ld.tsv; done
+  r2>=0.8 12 1532722 1532760 39
+r2>=0.7 12 1532635 1533315 681
+r2>=0.6 12 1409246 1534310 125065
+r2>=0.5 12 1408596 1564235 155640*
+r2>=0.4 12 1404222 1582645 178424
+r2>=0.3 12 1065320 2428299 1362980
+r2>=0.2 12 806113 2507378 1701266
+
 
