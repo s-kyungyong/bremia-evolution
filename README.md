@@ -11,10 +11,17 @@ for the genomic and phenotypic analysis of a global collection of
 
 | Section | Description |
 |---|---|
-| [Alignment](alignment/) | Read alignment, deduplication, and sequencing-quality assessment |
-| [Mitochondrial genome](mitochondria/) | Mitochondrial variant calling and population analyses |
-| [Nuclear genome](nuclear/) | Nuclear variant calling and population-genomic analyses |
-| [Karyon](karyon/) | Allele-balance and karyotic-state analyses |
-| [Phenotype](phenotype/) | Virulence phenotype processing and diversity analyses |
-| [GWAS](gwas/) | Association mapping and candidate-locus analyses |
+| [alignment](alignment/) | Read alignment, deduplication, and sequencing-quality assessment |
+| [Mitochondria](mitochondria/) | Mitochondrial variant calling and population analyses |
+| [nuclear](nuclear/) | Nuclear variant calling and population-genomic analyses |
+| [karyon](karyon/) | Allele-balance and karyotic-state analyses |
+| [phenotype](phenotype/) | Virulence phenotype processing and diversity analyses |
+| [gwas](gwas/) | Association mapping and candidate-locus analyses |
+| [data](data/) | phenotype and genotype datasets |
 
+## Datasets
+
+| Repository | Description |
+|---|---|
+| [NCBI](https://www.ncbi.nlm.nih.gov/bioproject/PRJNA387192) | Raw sequencing datasets. This BioProject also includes samples from other studies|
+| [Zenodo](https://doi.org/10.5281/zenodo.21223912) | Jointly called variants and additional datasets required to reproduce this study|
