@@ -20,7 +20,7 @@ suppressPackageStartupMessages({
 input_file  <- "phenotype_metadata.txt"
 
 pheno_cols  <- 8:94
-meta_cols   <- c(1:7, 95:103)
+meta_cols   <- c(1:7, 95:104)
 
 min_pheno_per_isolate_monterey <- 20
 min_pairwise_shared_cultivars  <- 7
