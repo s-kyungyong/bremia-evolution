@@ -110,13 +110,6 @@ p_state <- ggplot(us_map_counts, aes(x = long, y = lat, group = group)) +
 
 print(p_state)
 
-ggsave(
-  filename = "us_state_isolate_map.pdf",
-  plot = p_state,
-  width = 10,
-  height = 6
-)
-
 # -----------------------------
 # County-level map for California and Arizona
 # -----------------------------
