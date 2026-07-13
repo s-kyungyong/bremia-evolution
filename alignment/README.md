@@ -3,7 +3,7 @@
 
 ## Data availability 
 Raw sequencing datasets are available in [NCBI](https://www.ncbi.nlm.nih.gov/bioproject/PRJNA387192). 
-Note that this BioProject contains reads from other studies. Please refer to the [metadata](../data/genotype_metadata.txt)  
+Note that this BioProject contains reads from other studies. Please refer to the [metadata](../data/genotype_metadata.txt) to download samples from this study.  
   
 The following files are available in [Zenodo](https://doi.org/10.5281/zenodo.21223912).  
 • `BlacSF5-v10.2.fasta`  
