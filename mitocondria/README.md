@@ -3,8 +3,9 @@
 
 ## Data availability 
 The following files are available in [Zenodo](https://doi.org/10.5281/zenodo.21223912).  
- `SF5_mitochondria.fa`  
- `mitochondria.raw.vcf.gz`  
+• `BlacSF5-v10.2.fasta`
+• `SF5_mitochondria.fa`  
+• `mitochondria.raw.vcf.gz`  
 
 ## Software version
 
