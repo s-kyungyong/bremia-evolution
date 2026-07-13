@@ -2,9 +2,7 @@
 # Phenotype analyses
 
 ## Data availability 
-• `phenotype_metadata.txt`: This directory
-
-## Software version
+• `phenotype_metadata.txt`: [data](../data/) directory
 
 ---
 
