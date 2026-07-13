@@ -2,8 +2,9 @@
 # Mitochondria analyses
 
 ## Data availability 
- `SF5_mitochondria.fa` : [Zenodo](https://doi.org/10.5281/zenodo.21223912)
- `mitochondria.raw.vcf.gz` : [Zenodo](https://doi.org/10.5281/zenodo.21223912)
+The following files are available in [Zenodo](https://doi.org/10.5281/zenodo.21223912)
+ `SF5_mitochondria.fa`
+ `mitochondria.raw.vcf.gz`
 
 ## Software version
 
