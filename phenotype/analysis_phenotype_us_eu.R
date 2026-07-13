@@ -29,7 +29,7 @@ options(tigris_use_cache = TRUE)
 # Input
 ################################################################################
 
-input_file <- "Phenotype_metadata.txt"
+input_file <- "phenotype_metadata.txt"
 
 data <- read.csv(
   file = input_file,
