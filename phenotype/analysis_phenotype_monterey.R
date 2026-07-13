@@ -4,14 +4,13 @@
 # Phenotype analysis of Bremia lactucae isolates from Monterey county.
 ################################################################################
 
-suppressPackageStartupMessages({
-  library(dplyr)
-  library(tidyr)
-  library(ggplot2)
-  library(cluster)
-  library(Rtsne)
-  library(pheatmap)
-})
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(cluster)
+library(Rtsne)
+library(pheatmap)
+
 
 ################################################################################
 # Input
