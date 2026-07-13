@@ -7,6 +7,12 @@ This repository contains datasets, analysis scripts, and documented workflows
 for the genomic and phenotypic analysis of a global collection of
 *Bremia lactucae* isolates.
 
+## Interactive data viewers
+
+[![Phenotype viewer](https://img.shields.io/badge/Open-Phenotype%20viewer-7A4EAB)](https://YOUR-USERNAME.github.io/YOUR-REPOSITORY/phenotype-viewer.html)
+[![Genotype viewer](https://img.shields.io/badge/Open-Genotype%20viewer-2E8B57)](https://YOUR-USERNAME.github.io/YOUR-REPOSITORY/genotype-viewer.html)
+[![Karyon viewer](https://img.shields.io/badge/Open-Genotype%20viewer-2E8B57)](https://YOUR-USERNAME.github.io/YOUR-REPOSITORY/karyon-viewer.html)
+
 ## Analysis workflows
 
 | Section | Description |
@@ -25,11 +31,4 @@ for the genomic and phenotypic analysis of a global collection of
 |---|---|
 | [NCBI](https://www.ncbi.nlm.nih.gov/bioproject/PRJNA387192) | Raw sequencing datasets. This BioProject also includes samples from other studies|
 | [Zenodo](https://doi.org/10.5281/zenodo.21223912) | Jointly called variants and additional datasets required to reproduce this study|
-
-## Interactive data viewers
-
-[![Phenotype viewer](https://img.shields.io/badge/Open-Phenotype%20viewer-7A4EAB)](https://YOUR-USERNAME.github.io/YOUR-REPOSITORY/phenotype-viewer.html)
-
-[![Genotype viewer](https://img.shields.io/badge/Open-Genotype%20viewer-2E8B57)](https://YOUR-USERNAME.github.io/YOUR-REPOSITORY/genotype-viewer.html)
-
 
