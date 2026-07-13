@@ -1,3 +1,9 @@
+################################################################################
+# visualize_metadata_USA.R
+#
+# A script used to visualize data associated with global isolates
+################################################################################
+
 library(dplyr)
 library(ggplot2)
 library(sf)
@@ -11,7 +17,7 @@ library(viridisLite)
 # Input file
 # -----------------------------
 
-metadata_file <- "isolate_metadata.txt"
+metadata_file <- "genotype_metadata.txt"
 
 # -----------------------------
 # Load metadata
@@ -24,6 +30,17 @@ meta <- read.delim(metadata_file, stringsAsFactors = FALSE)
 # -----------------------------
 
 observed_counts <- c("1", "2", "3", "5", "7", "15", "21", "24", "106")
+
+country_counts <- meta %>%
+  filter(!is.na(Country), Country != "") %>%
+  mutate(
+    iso3 = countrycode(
+      Country,
+      origin = "country.name",
+      destination = "iso3c"
+    )
+  ) %>%
+  count(iso3, name = "n_isolates")
 
 world_counts <- ne_countries(scale = "medium", returnclass = "sf") %>%
   filter(name != "Antarctica") %>%
@@ -86,7 +103,7 @@ make_5yr_bins <- function(start_year = 1960, end_year = 2025) {
   )
 }
 
-add_5yr_period <- function(data, year_col = Year, start_year = 1960) {
+add_5yr_period <- function(data, year_col = Year.listed, start_year = 1960) {
   data %>%
     mutate(
       period_5yr = case_when(
