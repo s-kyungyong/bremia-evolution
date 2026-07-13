@@ -1,3 +1,9 @@
+################################################################################
+# visualize_metadata_USA.R
+#
+# A script used to visualize data associated with US isolates
+################################################################################
+
 library(dplyr)
 library(ggplot2)
 library(maps)
@@ -10,7 +16,7 @@ library(tidyr)
 # Input file
 # -----------------------------
 
-metadata_file <- "isolate_metadata.txt"
+metadata_file <- "genotype_metadata.txt"
 
 # -----------------------------
 # Load metadata
@@ -18,7 +24,7 @@ metadata_file <- "isolate_metadata.txt"
 
 meta <- read.delim(metadata_file, stringsAsFactors = FALSE)
 
-usa_names <- c("USA", "US", "United States", "United States of America")
+usa_names <- c("United States")
 
 us_meta <- meta %>%
   filter(Country %in% usa_names)
@@ -194,7 +200,7 @@ make_5yr_bins <- function(start_year = 1960, end_year = 2025) {
   )
 }
 
-add_5yr_period <- function(data, year_col = Year, start_year = 1960) {
+add_5yr_period <- function(data, year_col = Year.listed, start_year = 1960) {
   data %>%
     mutate(
       period_5yr = case_when(
@@ -241,7 +247,6 @@ p_us_years <- plot_collection_periods(
 print(p_us_years)
 
 
-
 # -----------------------------
 # Collection years: 5-year bins (North America)
 # -----------------------------
@@ -249,7 +254,7 @@ north_america_meta <- meta %>%
   filter(Continent == "North America")
 
 
-p_us_years <- plot_collection_periods(
+p_north_america_years <- plot_collection_periods(
   north_america_meta,
   title = "North America isolate collection over time"
 )
