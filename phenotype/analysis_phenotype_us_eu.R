@@ -45,7 +45,7 @@ score_map <- c("-" = 0, "(-)" = 1, "%" = 2, "(+)" = 3, "+" = 4)
 valid_states <- names(score_map)
 
 pheno_cols <- 8:94
-meta_cols  <- c(1:7, 95:103)
+meta_cols  <- c(1:7, 95:104)
 
 pheno_raw <- data[, pheno_cols, drop = FALSE]
 metadata  <- data[, meta_cols, drop = FALSE]
