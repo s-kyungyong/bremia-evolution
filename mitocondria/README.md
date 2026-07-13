@@ -2,7 +2,8 @@
 # Mitochondria analyses
 
 ## Data availability 
- `*mitochondria.raw.vcf.gz` : [Zenodo](https://doi.org/10.5281/zenodo.21223912)
+ `SF5_mitochondria.fa` : [Zenodo](https://doi.org/10.5281/zenodo.21223912)
+ `mitochondria.raw.vcf.gz` : [Zenodo](https://doi.org/10.5281/zenodo.21223912)
 
 ## Software version
 
@@ -65,13 +66,14 @@ done
 <p align="center">
   <img width="563" height="557" alt="image" src="https://github.com/user-attachments/assets/7e6da6d9-d427-46db-b68e-d4e26a47888a" />
 </p>
+```
 minimum coverage: 197X
 median coverage: 2,345X 
 mean coverage: 3,633X 
 minimum breadth: 0.780
 median breadth: 0.912
 mean breadth: 0.907
-
+```
 ---
 
 ### 2. SNP calling   
