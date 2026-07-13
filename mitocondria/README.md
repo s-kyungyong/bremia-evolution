@@ -4,7 +4,7 @@
 ## Data availability 
 The following files are available in [Zenodo](https://doi.org/10.5281/zenodo.21223912).  
 • `BlacSF5-v10.2.fasta`  
-• `SF5_mitochondria.fa`  
+• `SF5_mitochondria.fasta`  
 • `mitochondria.raw.vcf.gz`  
 
 ## Software version
@@ -68,6 +68,7 @@ done
 <p align="center">
   <img width="563" height="557" alt="image" src="https://github.com/user-attachments/assets/7e6da6d9-d427-46db-b68e-d4e26a47888a" />
 </p>
+
 ```
 minimum coverage: 197X
 median coverage: 2,345X 
@@ -76,13 +77,14 @@ minimum breadth: 0.780
 median breadth: 0.912
 mean breadth: 0.907
 ```
+
 ---
 
 ### 2. SNP calling   
 
 **📥 Inputs**  
 • `*.dedup.sorted.bam`: deduplicated alignment outputs  
-• `reference.fa`: BlacSF5-v10.2.fasta (SF5 nuclear genome) + SF5_mito.fasta (SF5 mitochondrial genome)  
+• `reference.fa`: BlacSF5-v10.2.fasta (SF5 nuclear genome) + SF5_mitochondria.fasta (SF5 mitochondrial genome)  
 
 **📥 Outputs**  
 • `mitochondria.vcf.gz`: variant call output for mitochondria
