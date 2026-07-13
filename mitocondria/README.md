@@ -2,7 +2,7 @@
 # Mitochondria analyses
 
 ## Data availability 
--to do: update clean collection data
+ `*mitochondria.raw.vcf.gz` : [Zenodo](https://doi.org/10.5281/zenodo.21223912)
 
 ## Software version
 
@@ -65,7 +65,12 @@ done
 <p align="center">
   <img width="563" height="557" alt="image" src="https://github.com/user-attachments/assets/7e6da6d9-d427-46db-b68e-d4e26a47888a" />
 </p>
-For mitochondrial genomes across 205 samples, the minimum mean coverage is 197X, the median is 2,345X and the mean is 3,633. The minimum breadth is 0.780, the median is 0.912 and the mean is 0.907.
+minimum coverage: 197X
+median coverage: 2,345X 
+mean coverage: 3,633X 
+minimum breadth: 0.780
+median breadth: 0.912
+mean breadth: 0.907
 
 ---
 
