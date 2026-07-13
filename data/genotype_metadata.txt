@@ -1,0 +1,206 @@
+Identifier	Sample	Isolate		BioProject	BioSample	Num. datasets		Year listed	Continent	Country	County	State		Mean depth	Breadth (10X)	Lineage		Mean depth	Breadth (10X)	Included in analyses		Variance	VCFvariance	PCA	Consensus	Karyotic group (KG)		Confidently mappable regions (bp)	Heterozygous SNPs	Heterozygosity		Mating type	B1-associated groups	Dandie	R4T57D	LSE/18	Note
+10577	57	BL1EU				1		1960	Europe	Netherlands				5051.79	0.912312	2		63.8796	0.809468	TRUE		0.029282954	Heterokaryon	Heterokaryon	Heterokaryon			52723754	849777	1.611753594		B1		-	+	-	Sample was collected in 1960's. Exact year is unknown.
+10698	68B	BL2EU				1		1962	Europe	Netherlands				4058.59	0.917388	2		35.7806	0.774238	TRUE		0.015561325	Homokaryon	Homokaryon	Homokaryon			61050918	687550	1.126191092				+	+	-	
+76	76	BL3EU				4		1965	Europe	Netherlands				6043.47	0.916616	2		46.4275	0.769873	TRUE		0.013454249	Homokaryon	Homokaryon	Homokaryon			74077713	764484	1.032002702				-	+	-	
+10702	77B	BL4EU				1		1968	Europe	Netherlands				3166.9	0.916569	2		30.1103	0.770774	TRUE		0.029052213	Heterokaryon	Heterokaryon	Heterokaryon			74853754	1231943	1.645799889				-	+	-	
+43	43	AM				3		1970	Greater Australia	Australia				1666.95	0.922674	1		12.7834	0.637304	TRUE		0.022159016	Heterokaryon	Heterokaryon	Heterokaryon			68313959	1227948	1.797506715		B2		-	-	+	Sample was collected in 1970's. Exact year is unknown.
+12182	188	CS12				1		1970	Europe	Czech Republic				7629.35	0.912312	2		71.9159	0.768109	TRUE		0.011191398	Homokaryon	Homokaryon	Homokaryon			69997713	670301	0.957604143		B1		-	+	+	Sample was collected in 1970's. Exact year is unknown.
+12181	186B	CG1				1		1970	Europe	Switzerland				3483.82	0.912172	2		21.6746	0.70298	TRUE		0.02735076	Heterokaryon	Heterokaryon	Heterokaryon			62960918	1005692	1.597327409		B2		+		+	Sample was collected in 1970's. Exact year is unknown.
+10998	266C	SF5				1		1970	Europe	Finland				4499.17	0.915119	1		18.7385	0.777385	TRUE		0.014137567	Homokaryon	Homokaryon	Homokaryon			81812713	616522	0.753577259		B1		-	+	-	Sample was collected in 1970's. Exact year is unknown.
+10996	266A	SF5				1		1970	Europe	Finland				2606.42	0.915049	1		17.9757	0.767327	TRUE		0.014641992	Homokaryon	Homokaryon	Homokaryon			81522713	646500	0.793030526		B1		-	+	-	Sample was collected in 1970's. Exact year is unknown.
+260	260	SF3				3		1970	Europe	Finland				2971.83	0.926931	2		16.7443	0.729352	TRUE		0.015241523	Homokaryon	Homokaryon	Homokaryon			76817713	602981	0.784950471		B1		+	-	-	Sample was collected in 1970's. Exact year is unknown.
+10997	266B	SF5				1		1970	Europe	Finland				2317.39	0.915049	1		16.2489	0.749711	TRUE		0.014847176	Homokaryon	Homokaryon	Homokaryon			81712713	615997	0.753856992		B1		-	+	-	Sample was collected in 1970's. Exact year is unknown.
+258A	258A	S1				2		1970	Europe	Sweden				1946.22	0.926814	2		9.92261	0.524551	FALSE																	Sample was collected in 1970's. Exact year is unknown.
+214B	214B	NL6				3		1970	Europe	Netherlands				1433.71	0.919002	2		9.67966	0.50657	FALSE																	Sample was collected in 1970's. Exact year is unknown.
+244	244	R60				2		1970	Europe	United Kingdom				1303.56	0.925434	2		8.21493	0.383639	FALSE																	Sample was collected in 1970's. Exact year is unknown.
+203	203	IL4				3		1970	Asia	Israel				1748.74	0.912125	3		11.7761	0.579259	TRUE		0.015458029	Homokaryon	Homokaryon	Homokaryon			55530000	719142	1.295051324		B1		-	+	+	Sample was collected in 1970's. Exact year is unknown.
+78A	78A	BL5EU				2		1972	Europe	Netherlands				1552.96	0.912219	2		11.7408	0.578434	TRUE		0.025209232	Heterokaryon	Heterokaryon	Heterokaryon			56633959	993737	1.754666312		B2		+	-	-	
+12302	48	BL10EU				1		1973	Europe	Netherlands				5139.47	0.915072	1		23.5543	0.661542	TRUE		0.027290764	Heterokaryon	Heterokaryon	Heterokaryon			37338754	548477	1.468921539				+	+	-	Sample was collected sometime between 1973 and 1981. Exact year is unknown.
+10504	79	BL6EU				1		1973	Europe	Netherlands				1216.21	0.916476	2		21.5538	0.729051	TRUE		0.01812205	Homokaryon	Homokaryon	Homokaryon			67203754	794821	1.182703276		B2		-	+		
+206	206	IM25R7				3		1978	Europe	United Kingdom				1594.3	0.92665	2		12.5563	0.633064	TRUE		0.017283596	Homokaryon	Homokaryon	Homokaryon			70422713	706257	1.002882408		B1		-	+		A single spore progeny of an isolate collected in Cambridge in 1978.
+204	204	IM25P11				2		1978	Europe	United Kingdom				1621.59	0.927165	2		8.98698	0.446478	FALSE																	A single spore progeny of an isolate collected in Cambridge in 1978.
+12298	215C	NL7				1		1979	Europe	Netherlands				952.29	0.906605	1		45.7487	0.737551	TRUE		0.029505522	Heterokaryon	Heterokaryon	Heterokaryon			56277713	949059	1.686385159		B2		+	+	-	Sample was collected before 1979. Exact year is unknown.
+19	19	7C				3		1979	Europe	United Kingdom				2235.29	0.925177	2		15.136	0.683391	TRUE		0.015150826	Homokaryon	Homokaryon	Homokaryon			70283959	691991	0.984564629				-	+	+	
+262	262	Tv				2		1979	Europe	United Kingdom				2090.23	0.926744	2		11.1463	0.578685	TRUE		0.015516923	Homokaryon	Homokaryon	Homokaryon			70957713	648953	0.914563016		B1		+	+	+	Sample was collected before 1979. Exact year is unknown.
+18	18	6B				2		1979	Europe	United Kingdom				731.45	0.926019	2		5.59392	0.160174	FALSE																	
+211	211	NL1				4		1980	Europe	Netherlands				2855.01	0.915142	2		36.8783	0.751246	TRUE		0.031023989	Heterokaryon	Heterokaryon	Heterokaryon			69068959	1119421	1.620729509		Self		-	+	-	Sample was collected before 1980. Exact year is unknown.
+190	190	CS9				3		1980	Europe	Czech Republic				3050.17	0.926837	2		16.4324	0.695513	TRUE		0.015513913	Homokaryon	Homokaryon	Homokaryon			71133959	764786	1.075134873		B1		+	+	-	Sample was collected in 1980's. Exact year is unknown.
+189	189	CS5				2		1980	Europe	Czech Republic				1955.3	0.926814	2		10.2544	0.531217	FALSE																	Sample was collected before 1980. Exact year is unknown.
+12303	49	BL12EU				1		1981	Europe	Netherlands				1992.52	0.915025	2		16.4023	0.514252	FALSE		0.023930607	Heterokaryon														
+11271	169	C82P24				1		1982	North America	United States	Ventura	CA		11677	0.910886	2		133.727	0.754647	TRUE		0.033424838	Heterokaryon	Heterokaryon	Heterokaryon			56098959	626248	1.11632731		B2		+	-		
+50	50	BL13EU				2		1982	Europe	Netherlands				26847.8	0.919025	2		28.0598	0.451993	FALSE		0.022056985	Heterokaryon														
+208	208	KT2				2		1982	Europe	Germany				1007.93	0.926486	2		7.67933	0.344171	FALSE																	Sample was collected before 1982. Exact year is unknown.
+170	170	C83M40				4		1983	North America	United States	Ventura	CA		8803.34	0.912336	2		54.5296	0.79608	TRUE		0.029324742	Heterokaryon	Heterokaryon	Heterokaryon			71153959	1161320	1.632122817		B1			-	-	
+10590	171A	C83M42				1		1983	North America	United States	Monterey	CA		4571.05	0.912289	2		33.22	0.775083	TRUE		0.029629417	Heterokaryon	Heterokaryon	Heterokaryon			73795000	1262543	1.710878786		B1			-	-	
+172	172	C83M47				2		1983	North America	United States	Monterey	CA		856.16	0.926042	2		4.40213	0.0698814	FALSE												B2					
+51	51	BL14EU				2		1983	Europe	Netherlands				12949.5	0.91954	2		100.387	0.836831	TRUE		0.033095311	Heterokaryon	Heterokaryon	Heterokaryon			63783754	1102664	1.728753689				+	+	-	
+10857	52	BL15EU				1		1985	Europe	Netherlands				30828.8	0.912312	1		47.7656	0.760215	TRUE		0.010802896	Homokaryon	Homokaryon	Homokaryon			69030918	685090	0.992439359				+	+	-	
+11190	53B	BL16EU				1		1988	Europe	Netherlands				743.25	0.913482	2		33.411	0.753801	TRUE		0.013277619	Homokaryon	Homokaryon	Homokaryon			58888754	639349	1.085689468				+	+	+	
+175	175	C90D55				4		1990	North America	United States	Monterey	CA		5898.61	0.911213	2		52.3165	0.75751	TRUE		0.011313967	Homokaryon	Homokaryon	Homokaryon			72593959	627849	0.864877751		B2		+	-	-	
+10591	173B	C90D33				1		1990	North America	United States	Monterey	CA		2890.61	0.906184	2		34.1257	0.752579	TRUE		0.029173678	Heterokaryon	Heterokaryon	Heterokaryon			73218959	869697	1.187803012		B2		+	+	+	
+12206	174	C90D46				1		1990	North America	United States	Monterey	CA		495.82	0.908055	2		2.79071	0.0242237	FALSE												B2					
+177	177	C91D49				2		1991	North America	United States	Monterey	CA		3523.69	0.913786	2		25.8149	0.705763	TRUE		0.029018614	Heterokaryon	Heterokaryon	Heterokaryon			69803959	950222	1.36127236		B2		+			
+176	176	C91D39				2		1991	North America	United States	Monterey	CA		1963.85	0.91271	2		12.2969	0.587682	TRUE		0.025281699	Heterokaryon	Heterokaryon	Heterokaryon			66078959	865256	1.309427408		B2		+	+	+	
+11218	212	NL15				1		1991	Europe	Netherlands				2143.12	0.912312	2		10.3416	0.534465	FALSE																	Sample was collected before 1991. Exact year is unknown.
+178	178	C92O47				2		1992	North America	United States	Monterey	CA		3653.91	0.910956	2		35.0553	0.757886	TRUE		0.030904759	Heterokaryon	Heterokaryon	Heterokaryon			73008959	861666	1.18021954		B2		+	+	+	
+10244	180	C98O622b				1		1998	North America	United States	Monterey	CA		8476.54	0.912312	2		77.7257	0.789867	TRUE		0.032824888	Heterokaryon	Heterokaryon	Heterokaryon			74270000	751152	1.0113801		B2		+		+	
+179	179	C98O622				2		1998	North America	United States	Monterey	CA		1464.85	0.916265	2		22.6841	0.723583	TRUE		0.018166244	Homokaryon	Homokaryon	Homokaryon			73620000	648723	0.881177669		B2		+	-		
+11538	181	C98O648				1		1998	North America	United States	Monterey	CA		804.4	0.879052	2		15.0867	0.656669	TRUE		0.025352112	Heterokaryon	Heterokaryon	Heterokaryon			65340918	739665	1.132008889		B2		+	-		
+184	184	C99S763				2		1999	North America	United States	Monterey	CA		954.6	0.901109	2		13.7161	0.620547	TRUE		0.026588322	Heterokaryon	Heterokaryon	Heterokaryon			68090000	849157	1.247109708		B2		+	-	+	
+182	182	C99S760				2		1999	North America	United States	Santa Barbara	CA		601.79	0.906886	2		7.60158	0.342197	FALSE												B2					
+12208	183	C99S762				1		1999	North America	United States	San Luis Obispo	CA		318.21	0.908827	2		2.51195	0.0183696	FALSE												B2					
+11193	56	BL19EU				1		1999	Europe	France				6755.07	0.915213	1		86.8509	0.82258	TRUE		0.031006889	Heterokaryon	Heterokaryon	Heterokaryon			65238754	1159115	1.776727679				+	+	-	
+10693	58	BL20EU				1		1999	Europe	Germany				5756.67	0.916686	1		47.2692	0.803947	TRUE		0.028046317	Heterokaryon	Heterokaryon	Heterokaryon			59773754	1169375	1.956335217				+	+	+	
+59	59	BL21EU				3		1999	Europe	Italy				5009.35	0.917622	2		28.9636	0.7588	TRUE		0.015774667	Homokaryon	Homokaryon	Homokaryon			62453754	703730	1.126801761				+	+		
+54	54	BL17EU				2		1999	Europe	Sweden				1395.21	0.910956	1		15.388	0.632849	TRUE		0.020665643	Heterokaryon	Homokaryon	Ambiguous			48889672	622383	1.273035745				+	-	-	
+11192	55B	BL18EU				1		1999	Europe	United Kingdom				416.06	0.913482	2		8.32163	0.382901	FALSE																	
+10793	60	BL22EU				1		2000	Europe	Netherlands				4289.16	0.916663	2		28.3818	0.777898	TRUE		0.026332194	Heterokaryon	Heterokaryon	Heterokaryon			75473959	1239140	1.641811317				-	+		
+104B	104B	C01O879				2		2001	North America	United States		CA		1071.08	0.925527	2		10.0828	0.515831	FALSE												B2					
+11943	217	NZ144				1		2001	Greater Australia	New Zealand				3720.61	0.895448	1		74.2163	0.734623	TRUE		0.012780198	Homokaryon	Homokaryon	Homokaryon			43245918	418906	0.96866021				-	-		
+10798	61	BL23EU				1		2001	Europe	France				3125.3	0.930018	2		25.0954	0.76258	TRUE		0.026476332	Heterokaryon	Heterokaryon	Heterokaryon			74668959	1189336	1.592811814				+	+	+	
+11308	187B	CL252				1		2002	South America	Chile				1911.27	0.906137	2		20.7577	0.694798	TRUE		0.018228047	Homokaryon	Homokaryon	Homokaryon			52719672	507916	0.963427845				-	+		
+10799	62	BL24EU				1		2002	Europe	Netherlands				2349.87	0.929901	2		18.1794	0.722762	TRUE		0.025750109	Heterokaryon	Heterokaryon	Heterokaryon			73998959	1170857	1.582261448		B2		-	+		
+11540	213	NL355				1		2003	Europe	Netherlands				1435.55	0.898232	2		48.7823	0.751231	TRUE		0.01416174	Homokaryon	Homokaryon	Homokaryon			51940000	691978	1.332264151				+	-		
+105	105	C04O1017				2		2004	North America	United States	Monterey	CA		7372.96	0.912359	2		72.693	0.805452	TRUE		0.029927279	Heterokaryon	Heterokaryon	Heterokaryon			73245000	1131144	1.544329306				-	+		
+11342	209	MX440				1		2004	North America	Mexico				13042.1	0.907728	2		61.5111	0.765538	TRUE		0.028018426	Heterokaryon	Heterokaryon	Heterokaryon			42829672	748666	1.748007783				-	-		
+11307	185	CA427				1		2004	North America	Canada				2919.02	0.89215	2		24.3956	0.699805	TRUE		0.017367731	Homokaryon	Homokaryon	Homokaryon			47770000	393916	0.824609588				-	+		
+106	106	C05R1034				2		2005	North America	United States	Yuma	AZ		6119.54	0.912359	2		54.8927	0.761644	TRUE		0.010258608	Homokaryon	Homokaryon	Homokaryon			73178959	521965	0.713271967		B2		+	+		
+11331	207	JP508				1		2005	Asia	Japan				11229.1	0.908757	2		51.5157	0.76056	TRUE		0.028961734	Heterokaryon	Heterokaryon	Heterokaryon			44775000	774494	1.72974651				+	-		
+193A	193A	F715				2		2007	Europe	France				3943.67	0.914324	2		42.906	0.74104	TRUE		0.014420022	Homokaryon	Homokaryon	Homokaryon			43024877	448832	1.043191826				+	+		
+10446	107B	C08O1181				1		2008	North America	United States	Monterey	CA		4305.6	0.911049	2		51.7018	0.794045	TRUE		0.029441904	Heterokaryon	Heterokaryon	Heterokaryon			72340000	1208006	1.66990047		B2		+	+	+	
+63	63	BL26EU				3		2008	Europe	Netherlands				2343.59	0.916546	2		35.545	0.755521	TRUE		0.015739788	Homokaryon	Homokaryon	Homokaryon			73467713	814115	1.108126232		B2		+	+	+	
+195	195	FR09-SERR09				2		2009	Europe	France				3932.66	0.912499	2		36.2787	0.752124	TRUE		0.012008561	Homokaryon	Homokaryon	Homokaryon			71698959	686493	0.957465784				+	+	+	
+108	108	C10D1273				3		2010	North America	United States	Santa Cruz	CA		1295.03	0.915447	2		8.61425	0.42797	FALSE												B1					
+11212	196	FR10-P02B				1		2010	Europe	France				10390.1	0.915236	2		119.08	0.81575	TRUE		0.028679605	Heterokaryon	Heterokaryon	Heterokaryon			73303959	955868	1.303978684				-	+	+	
+11210	194	FR09-P16b				1		2010	Europe	France				7280.77	0.915189	1		93.6548	0.779075	TRUE		0.032199987	Heterokaryon	Heterokaryon	Heterokaryon			54200000	1090781	2.01251107				-	-	+	
+11216	200	FR10-SERR12F				1		2010	Europe	France				6594.06	0.912359	2		74.4995	0.779823	TRUE		0.009982745	Homokaryon	Homokaryon	Homokaryon			72633959	648253	0.892493				-	+	+	
+192	192	F1011				2		2010	Europe	France				4243.52	0.912266	1		51.961	0.753275	TRUE		0.030122112	Heterokaryon	Heterokaryon	Heterokaryon			33788959	752973	2.22845871				-	-		
+199	199	FR10-SERR10_PIVT				2		2010	Europe	France				3150.16	0.912312	1		46.0846	0.749004	TRUE		0.030883013	Heterokaryon	Heterokaryon	Heterokaryon			54440000	1130155	2.075964364				-	-	+	
+11213	310	FR10-P06B				1		2010	Europe	France				4568.07	0.913014	1		43.7865	0.744094	TRUE		0.03010849	Heterokaryon	Heterokaryon	Heterokaryon			52025000	1047377	2.013218645				-	-	+	
+197	197	FR10-P11B-MSP1				2		2010	Europe	France				3799.5	0.913224	2		23.7353	0.739914	TRUE		0.01316512	Homokaryon	Homokaryon	Homokaryon			67842713	738771	1.088946723		B1		+	+		
+11110	64	BL27EU				1		2010	Europe	France				3738.58	0.912289	2		17.0923	0.694771	TRUE		0.016333911	Homokaryon	Homokaryon	Homokaryon			70745000	784370	1.108728532				+	+	-	
+110	110	C11O1324				2		2011	North America	United States		CA		1513.17	0.908243	2		16.2201	0.674752	TRUE		0.028742812	Heterokaryon	Heterokaryon	Heterokaryon			71180000	985006	1.383824108		B2		+	+	+	
+112	112	C11O1342				2		2011	North America	United States	Monterey	CA		1074.86	0.926416	2		8.80212	0.442271	FALSE												B2					
+109	109	C11O1321-B				3		2011	North America	United States	Monterey	CA		1351.96	0.919142	2		7.3221	0.321318	FALSE																	
+10706	113	C11O1343				1		2011	North America	United States	Monterey	CA		502.82	0.915914	2		3.82152	0.0611344	FALSE												B2					
+12268	111	C11O1326				1		2011	North America	United States		CA		600.88	0.91423	2		3.77313	0.0444207	FALSE												B2					
+114	114	C11O1352				3		2011	North America	United States		CA		444.91	0.913061	2		2.59795	0.0122341	FALSE																	
+12296	65B	BL28EU				1		2011	Europe	France				6255.53	0.916195	2		53.28	0.73469	TRUE		0.015065997	Homokaryon	Homokaryon	Homokaryon			53384672	663728	1.243293206				-	+		
+116	116	C12O1365				6		2012	North America	United States		CA		10008.7	0.913833	2		84.5827	0.76657	TRUE		0.010336626	Homokaryon	Homokaryon	Homokaryon			72187713	649426	0.899635094		B1		-	+	+	
+115	115	C12A1407				5		2012	North America	United States		CA		2846.9	0.91278	2		31.2785	0.730443	TRUE		0.013458909	Homokaryon	Homokaryon	Homokaryon	KG3		67250000	674912	1.003586617		B2		+	+		
+120	120	C12O1393				3		2012	North America	United States	San Mateo	CA		3152.04	0.916499	2		27.7566	0.738758	TRUE		0.016414208	Homokaryon	Homokaryon	Homokaryon	KG3		74165000	839903	1.132478932		B2		+	-	+	
+117	117	C12O1376				2		2012	North America	United States	Monterey	CA		1012.6	0.907681	2		24.1341	0.708284	TRUE		0.027654666	Heterokaryon	Heterokaryon	Heterokaryon			66940000	1215513	1.815824619		B2		+	-	+	
+10707	118	C12O1377				1		2012	North America	United States	Monterey	CA		1952.73	0.908664	2		14.4719	0.655889	TRUE		0.025387871	Heterokaryon	Heterokaryon	Heterokaryon			72905000	1193927	1.637647624		B2		+	-	+	
+21	21	A12O1363				2		2012	North America	United States	Yuma	AZ		1871.32	0.909669	2		13.2686	0.61792	TRUE		0.027607068	Heterokaryon	Heterokaryon	Heterokaryon			66773959	1063988	1.593417578		B2		+	+	+	
+10651	119	C12O1385				1		2012	North America	United States	Monterey	CA		315.04	0.879988	2		2.18716	0.0150309	FALSE												B2					
+17	17	49.183				2		2012	Europe					1122.9	0.925387	2		6.83379	0.272594	FALSE																	Sample was collected before 2012. Exact year is unknown.
+11303	80B	BR1318				1		2013	South America	Brazil				10835.7	0.910067	2		85.9507	0.794093	TRUE		0.029735853	Heterokaryon	Heterokaryon	Heterokaryon			45799672	883202	1.928402457				+	+		
+126	126	C13C1428				4		2013	North America	United States	Santa Barbara	CA		6656.41	0.912359	2		72.3007	0.799814	TRUE		0.031455184	Heterokaryon	Heterokaryon	Heterokaryon			73780000	1199082	1.625212795		B2		+	+		
+124B	124B	C13A1412				2		2013	North America	United States	Monterey	CA		7367.73	0.907681	2		54.3015	0.749454	TRUE		0.011490554	Homokaryon	Homokaryon	Homokaryon			62593631	584245	0.933393687		B2		+	-	+	
+122A	122A	C13A1410				4		2013	North America	United States	Monterey	CA		4920.1	0.907658	2		53.7083	0.746519	TRUE		0.012185606	Homokaryon	Homokaryon	Homokaryon			70977713	684737	0.964721137		B2		+	-	+	
+121	121	C13A1408a				2		2013	North America	United States	Santa Barbara	CA		3685.66	0.912312	2		23.1084	0.724764	TRUE		0.013828633	Homokaryon	Homokaryon	Homokaryon			71477713	677886	0.948387926		B2					
+125	125	C13C1414				3		2013	North America	United States	Monterey	CA		1493.17	0.908453	2		16.1694	0.671132	TRUE		0.017694235	Homokaryon	Homokaryon	Homokaryon	KG1		69312713	886720	1.279303553		B2		-	+	+	
+10501	70A	BL31EU				1		2013	Europe					3156.46	0.919259	1		84.2559	0.827323	TRUE		0.027774054	Heterokaryon	Heterokaryon	Heterokaryon			44922635	968431	2.155775145		B2		+	+		
+67	67	BL29EU				3		2013	Europe					2214.95	0.916055	2		28.6535	0.752086	TRUE		0.016770203	Homokaryon	Homokaryon	Homokaryon			55025000	692639	1.258771468		B2		-	+		
+133	133	C14C1549				2		2014	North America	United States		CA		7997.84	0.912359	2		82.4778	0.788309	TRUE		0.008751955	Homokaryon	Homokaryon	Homokaryon			73583959	575478	0.782069907		B2		+	+		
+10242	130B	C14C1485				1		2014	North America	United States	Monterey	CA		5888.22	0.915587	2		52.8362	0.769856	TRUE		0.010195887	Homokaryon	Homokaryon	Homokaryon			72238959	786340	1.088526206		B1	B₁-I		+	-	
+131A	131A	C14C1486				2		2014	North America	United States	Monterey	CA		5610.65	0.912359	2		47.344	0.760501	TRUE		0.010339425	Homokaryon	Homokaryon	Homokaryon			71778959	653329	0.910195702		B2		+	+		
+4	4	1474fil				2		2014	North America	United States	Yuma	AZ		3402.76	0.912336	2		41.9469	0.779811	TRUE		0.029727869	Heterokaryon	Heterokaryon	Heterokaryon			71570000	1144399	1.598992595							
+10710	129	C14C1470				1		2014	North America	United States	Fresno	CA		2820.86	0.916476	2		30.1585	0.748187	TRUE		0.016475867	Homokaryon	Homokaryon	Homokaryon			74328959	847136	1.139711912		B2		+	+	+	
+127	127	C14C1444				2		2014	North America	United States	Imperial	CA		2335.49	0.9143	2		24.0846	0.711664	TRUE		0.029489545	Heterokaryon	Heterokaryon	Heterokaryon			70925000	1254347	1.768554106		B2		+	-		
+128	128	C14C1469				2		2014	North America	United States	Fresno	CA		1370.29	0.910254	2		13.8961	0.629735	TRUE		0.021871212	Heterokaryon	Homokaryon	Ambiguous			68670000	712696	1.037856415		B2		+	+		
+132	132	C14C1490				2		2014	North America	United States	Monterey	CA		1193.85	0.908991	2		12.9943	0.623208	TRUE		0.02466564	Heterokaryon	Heterokaryon	Heterokaryon			72500000	1210324	1.669412414		B2		+	-		
+10705	22	A14C1460				1		2014	North America	United States	Yuma	AZ		659.91	0.908359	2		7.70688	0.347198	FALSE												B2					
+69	69	BL30EU				2		2014	Europe	Finland				6219.3	0.919119	1		50.6184	0.797504	TRUE		0.025945836	Heterokaryon	Heterokaryon	Heterokaryon			58074610	1173553	2.020767768				-	+		
+11518	99	RS07/15				1		2015	South America	Brazil				1240.39	0.879567	2		29.9782	0.756646	TRUE		0.027634804	Heterokaryon	Heterokaryon	Heterokaryon			63748754	1114470	1.748222404				+	+		
+11516	97	RS02/15				1		2015	South America	Brazil				1224.1	0.869369	2		27.2413	0.744824	TRUE		0.026778089	Heterokaryon	Heterokaryon	Heterokaryon			60203754	1040970	1.729078223				+	+		
+11156	1	RS01/15				1		2015	South America	Brazil				2690.11	0.913108	2		24.165	0.736311	TRUE		0.027471484	Heterokaryon	Heterokaryon	Heterokaryon			72128959	1240943	1.72045045				+	+		
+46	46	Bar05/15				2		2015	South America	Brazil				1080.97	0.878678	2		20.2537	0.711873	TRUE		0.026220215	Heterokaryon	Heterokaryon	Heterokaryon			67828959	1148486	1.693208943		Self		+	+		
+84	84	140/15				2		2015	South America	Brazil				1852.75	0.912382	2		20.2251	0.714177	TRUE		0.026376259	Heterokaryon	Heterokaryon	Heterokaryon			64768754	1098277	1.69568956		Self		+	+		
+6	6	RS03/15				3		2015	South America	Brazil				489	0.857908	2		14.2677	0.665038	TRUE		0.025115182	Heterokaryon	Heterokaryon	Heterokaryon			60968754	1081731	1.774238325		Self		+	+		
+11163	16	22/15				1		2015	South America	Brazil				1746.13	0.912266	2		6.76242	0.276289	FALSE																	
+10980	25B	A15C1701				1		2015	North America	United States	Yuma	AZ		12218.3	0.912406	2		72.6942	0.785267	TRUE		0.028989155	Heterokaryon	Heterokaryon	Heterokaryon			73100000	914480	1.250998632		B2		+	-		
+136	136	C15C1764				4		2015	North America	United States	Monterey	CA		10253.4	0.913178	2		59.3224	0.762977	TRUE		0.010717216	Homokaryon	Homokaryon	Homokaryon			72072713	692699	0.961111316		B2		+	+	+	
+135	135	C15C1689				5		2015	North America	United States	Santa Cruz	CA		6106.11	0.912336	2		48.4546	0.764893	TRUE		0.021446243	Heterokaryon	Homokaryon	Ambiguous			72465000	897941	1.239137515		B2			-	+	
+11205	134	C15C1626				1		2015	North America	United States	Imperial	CA		3551.6	0.914254	2		45.9465	0.784753	TRUE		0.029242329	Heterokaryon	Heterokaryon	Heterokaryon			71675000	1131304	1.578380188		B2		+			
+138B	138B	C15C1806				2		2015	North America	United States	Monterey	CA		2924.65	0.912289	2		30.3163	0.734858	TRUE		0.025033203	Heterokaryon	Heterokaryon	Heterokaryon			72385000	932743	1.288586033					-	+	
+11526	139	C15L1773				1		2015	North America	United States	Monterey	CA		774.09	0.877134	2		21.1078	0.707794	TRUE		0.026429429	Heterokaryon	Heterokaryon	Heterokaryon	KG2		68220000	1056546	1.548733509		B2		+	+	+	
+137	137	C15C1771				2		2015	North America	United States	Santa Cruz	CA		1406.1	0.912242	2		14.5608	0.654469	TRUE		0.017011515	Homokaryon	Homokaryon	Homokaryon			69050000	695897	1.007816075		B1		+	-	+	
+11359	259	SER27/81				1		2015	Europe	France				5355.83	0.909272	1		18.6349	0.646518	TRUE		0.027220363	Heterokaryon	Heterokaryon	Heterokaryon			35820856	802279	2.239698013				+	+		
+10639	71	BL32EU				1		2015	Europe					251.95	0.912336	2		2.35256	0.0143127	FALSE																	
+11515	96	PR03/16				1		2016	South America	Brazil				1117.15	0.876035	2		39.3037	0.773953	TRUE		0.028489516	Heterokaryon	Heterokaryon	Heterokaryon			61018754	1092732	1.790813362				+	+		
+11520	101	PR04/16				1		2016	South America	Brazil				1445.7	0.887566	2		36.3964	0.760979	TRUE		0.0279495	Heterokaryon	Heterokaryon	Heterokaryon			59788754	1066895	1.784440933				+	+		
+11286	42B	PR14/16				1		2016	South America	Brazil				4695.92	0.912733	2		25.512	0.730602	TRUE		0.027290834	Heterokaryon	Heterokaryon	Heterokaryon			58058959	1026024	1.767210466				+	+		
+11294	256	PR06/16				1		2016	South America	Brazil				2736.33	0.912382	2		8.37621	0.403984	FALSE																	
+11581	219	PR16/16				1		2016	South America	Brazil				490.67	0.876082	2		8.3365	0.405934	FALSE																	
+11166	218	181/16				1		2016	South America	Brazil				261.47	0.911985	2		2.24299	0.00559991	FALSE																	
+11154	2	PR12/16				1		2016	South America	Brazil				615.37	0.912055	2		1.36664	0.00133373	FALSE																	
+10861	141	C16C1834				1		2016	North America	United States	Imperial	CA		11679.6	0.912336	2		61.4426	0.775253	TRUE		0.009780498	Homokaryon	Homokaryon	Homokaryon	KG1		72117713	850824	1.179771189		B2			+	+	
+10856	26	A16C1825				1		2016	North America	United States	Yuma	AZ		9969.04	0.912336	2		58.9157	0.773368	TRUE		0.009955947	Homokaryon	Homokaryon	Homokaryon	KG1		72272713	849964	1.17605105		B2		+	+	+	
+10854	8	1825EZ				1		2016	North America	United States	Yuma	AZ		7739.17	0.912312	2		53.4466	0.755122	TRUE		0.010893636	Homokaryon	Homokaryon	Homokaryon	KG3		72300000	701501	0.970264177		B2		+	-	+	
+10855	9	1834EZ				1		2016	North America	United States	Imperial	CA		7743.03	0.912289	2		49.237	0.751563	TRUE		0.011272155	Homokaryon	Homokaryon	Homokaryon	KG3		70145000	681014	0.970866063		B2		+	-	+	
+10589	140	C16C1832				1		2016	North America	United States	Yolo	CA		1519.1	0.912195	2		20.403	0.713517	TRUE		0.015348005	Homokaryon	Homokaryon	Homokaryon			72858959	584078	0.801655703		B1		-	+	-	
+11219	216	NT293				1		2016	Europe	Netherlands				2078.83	0.912219	2		43.5613	0.766292	TRUE		0.011572318	Homokaryon	Homokaryon	Homokaryon			69037713	731374	1.059383297				-	+		
+11580	95	246/17				1		2017	South America	Brazil				1937.34	0.89484	2		43.6077	0.779911	TRUE		0.027740553	Heterokaryon	Heterokaryon	Heterokaryon			68712713	1202473	1.75000076				+	+		
+11572	81	118/17				1		2017	South America	Brazil				1595.29	0.896594	2		29.2282	0.753467	TRUE		0.027783791	Heterokaryon	Heterokaryon	Heterokaryon			68002713	1183028	1.739677651				+	+		
+11522	103	PR18/16				1		2017	South America	Brazil				585.98	0.82984	2		22.3858	0.724352	TRUE		0.026378649	Heterokaryon	Heterokaryon	Heterokaryon			62208754	1091048	1.753849627				+	+		
+11577	88	143/17				1		2017	South America	Brazil				760.3	0.890326	2		13.924	0.655529	TRUE		0.024931872	Heterokaryon	Heterokaryon	Heterokaryon			65348959	1112444	1.702313269				+	+		
+11251	82	134/17				1		2017	South America	Brazil				858.65	0.883052	2		8.37449	0.420297	FALSE																	
+11578	90	199/17				1		2017	South America	Brazil				279.99	0.868012	2		5.24668	0.14352	FALSE																	
+11255	89	161/17				1		2017	South America	Brazil				270.5	0.830098	2		3.09638	0.0269488	FALSE																	
+11574	83	Brazil135				1		2017	South America	Brazil				196.55	0.850938	2		2.76018	0.0129016	FALSE																	
+11259	93	219/17				1		2017	South America	Brazil				332.13	0.892525	2		2.39083	0.0144032	FALSE																	
+11009	72	BL33EU				1		2017	Europe					4611.33	0.912336	2		95.4173	0.779374	TRUE		0.008771488	Homokaryon	Homokaryon	Homokaryon			66758754	725091	1.086136209				-	+		
+12038	142	C18M2011				1		2018	North America	United States	Monterey	CA		4680.72	0.91133	2		51.1047	0.768642	TRUE		0.011849313	Homokaryon	Homokaryon	Homokaryon	KG1		71267713	912097	1.279817973		B2		+	+	+	
+11364	263	US522				1		2018	North America	United States				9536.89	0.911377	2		51.1028	0.746917	TRUE		0.012010674	Homokaryon	Homokaryon	Homokaryon			62805918	760487	1.210852455				-	+		Sample was recieved in 2018. Exact year is unknown.
+11884	27	A18A2000				1		2018	North America	United States	Yuma	AZ		1716.46	0.874842	2		48.1082	0.75515	TRUE		0.027013644	Heterokaryon	Heterokaryon	Heterokaryon			69053754	984063	1.425068071		B2		+	+	+	
+11084	42B	A3				1		2018	North America	United States		MA		2055.37	0.912312	2		23.4128	0.726194	TRUE		0.028193887	Heterokaryon	Heterokaryon	Heterokaryon	KG2		69695000	1049811	1.506293134							
+11235	261	T3				1		2018	North America	United States		MA		813.61	0.912032	2		7.57524	0.346873	FALSE																	
+11234	202	GF1				1		2018	North America	United States		MA		846.86	0.912172	2		2.97984	0.0222551	FALSE																	
+11108	45A	as1622				1		2018	Europe					13856.8	0.912336	2		116.965	0.823867	TRUE		0.029501597	Heterokaryon	Heterokaryon	Heterokaryon			42722713	591919	1.385490196				-	+		Sample was collected before 2018. Exact year is unknown.
+11244	20B	985g				1		2018	Europe					6133.37	0.912359	2		76.2846	0.791142	TRUE		0.029410961	Heterokaryon	Heterokaryon	Heterokaryon			67259672	1035647	1.539774086							Sample was recieved in 2018. Exact collection year is unknown.
+11198	66	BL28EUa				1		2018	Europe	France				3694.29	0.912289	2		69.2455	0.779716	TRUE		0.011200844	Homokaryon	Homokaryon	Homokaryon			42634877	414876	0.973090646				-	+		Sample was collected before 2018. Exact year is unknown.
+10860	73A	BL34EU				1		2018	Europe					5313.97	0.912359	2		42.8569	0.772413	TRUE		0.030746457	Heterokaryon	Heterokaryon	Heterokaryon			63888754	1011929	1.583892214				-	+		
+74	74	BL35EU				2		2018	Europe					2552.3	0.904056	2		33.9606	0.72826	TRUE		0.016298728	Homokaryon	Homokaryon	Homokaryon			46283754	577121	1.246919167				-	+		
+12040	157	C19M2216				1		2019	North America	United States	Monterey	CA		5336.37	0.911073	2		95.292	0.797406	TRUE		0.03348513	Heterokaryon	Heterokaryon	Heterokaryon			72125000	1019771	1.413893934		B2		+	+		
+11892	144	C19M2054				1		2019	North America	United States	Imperial	CA		4047.41	0.898442	2		89.0032	0.796363	TRUE		0.02817316	Heterokaryon	Heterokaryon	Heterokaryon			65733959	943824	1.435824062		B1		+		+	
+12035	30	A19M2230				1		2019	North America	United States	Yuma	AZ		3731.52	0.910254	2		52.0213	0.767772	TRUE		0.010786501	Homokaryon	Homokaryon	Homokaryon	KG1		71037713	856980	1.206373296		B2					
+12039	153	C19M2156				1		2019	North America	United States	Yolo	CA		3804.45	0.91126	2		46.835	0.766602	TRUE		0.013357031	Homokaryon	Homokaryon	Homokaryon	KG1		71182713	940029	1.320586081		B2		+		+	
+11893	146B	C19M2090				1		2019	North America	United States	Yolo	CA		2229.13	0.876526	2		40.2629	0.770807	TRUE		0.028006366	Heterokaryon	Heterokaryon	Heterokaryon			66630000	1155673	1.734463455		B2		+		+	
+154	154	C19M2177				1		2019	North America	United States	San Luis Obispo	CA		1545.38	0.880035	2		36.8758	0.742843	TRUE		0.027321526	Heterokaryon	Heterokaryon	Heterokaryon			64863959	959094	1.4786239		B1			+	+	
+11510	29	A19M2077				1		2019	North America	United States	Yuma	AZ		1393.41	0.888525	2		31.2961	0.741962	TRUE		0.020366357	Heterokaryon	Homokaryon	Ambiguous	KG2		62073754	939509	1.513536623		B2			+	+	
+12036	31	A19M2235				1		2019	North America	United States	Yuma	AZ		3305.1	0.911774	2		28.313	0.725423	TRUE		0.021543748	Heterokaryon	Homokaryon	Ambiguous	KG2		69225000	1075018	1.552933189		B2		+		+	
+11885	28B	A19M2060				1		2019	North America	United States	Yuma	AZ		1422.16	0.883543	2		24.8171	0.713233	TRUE		0.028966038	Heterokaryon	Heterokaryon	Heterokaryon			66805000	1004309	1.503344061		B2		+	+	+	
+11534	150	C19M2144				1		2019	North America	United States	San Luis Obispo	CA		888.89	0.879614	2		23.8942	0.725948	TRUE		0.023058738	Heterokaryon	Heterokaryon	Heterokaryon	KG2		64248754	955849	1.487731575		B2		+	+	+	
+11896	149	C19M2143				1		2019	North America	United States	San Luis Obispo	CA		1061.01	0.865229	2		22.7237	0.712784	TRUE		0.02794381	Heterokaryon	Heterokaryon	Heterokaryon			67783959	1006162	1.48436594		B1		+		+	
+11895	148	C19M2142				1		2019	North America	United States	San Luis Obispo	CA		1412.75	0.894864	2		20.0144	0.698585	TRUE		0.027642995	Heterokaryon	Heterokaryon	Heterokaryon			67828959	1042300	1.53665929		B1			-		
+11529	145	C19M2089				1		2019	North America	United States	Yolo	CA		618.7	0.857183	2		17.5729	0.681623	TRUE		0.01746109	Homokaryon	Homokaryon	Homokaryon			65253959	598205	0.91673365		B2		+	-	+	
+11536	78A	C19M2147				1		2019	North America	United States	San Luis Obispo	CA		264.83	0.779576	2		12.7408	0.603654	TRUE		0.023582118	Heterokaryon	Heterokaryon	Heterokaryon			60580000	856822	1.414364477		B2		+		+	
+11899	156	C19M2208				1		2019	North America	United States	Monterey	CA		1369.83	0.907213	2		9.32196	0.283377	FALSE																	
+11894	147	C19M2091				1		2019	North America	United States	Yolo	CA		791.67	0.876433	2		8.72373	0.442094	FALSE												B2					
+11535	151	C19M2146				1		2019	North America	United States	San Luis Obispo	CA		288.26	0.822286	2		6.49062	0.259098	FALSE												B1					
+11898	155	C19M2196				1		2019	North America	United States	Monterey	CA		656.54	0.848225	2		2.76657	0.020774	FALSE												B1	B₁-I				
+11272	47	BE512				1		2019	Europe	Belgium				2251.88	0.912195	2		19.3981	0.66606	TRUE		0.026098158	Heterokaryon	Heterokaryon	Heterokaryon			37614610	514602	1.36809075				-	+		Sample was recieved in 2019. Exact collection year is unknown.
+12167	35	A20M2244				1		2020	North America	United States	Pinal	AZ		4177.63	0.912312	2		53.484	0.767494	TRUE		0.028609278	Heterokaryon	Heterokaryon	Heterokaryon	KG2		57158754	923539	1.615743758		B2			-	+	
+12166	34	A20M2242				1		2020	North America	United States	Yuma	AZ		3404.94	0.912289	2		50.1861	0.763705	TRUE		0.029310368	Heterokaryon	Heterokaryon	Heterokaryon	KG2		70988754	1140083	1.606005086		B2		+	+		
+12168	36	A20M2248				1		2020	North America	United States	Pinal	AZ		5529.8	0.912336	2		47.372	0.759485	TRUE		0.026390057	Heterokaryon	Heterokaryon	Heterokaryon	KG2		65714672	1082675	1.647539228				+	+	+	
+12165	33	A20M2240				1		2020	North America	United States	Yuma	AZ		3919.31	0.912312	2		44.8795	0.733556	TRUE		0.015014634	Homokaryon	Homokaryon	Homokaryon	KG3		52015000	593379	1.140784389		B2			-		
+12037	32	A20M2236				1		2020	North America	United States	Yuma	AZ		300.13	0.895472	2		3.6642	0.0378928	FALSE												B2					
+12042	159	C21J2317				1		2021	North America	United States	San Luis Obispo	CA		5077.4	0.9114	2		54.5869	0.770662	TRUE		0.010544383	Homokaryon	Homokaryon	Homokaryon	KG1		71092713	846664	1.190929371		B2			+	+	
+12041	158	C21J2306				1		2021	North America	United States	San Luis Obispo	CA		2869.09	0.906325	2		31.8037	0.736813	TRUE		0.013580414	Homokaryon	Homokaryon	Homokaryon			71303959	737156	1.033821979		B2		+	+		
+12297	75	BL37EU				1		2021	Europe					3456.6	0.912453	2		37.0523	0.730312	TRUE		0.028317651	Heterokaryon	Heterokaryon	Heterokaryon			42207713	768443	1.820622217				-	+		
+12170	162	C22E2435				1		2022	North America	United States	San Luis Obispo	CA		4023.57	0.915353	2		78.6488	0.782801	TRUE		0.028427364	Heterokaryon	Heterokaryon	Heterokaryon			61320000	1018103	1.660311481		B2			-	+	
+12171	161	C22C2445				1		2022	North America	United States	San Luis Obispo	CA		5405.98	0.912312	2		68.3485	0.763983	TRUE		0.012002048	Homokaryon	Homokaryon	Homokaryon			54500000	496115	0.910302752		B2			-		
+12169	160	C22C2390				1		2022	North America	United States	Yolo	CA		1167.81	0.911915	2		13.82	0.642506	TRUE		0.019092528	Heterokaryon	Homokaryon	Ambiguous			62728959	566877	0.903692663		B2		+	-	-	
+12176	167	C23E2610				1		2023	North America	United States	San Benito	CA		16870.5	0.911634	2		130.243	0.770471	TRUE		0.010170739	Homokaryon	Homokaryon	Homokaryon			71817713	680318	0.947284412				+	-	-	
+12173	164	C23E2514				1		2023	North America	United States	San Benito	CA		3482.63	0.906605	2		68.52	0.761628	TRUE		0.012068935	Homokaryon	Homokaryon	Homokaryon			69212713	659231	0.952470972		B1		-	-		
+12175	166	C23E2548				1		2023	North America	United States	Santa Cruz	CA		3668.75	0.908991	2		47.3969	0.734146	TRUE		0.014268758	Homokaryon	Homokaryon	Homokaryon			57813754	620553	1.073365691		B2			-		
+12172	163	C23E2495				1		2023	North America	United States	Yolo	CA		3959.1	0.912008	2		40.2785	0.735889	TRUE		0.015324559	Homokaryon	Homokaryon	Homokaryon			55205918	544370	0.986071819		B2		+	+	-	
+12174	165	C23E2542				1		2023	North America	United States	Monterey	CA		2165.06	0.912803	2		35.4057	0.723529	TRUE		0.017668317	Homokaryon	Homokaryon	Homokaryon			42580000	435093	1.0218248		B1	B₁-II		-	+	
+12179	39	A24E2697				1		2024	North America	United States	Yuma	AZ		2221.58	0.910418	2		119.744	0.788015	TRUE		0.033086161	Heterokaryon	Heterokaryon	Heterokaryon			66693754	1007515	1.510658704		B2				+	
+12177	37	A24E2634				1		2024	North America	United States	Yuma	AZ		3893.46	0.912242	2		71.9801	0.759886	TRUE		0.012656513	Homokaryon	Homokaryon	Homokaryon			62965000	676865	1.074986103		B2					
+12184	168	C24E2792				1		2024	North America	United States	Monterey	CA		3017.7	0.907845	2		27.1057	0.728475	TRUE		0.015259841	Homokaryon	Homokaryon	Homokaryon			48088959	492177	1.023471937					-	+	
+12180	41	A24E2735				1		2024	North America	United States	Yuma	AZ		796.78	0.907517	2		21.9036	0.69818	TRUE		0.0173851	Homokaryon	Homokaryon	Homokaryon			53758754	566975	1.054665441		B2		+	-	-	
+12178	38	A24E2656				1		2024	North America	United States	Yuma	AZ		714.99	0.911704	2		15.4701	0.673189	TRUE		0.018295951	Homokaryon	Homokaryon	Homokaryon	KG1		62697713	813226	1.297058475		B2			+	+	
+12183	40	A24E2720				1		2024	North America	United States	Pinal	AZ		735.98	0.911891	2		9.86611	0.445228	FALSE																	
+11008	44	ancient pink 622				1			North America	United States				1940.15	0.906605	2		17.5803	0.690929	TRUE		0.027202234	Heterokaryon	Heterokaryon	Heterokaryon			71363959	806837	1.130594506							
