@@ -21,7 +21,7 @@ mosdepth v0.3.10
 ### 1. Sample assessment
 
 **📥 Inputs**  
-• `*.dedup.sorted.bam`: deduplicated alignment outputs  
+• `*.dedup.sorted.bam`: deduplicated read alignments
 
 ⚙️⚙️⚙️ 
 ```
@@ -83,7 +83,7 @@ mean breadth: 0.907
 ### 2. SNP calling   
 
 **📥 Inputs**  
-• `*.dedup.sorted.bam`: deduplicated alignment outputs  
+• `*.dedup.sorted.bam`: deduplicated read alignments  
 • `reference.fa`: BlacSF5-v10.2.fasta (SF5 nuclear genome) + SF5_mitochondria.fasta (SF5 mitochondrial genome)  
 
 **📥 Outputs**  
@@ -92,10 +92,11 @@ mean breadth: 0.907
   
 ⚙️⚙️⚙️ 
 ```
+# bam.list contains paths to all BAM files analyzed here
 bcftools mpileup \
-  -f SF5.reference.fa \
+  -f reference.fa \
   -r mitochondria \
-  -b bam.list \
+  -b bam.list \ 
   -a FORMAT/DP,FORMAT/AD,FORMAT/SP \
   --threads 8 \
   -Ou 2> mpileup.mitochondria.log | \
@@ -113,10 +114,10 @@ bcftools call \
 ### 3. VCF processing
 
 **📥 Inputs**  
-• `mitochondria.vcf.gz`: variant calling files for mitochondria
+• `mitochondria.raw.vcf.gz`: raw mitochondrial variant calls
 
 **📥 Outputs**  
-• `mitochondria.filtered.vcf.gz`: merged and filtered mitocondrial SNPs
+• `mitochondria.filtered.vcf.gz`: filtered mitocondrial SNPs
 
   
 ⚙️⚙️⚙️ 
@@ -128,10 +129,10 @@ bcftools view -v snps mitochondria.raw.vcf.gz -Ou | bcftools filter -e 'QUAL<30'
 ### 4. Phylogenetic tree
 
 **📥 Inputs**  
-• `mitochondria.filtered.vcf.gz`: merged and filtered mitocondrial SNPs
+• `mitochondria.filtered.vcf.gz`: merged and filtered mitochondrial SNPs
 
 **📥 Outputs**  
-• `mitochondria.filtered.min4.phy.iqtree`: iqtree output. The unrooted tree is in this log
+• `mt_GTR_ASC_all.*`: RAxML-NG output files
 
 
 ⚙️⚙️⚙️ 
@@ -156,7 +157,8 @@ raxml-ng \
 • `mitochondria.filtered.vcf.gz`: merged and filtered mitocondrial SNPs
 
 **📥 Outputs**  
-• `*.pca.eigenv*`: plink output
+• `mito.pca.eigenval*`: eigenvalues from plink
+• `mito.pca.eigenvec`: eigenvectors from plink 
 
 ⚙️⚙️⚙️ 
 ```
