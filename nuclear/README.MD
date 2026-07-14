@@ -146,35 +146,36 @@ bcftools index -t nuclear.raw.biallelic.filtered.vcf.gz
 • `nuclear.raw.biallelic.filtered.vcf.gz`: filtered joint SNP call output for all chromosomes
 
 **📥 Outputs**  
-• `inclusive.filtered.ldpruned.bed`: intermediate bed output  
-• `inclusive.filtered.ldpruned.pca.eigen*`: eigen vector outputs for PCA
+• `nuclear.filtered.ldpruned.bed`: intermediate bed output  
+• `nuclear.filtered.ldpruned.pca.eigenval`: eigenvalues from plink
+• `nuclear.filtered.ldpruned.pca.eigenvec`: eigenvectors from plink
 
 ```  
 plink2 \
-  --vcf inclusive.all_snps.biallelic.filtered.vcf.gz  \
+  --vcf nuclear.raw.biallelic.filtered.vcf.gz  \
   --set-all-var-ids @:#:\$r:\$a \
   --allow-extra-chr \
   --make-bed \
-  --out inclusive.filtered
+  --out nuclear.filtered
 
 plink2 \
-  --bfile inclusive.filtered \
+  --bfile nuclear.filtered \
   --allow-extra-chr \
   --indep-pairwise 50 10 0.2 \
-  --out inclusive.filtered.ld
+  --out nuclear.filtered.ld
 
 plink2 \
-  --bfile inclusive.filtered \
+  --bfile nuclear.filtered \
   --allow-extra-chr \
-  --extract inclusive.filtered.ld.prune.in \
+  --extract nuclear.filtered.ld.prune.in \
   --make-bed \
-  --out inclusive.filtered.ldpruned
+  --out nuclear.filtered.ldpruned
 
 plink2 \
-  --bfile inclusive.filtered.ldpruned \
+  --bfile nuclear.filtered.ldpruned \
   --allow-extra-chr \
   --pca \
-  --out inclusive.filtered.ldpruned.pca
+  --out nuclear.filtered.ldpruned.pca
 ```  
 
 ``` 
@@ -187,21 +188,21 @@ nuclear_genome_PCA.R
 ### 5. Admixture analysis
 
 **📥 Inputs**  
-• `inclusive.filtered.ldpruned.bed`: intermediate bed output  
+• `nuclear.filtered.ldpruned.bed`: intermediate bed output  
 
 **📥 Outputs**  
-• `inclusive.filtered.ldpruned.*.Q`: admixture inference output  
-• `inclusive.filtered.ldpruned.*.P`: admixture inference output
+• `nuclear.filtered.ldpruned.*.Q`: admixture inference output  
+• `nuclear.filtered.ldpruned.*.P`: admixture inference output
 
 
 ```  
 for K in {2..10}; do
-  admixture -j32 --cv ../inclusive.filtered.ldpruned.bed $K | tee log${K}.out
+  admixture -j32 --cv nuclear.filtered.ldpruned.bed $K | tee log${K}.out
 done
 ```  
 ```  
-#estimation for each K is not notably different
-#pick minimum estimation at K=5
+# Cross-validation errors were similar across K values,
+# with the minimum observed at K = 5.
 grep 'CV' log*.out
 log10.out:CV error (K=10): 0.21222
 log2.out:CV error (K=2): 0.22251
@@ -222,17 +223,17 @@ Rscript admixture_visualization.R
 ### 6. NeighborNet
 
 **📥 Inputs**  
-• `inclusive.all_snps.biallelic.filtered.vcf.gz`: filtered joint variant call output for all chromosomes  
+• `nuclear.raw.biallelic.filtered.vcf.gz`: filtered joint SNP call output for all chromosomes
 
 **📥 Outputs**  
-• `inclusive_neighbornet_with_traits.nex`: nexus file for neighbornet analysis for splitstree  
+• `nuclear_neighbornet_with_traits.nex`: nexus file for neighbornet analysis for splitstree  
 
 ``` 
 plink \
   --allow-extra-chr \
   --distance square 1-ibs \
-  --out inclusive.ibs \
-  --vcf inclusive.all_snps.biallelic.filtered.vcf.gz
+  --out nuclear.ibs \
+  --vcf nuclear.raw.biallelic.filtered.vcf.gz
 ``` 
 
 ``` 
