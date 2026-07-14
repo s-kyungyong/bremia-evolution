@@ -156,7 +156,7 @@ raxml-ng \
 • `mitochondria.filtered.vcf.gz`: merged and filtered mitocondrial SNPs  
 
 **📥 Outputs**  
-• `mito.pca.eigenval*`: eigenvalues from plink  
+• `mito.pca.eigenval`: eigenvalues from plink  
 • `mito.pca.eigenvec`: eigenvectors from plink   
 
 ⚙️⚙️⚙️ 
