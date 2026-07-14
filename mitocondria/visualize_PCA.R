@@ -1,4 +1,11 @@
+################################################################################
+# visualize_PCA.R
+#
+# A script used to visualize PCA based in mitochondiral SNPs
+################################################################################
+
 library(ggplot2)
+library(plotly)
 library(dplyr)
 library(readr)
 
@@ -8,7 +15,7 @@ library(readr)
 
 pca_file <- "mito.pca.eigenvec"
 eig_file <- "mito.pca.eigenval"
-metadata_file <- "isolate_metadata.txt"
+metadata_file <- "genotype_metadata.txt"
 
 # -----------------------------
 # Load PCA results
@@ -37,8 +44,7 @@ pca_meta <- pca %>%
   left_join(meta, by = c("IID" = "Identifier")) %>%
   mutate(
     Continent = if_else(is.na(Continent) | Continent == "", "Unknown", Continent),
-    Country = if_else(is.na(Country) | Country == "", "Unknown", Country),
-#    Year = suppressWarnings(as.numeric(if_else(is.na(Year) | Year == "", NA_character_, as.character(Year))))
+    Country = if_else(is.na(Country) | Country == "", "Unknown", Country)
   )
 
 # -----------------------------
@@ -101,9 +107,6 @@ plot_pca(
 # interactive plots
 # -----------------------------
 
-library(ggplot2)
-library(plotly)
-
 p <- ggplot(
   pca_meta,
   aes(
@@ -114,7 +117,7 @@ p <- ggplot(
       "IID: ", IID,
       "<br>Continent: ", Continent,
       "<br>Country: ", Country,
-      "<br>mt_group: ", Group,
+      "<br>mt_group: ", Lineage,
       "<br>PC1: ", round(PC1, 4),
       "<br>PC2: ", round(PC2, 4)
     )
