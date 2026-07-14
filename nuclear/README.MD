@@ -147,8 +147,8 @@ bcftools index -t nuclear.raw.biallelic.filtered.vcf.gz
 
 **📥 Outputs**  
 • `nuclear.filtered.ldpruned.bed`: intermediate bed output  
-• `nuclear.filtered.ldpruned.pca.eigenval`: eigenvalues from plink
-• `nuclear.filtered.ldpruned.pca.eigenvec`: eigenvectors from plink
+• `nuclear.filtered.ldpruned.pca.eigenval`: eigenvalues from plink  
+• `nuclear.filtered.ldpruned.pca.eigenvec`: eigenvectors from plink  
 
 ```  
 plink2 \
