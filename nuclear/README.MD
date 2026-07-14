@@ -81,7 +81,7 @@ done
 ### 2. Variant calling   
 
 **📥 Inputs**  
-• `bam.list`: a list that contains paths to *.dedup.sorted.bam
+• `bam.list`: a list that contains paths to *.dedup.sorted.bam  
 • `reference.fa`: BlacSF5-v10.2.fasta (SF5 nuclear genome) + SF5_mitochondria.fasta (SF5 mitochondrial genome)   
 
 **📥 Outputs**  
