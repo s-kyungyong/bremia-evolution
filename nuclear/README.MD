@@ -1,8 +1,10 @@
 # Nuclear genome analyses
 
 ## Data availability 
-The following datasets are made available through Zenodo  
-• `inclusive.all_snps.vcf.gz`: joint variant call output for all chromosomes
+The following files are available in [Zenodo](https://doi.org/10.5281/zenodo.21223912).  
+• `BlacSF5-v10.2.fasta`  
+• `SF5_mitochondria.fasta`  
+• `nuclear.raw.vcf.gz` 
 
 ## Software version
 
@@ -20,15 +22,15 @@ splitstree v6.5.1
 
 ### 1. Sample filtering
 
-Out of 205 samples, 161 samples were selected by mean depth and breadth. The cutoffs were 11X depth and 0.578 breadth (with 10X or more depth).
+Out of 205 samples, 161 samples were selected by mean depth and breadth. The cutoffs were 11X depth and 0.578 breadth (with 10X or more depth). Please refer to Table S4. 
 
 **📥 Inputs**  
-• `*.dedup.sorted.bam`: deduplicated alignment outputs  
+• `*.dedup.sorted.bam`: deduplicated read alignment
 
 ⚙️⚙️⚙️ 
 ```
 #for all 205 samples
-for folder in is *; do
+for folder in */; do
   f="${folder%/}"
   mosdepth -Q 20 --fast-mode -t 4 ${f}/${f} ${f}/${f}.dedup.sorted.bam
 done
@@ -76,14 +78,14 @@ done
 ```
 ---
 
-### 2. SNP calling   
+### 2. Variant calling   
 
 **📥 Inputs**  
-• `*.dedup.sorted.bam`: deduplicated alignment outputs in 'bam.list'  
-• `reference.fa`: BlacSF5-v10.2.fasta (SF5 nuclear genome) + SF5_mito.fasta (SF5 mitochondrial genome)    
+• `bam.list`: a list that contains paths to *.dedup.sorted.bam
+• `reference.fa`: BlacSF5-v10.2.fasta (SF5 nuclear genome) + SF5_mitochondria.fasta (SF5 mitochondrial genome)   
 
 **📥 Outputs**  
-• `inclusive.all_snps.vcf.gz`: joint variant call output for all chromosomes
+• `nuclear.raw.vcf.gz`: joint variant call output for all chromosomes
 
 ⚙️⚙️⚙️ 
 ```  
@@ -106,24 +108,23 @@ bcftools call \
 ```  
 ```  
 #concat all chromosomal variant calls
-bcftools concat --threads 4 -Oz -o inclusive.all_snps.vcf.gz *.gz 
+bcftools concat --threads 4 -Oz -o nuclear.raw.vcf.gz *.gz 
 ```  
 
 ---
 
-### 3. SNP filtering
-
+### 3. Variant filtering
 
 **📥 Inputs**  
-• `inclusive.all_snps.vcf.gz`: joint variant call output for all chromosomes
+• `nuclear.raw.vcf.gz`: joint variant call output for all chromosomes
 
 **📥 Outputs**  
-• `inclusive.all_snps.biallelic.filtered.vcf.gz`: filtered joint variant call output for all chromosomes
+• `nuclear.raw.biallelic.filtered.vcf.gz`: filtered joint SNP call output for all chromosomes
 
 ```  
 bcftools view \
   -m2 -M2 -v snps \
-  inclusive.all_snps.vcf.gz \
+  nuclear.raw.vcf.gz \
 | bcftools filter \
   -i 'QUAL>=30' \
 | bcftools filter \
@@ -133,16 +134,16 @@ bcftools view \
   -- -t AC,AN,AF,MAF,F_MISSING \
 | bcftools view \
   -i 'F_MISSING<0.2 && AC>=2 && AC<=AN-2' \
-  -Oz -o inclusive.all_snps.biallelic.filtered.vcf.gz
+  -Oz -o nuclear.raw.biallelic.filtered.vcf.gz
 
-tabix -p inclusive.all_snps.biallelic.filtered.vcf.gz
+bcftools index -t nuclear.raw.biallelic.filtered.vcf.gz
 ```  
 
 ---
 ### 4. Principal component analysis
 
 **📥 Inputs**  
-• `inclusive.all_snps.biallelic.filtered.vcf.gz`: filtered joint variant call output for all chromosomes
+• `nuclear.raw.biallelic.filtered.vcf.gz`: filtered joint SNP call output for all chromosomes
 
 **📥 Outputs**  
 • `inclusive.filtered.ldpruned.bed`: intermediate bed output  
