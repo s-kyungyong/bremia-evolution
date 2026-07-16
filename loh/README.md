@@ -3,37 +3,33 @@
 
 awk '{print $1}' KG1.list > KG1.samples.txt
 
-# 1. Subset to one clonal lineage
-awk '{print $1}' KG1.list > KG1.samples.txt
 
 bcftools view \
   -S KG1.samples.txt \
-  -m2 -M2 -v snps \
   -a \
-  -f PASS \
+  -m2 -M2 \
+  -v snps \
+  -Ou \
+  ../../01.NUCLEAR/inclusive/inclusive.all_snps.vcf.gz  \
+| bcftools filter \
+  -i 'QUAL>=30' \
+  -Ou \
+| bcftools filter \
+  -e 'FMT/DP<5' \
+  -S . \
+  -Ou \
+| bcftools +fill-tags \
+  -Ou \
+  -- -t AC,AN,AC_Het,AC_Hom,F_MISSING,NS \
+| bcftools view \
+  -i 'AC_Het>0' \
   -Oz \
-  -o KG1.subset.vcf.gz \
-  ../../01.NUCLEAR/inclusive/inclusive.all_snps.biallelic.filtered.vcf.gz
-
-bcftools index -t KG1.subset.vcf.gz
-
-bcftools view \
-  -i 'AC>0 && AC<AN' \
-  -Oz \
-  -o KG1.variable.vcf.gz \
-  KG1.subset.vcf.gz
-
-bcftools index -t KG1.variable.vcf.gz
-
-plink2 \
-  --vcf KG1.variable.vcf.gz \
-  --double-id \
-  --allow-extra-chr \
-  --make-bed \
-  --out KG1
+  -o KG1.loh.vcf.gz
   
-plink \
-  --bfile KG1 \
-  --allow-extra-chr \
-  --distance square 1-ibs \
-  --out KG1
+bcftools index -t KG1.loh.vcf.gz
+
+python3 ../vcf_to_loh_genotype.py --vcf KG1.loh.vcf.gz --out KG1.loh.genotype.out
+
+
+
+python3 ../infer_clonal_loh_topology_free.py   --genotypes KG1.loh.genotype.out   --output-prefix KG1.strict   --min-het-isolates 1   --max-gap 10000   --max-intervening-het 10   --min-markers 100   --min-informative-markers 100   --min-span 10000   --min-loh-fraction 0.97   --merge-gap 5000
