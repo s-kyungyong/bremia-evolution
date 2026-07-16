@@ -1,5 +1,14 @@
 
 
+plink \
+  --vcf ../../002.Data_analysis/01.NUCLEAR/inclusive/inclusive.all_snps.biallelic.filtered.vcf.gz \
+  --distance square 1-ibs \
+  --out isolate_ibs
+
+
+
+
+
 
 awk '{print $1}' KG1.list > KG1.samples.txt
 
