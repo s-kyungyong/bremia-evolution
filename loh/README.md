@@ -5,7 +5,13 @@ plink \
   --distance square 1-ibs \
   --out isolate_ibs
 
-
+plink \
+  --vcf ../../002.Data_analysis/01.NUCLEAR/inclusive/inclusive.all_snps.biallelic.filtered.vcf.gz \
+  --double-id \
+  --geno 0.01 \
+  --thin-count 5000 \
+  --recode vcf-iid bgz \
+  --out poppr_dummy
 
 
 
