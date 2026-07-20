@@ -1,3 +1,49 @@
+#!/bin/bash
+
+set -euo pipefail
+
+mkdir -p mapq30_primary mosdepth_1kb
+
+while read -r inbam; do
+    [[ -z "$inbam" ]] && continue
+
+    base=$(basename "$inbam")
+    sample=${base%%.*}
+
+    outbam="mapq30_primary/${sample}.primary.mapq30.bam"
+    prefix="mosdepth_1kb/${sample}.mosdepth"
+
+    echo "Processing ${sample}"
+
+    # Retain MAPQ >=30 primary, QC-passing, nonduplicate alignments.
+    samtools view \
+        -@ 16 \
+        -b \
+        -q 30 \
+        -F 3844 \
+        "$inbam" \
+        -o "$outbam"
+
+    samtools index -@ 16 "$outbam"
+
+    # Calculate:
+    #   1. Mean depth in nonoverlapping 1-kb windows
+    #   2. Number of bases per window covered at >=1X, >=5X and >=10X
+    mosdepth \
+        -n \
+        --by 1000 \
+        --thresholds 1,5,10 \
+        --threads 16 \
+        "$prefix" \
+        "$outbam"
+
+done < bam_list.txt
+
+
+
+
+
+
 python3 compare_clonal_allelle_balance.py --metadata metadata.tsv --sample-column Identifier --lineage-column "near clonal group" --allele-balance-dir ./allele_balance --output-dir pairwise_allele_balance
 
 
