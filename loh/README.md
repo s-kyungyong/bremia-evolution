@@ -1,44 +1,83 @@
 #!/bin/bash
+#SBATCH --account=fzmichelgrp
+#SBATCH --time=72:00:00
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=4
+#SBATCH --nodes=1
+#SBATCH --array=1-180
+#SBATCH --job-name=qc
+#SBATCH --partition=high
+#SBATCH --output=logs/qc_%A_%a.out
+#SBATCH --error=logs/qc_%A_%a.err
 
 set -euo pipefail
 
-mkdir -p mapq30_primary mosdepth_1kb
+mkdir -p mapq30_primary mosdepth_1kb logs
 
-while read -r inbam; do
-    [[ -z "$inbam" ]] && continue
+threads="${SLURM_CPUS_PER_TASK}"
 
-    base=$(basename "$inbam")
-    sample=${base%%.*}
+# Read only the line assigned to this array task.
+line=$(sed -n "${SLURM_ARRAY_TASK_ID}p" accessions.list)
 
-    outbam="mapq30_primary/${sample}.primary.mapq30.bam"
-    prefix="mosdepth_1kb/${sample}.mosdepth"
+if [[ -z "$line" ]]; then
+    echo "No entry at line ${SLURM_ARRAY_TASK_ID} in accessions.list"
+    exit 1
+fi
 
-    echo "Processing ${sample}"
+read -r id sample <<< "$line"
 
-    # Retain MAPQ >=30 primary, QC-passing, nonduplicate alignments.
-    samtools view \
-        -@ 16 \
-        -b \
-        -q 30 \
-        -F 3844 \
-        "$inbam" \
-        -o "$outbam"
+# Use the second column to locate the BAM.
+# Adjust this pattern if the BAM filenames have a different structure.
+bam_matches=(../../001.Merge_Final/"${sample}"*.bam)
 
-    samtools index -@ 16 "$outbam"
+if [[ ${#bam_matches[@]} -eq 0 || ! -e "${bam_matches[0]}" ]]; then
+    echo "ERROR: No BAM found for ID=${id}, sample=${sample}"
+    exit 1
+fi
 
-    # Calculate:
-    #   1. Mean depth in nonoverlapping 1-kb windows
-    #   2. Number of bases per window covered at >=1X, >=5X and >=10X
-    mosdepth \
-        -n \
-        --by 1000 \
-        --thresholds 1,5,10 \
-        --threads 16 \
-        "$prefix" \
-        "$outbam"
+if [[ ${#bam_matches[@]} -gt 1 ]]; then
+    echo "ERROR: Multiple BAMs found for ID=${id}, sample=${sample}:"
+    printf '  %s\n' "${bam_matches[@]}"
+    exit 1
+fi
 
-done < bam_list.txt
+inbam="${bam_matches[0]}"
 
+# Use the first column as the output sample ID.
+outbam="mapq30_primary/${id}.primary.mapq30.bam"
+prefix="mosdepth_1kb/${id}.mosdepth"
+
+echo "Task:       ${SLURM_ARRAY_TASK_ID}"
+echo "ID:         ${id}"
+echo "Sample:     ${sample}"
+echo "Input BAM:  ${inbam}"
+echo "Output BAM: ${outbam}"
+
+# Retain MAPQ >=30 primary, QC-passing, nonduplicate alignments.
+samtools view \
+    -@ "$threads" \
+    -b \
+    -q 30 \
+    -F 3844 \
+    -o "$outbam" \
+    "$inbam"
+
+samtools index \
+    -@ "$threads" \
+    "$outbam"
+
+# Calculate:
+#   1. Mean depth in nonoverlapping 1-kb windows
+#   2. Bases per window covered at >=1X, >=5X, and >=10X
+mosdepth \
+    -n \
+    --by 1000 \
+    --thresholds 1,5,10 \
+    --threads "$threads" \
+    "$prefix" \
+    "$outbam"
+
+echo "Finished ${id}"
 
 
 
