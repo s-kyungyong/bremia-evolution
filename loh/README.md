@@ -79,9 +79,17 @@ mosdepth \
 
 echo "Finished ${id}"
 
-
-python3 define_confident_scannable_regions.py     -i mosdepth_1kb     -o confident_windows_1kb     -s mosdepth_1kb_confident_summary.tsv     --lower_fraction 0.7     --upper_fraction 1.3     --min_fraction_10x 0.5     --scan_window_bp 5000     --scan_step_bp 1000
-
+python3 define_confident_scannable_regions_v2.py \
+    -i mosdepth_1kb \
+    -o confident_windows_1kb \
+    -s mosdepth_1kb_confident_summary.tsv \
+    --strict_lower_fraction 0.8 \
+    --strict_upper_fraction 1.2 \
+    --soft_lower_fraction 0.7 \
+    --soft_upper_fraction 1.3 \
+    --min_fraction_10x 0.5 \
+    --atomic_window_bp 1000 \
+    --scan_step_bp 1000
 
 python3 compare_clonal_allelle_balance.py --metadata metadata.tsv --sample-column Identifier --lineage-column "near clonal group" --allele-balance-dir ./allele_balance --output-dir pairwise_allele_balance
 
