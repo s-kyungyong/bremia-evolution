@@ -82,7 +82,22 @@ echo "Finished ${id}"
 python3 detect_candidate_loh_ab.py     --vcf ../01.NUCLEAR/inclusive/inclusive.all_snps.vcf.gz     --metadata sample_clonal_lineages.tsv     --sample-column Identifier     --lineage-column Lineage     --window-class-dir confident_windows_1kb     --output-prefix loh_ab/NCG_71     --lineage NCG71     --min-depth 10     --write-site-files
 
 
-
+python classify_confidently_mappable_regions.py \
+  --input_dir ../06.LOH_refined/mosdepth_1kb \
+  --output_dir confident_windows_1kb \
+  --summary mosdepth_1kb_confident_summary.tsv \
+  --regions_glob "*.mosdepth.regions.bed.gz" \
+  --threshold_suffix ".mosdepth.thresholds.bed.gz" \
+  --threshold_label 10X \
+  --strict_lower_fraction 0.8 \
+  --strict_upper_fraction 1.2 \
+  --soft_lower_fraction 0.7 \
+  --soft_upper_fraction 1.3 \
+  --min_fraction_10x 0.5 \
+  --atomic_window_bp 1000 \
+  --scan_step_bp 1000 \
+  --scan_spec 3000:2 \
+  --scan_spec 5000:3
 
 plink \
   --vcf ../../002.Data_analysis/01.NUCLEAR/inclusive/inclusive.all_snps.biallelic.filtered.vcf.gz \
