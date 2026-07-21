@@ -95,6 +95,30 @@ python3 detect_candidate_loh_ab.py     --vcf ../01.NUCLEAR/inclusive/inclusive.a
 
 
 
+python detect_candidate_loh_ab_v3.py \
+  --vcf ../01.NUCLEAR/inclusive/inclusive.all_snps.vcf.gz \
+  --metadata ../06.LOH_refined/sample_clonal_lineages.tsv \
+  --sample-column Identifier \
+  --lineage-column Lineage \
+  --window-class-dir confident_windows_1kb \
+  --output-prefix loh_ab/NCG91_q10_strict \
+  --lineage NCG91 \
+  --raw-quantile 0.10 \
+  --z-quantile 0.25 \
+  --shift-effect-threshold 0.20 \
+  --seed-min-raw-quantile 0.20 \
+  --seed-min-shifted-fraction 0.95 \
+  --extension-min-raw-quantile 0.15 \
+  --extension-min-shifted-fraction 0.90 \
+  --extension-min-informative-sites 10 \
+  --min-depth 15 \
+  --bcftools-threads 8 \
+  --bcftools-include-expression 'FILTER="PASS"' \
+  --write-site-files
+
+
+
+
 
 ### for plotting
 bcftools view \
