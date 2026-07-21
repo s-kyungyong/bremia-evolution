@@ -98,6 +98,50 @@ plink \
   --out poppr_dummy
 
 
+### for plotting
+bcftools view \
+    -s 10854 \
+    -m2 -M2 \
+    -v snps \
+    -i 'GT="het" && FORMAT/DP>=10' \
+    ../01.NUCLEAR/inclusive/inclusive.all_snps.vcf.gz \
+    -Ou |
+bcftools query \
+    -f '%CHROM\t%POS0\t%POS\n' \
+    > 10854.heterozygous_snps.bed
+
+bedtools intersect \
+    -a ./confident_windows_1kb/120.window_classes_1kb.bed \
+    -b 10854.heterozygous_snps.bed \
+    -c |
+awk 'BEGIN {
+         OFS="\t";
+         print "chrom","start","end","n_het","n_callable","heterozygosity"
+     }
+     {
+         n_callable=$7;
+         n_het=$9;
+
+         if (n_callable > 0)
+             rate=n_het/n_callable;
+         else
+             rate="NA";
+
+         print $1,$2,$3,n_het,n_callable,rate
+     }' \
+    > 10854.heterozygosity_windows.tsv
+
+Rscript plot_chromosome_coverage_heterozygosity.R \
+    --coverage 11219.window_classes_1kb.bed \
+    --pair-sites loh_ab/NCG_112.pair_sites/NCG112__11219__vs__11009.sites.tsv.gz \
+    --candidate-regions loh_ab/NCG_112.candidate_regions.tsv \
+    --isolate 11219 \
+    --comparator 11009 \
+    --chromosome Chr16 \
+    --min-informative 10 \
+    --smooth-windows 1 \
+    --output 11219_vs_11009.Chr12.abs_delta_ab.pdf
+
 
 
 awk '{print $1}' KG1.list > KG1.samples.txt
