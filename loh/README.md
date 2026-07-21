@@ -1,14 +1,48 @@
-#!/bin/bash
-#SBATCH --account=fzmichelgrp
-#SBATCH --time=72:00:00
-#SBATCH --ntasks=1
-#SBATCH --cpus-per-task=4
-#SBATCH --nodes=1
-#SBATCH --array=1-180
-#SBATCH --job-name=qc
-#SBATCH --partition=high
-#SBATCH --output=logs/qc_%A_%a.out
-#SBATCH --error=logs/qc_%A_%a.err
+# Karyon analyses
+
+## Data availability 
+
+
+## Software version
+
+```
+bcftools v1.23.1
+mosdepth v0.3.10
+freebayes v1.3.10
+```
+
+
+### 1. Identifying low-divergence groups
+
+**📥 Inputs**  
+• `inclusive.all_snps.biallelic.filtered.vcf.gz`: filtered joint variant call output for all chromosomes  
+
+**📥 Outputs**    
+• `isolate_ibs.mdist.id`: 
+• `isolate_ibs.mdist`: 
+
+⚙️⚙️⚙️ 
+```
+plink \
+  --vcf inclusive.all_snps.biallelic.filtered.vcf.gz \
+  --distance square 1-ibs \
+  --out isolate_ibs
+
+#generate a dummy vcf file
+plink \
+  --vcf inclusive.all_snps.biallelic.filtered.vcf.gz \
+  --double-id \
+  --geno 0.01 \
+  --thin-count 5000 \
+  --recode vcf-iid bgz \
+  --out poppr_dummy
+```
+```
+Rscript 
+```
+--------------
+
+
 
 set -euo pipefail
 
