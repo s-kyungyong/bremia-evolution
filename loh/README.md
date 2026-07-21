@@ -79,19 +79,9 @@ mosdepth \
 
 echo "Finished ${id}"
 
-python3 define_confident_scannable_regions_v2.py \
-    -i mosdepth_1kb \
-    -o confident_windows_1kb \
-    -s mosdepth_1kb_confident_summary.tsv \
-    --strict_lower_fraction 0.8 \
-    --strict_upper_fraction 1.2 \
-    --soft_lower_fraction 0.7 \
-    --soft_upper_fraction 1.3 \
-    --min_fraction_10x 0.5 \
-    --atomic_window_bp 1000 \
-    --scan_step_bp 1000
+python3 detect_candidate_loh_ab.py     --vcf ../01.NUCLEAR/inclusive/inclusive.all_snps.vcf.gz     --metadata sample_clonal_lineages.tsv     --sample-column Identifier     --lineage-column Lineage     --window-class-dir confident_windows_1kb     --output-prefix loh_ab/NCG_71     --lineage NCG71     --min-depth 10     --write-site-files
 
-python3 compare_clonal_allelle_balance.py --metadata metadata.tsv --sample-column Identifier --lineage-column "near clonal group" --allele-balance-dir ./allele_balance --output-dir pairwise_allele_balance
+
 
 
 plink \
