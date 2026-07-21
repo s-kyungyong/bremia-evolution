@@ -132,17 +132,13 @@ awk 'BEGIN {
     > 10854.heterozygosity_windows.tsv
 
 Rscript plot_chromosome_coverage_heterozygosity.R \
-    --coverage 11219.window_classes_1kb.bed \
-    --pair-sites loh_ab/NCG_112.pair_sites/NCG112__11219__vs__11009.sites.tsv.gz \
-    --candidate-regions loh_ab/NCG_112.candidate_regions.tsv \
-    --isolate 11219 \
-    --comparator 11009 \
-    --chromosome Chr16 \
-    --min-informative 10 \
-    --smooth-windows 1 \
-    --output 11219_vs_11009.Chr12.abs_delta_ab.pdf
-
-
+  --coverage confident_windows_1kb/115.window_classes_1kb.bed \
+  --pair-sites loh_ab/NCG_91.pair_sites/NCG91__115__vs__10854.sites.tsv.gz \
+  --isolate 115 \
+  --comparator 10854 \
+  --chromosome Chr12 \
+  --quantile 0.05 \
+  --output 115_vs_10854.Chr12.q5.pdf
 
 awk '{print $1}' KG1.list > KG1.samples.txt
 
