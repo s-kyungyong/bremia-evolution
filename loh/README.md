@@ -113,7 +113,6 @@ python detect_candidate_loh_ab_v3.py \
   --extension-min-informative-sites 10 \
   --min-depth 15 \
   --bcftools-threads 8 \
-  --bcftools-include-expression 'FILTER="PASS"' \
   --write-site-files
 
 
