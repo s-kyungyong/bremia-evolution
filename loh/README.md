@@ -38,56 +38,18 @@ plink \
   --out poppr_dummy
 ```
 ```
-Rscript 
+Rscript find_low_divergence_group.R
 ```
 --------------
 
 
+### 2. Defining confidently mappable regions at a finner scale
 
-set -euo pipefail
+**📥 Inputs**  
+• `*.dedup.sorted.bam`: deduplicated read alignments
 
-mkdir -p mapq30_primary mosdepth_1kb logs
 
-threads="${SLURM_CPUS_PER_TASK}"
-
-# Read only the line assigned to this array task.
-line=$(sed -n "${SLURM_ARRAY_TASK_ID}p" accessions.list)
-
-if [[ -z "$line" ]]; then
-    echo "No entry at line ${SLURM_ARRAY_TASK_ID} in accessions.list"
-    exit 1
-fi
-
-read -r id sample <<< "$line"
-
-# Use the second column to locate the BAM.
-# Adjust this pattern if the BAM filenames have a different structure.
-bam_matches=(../../001.Merge_Final/"${sample}"*.bam)
-
-if [[ ${#bam_matches[@]} -eq 0 || ! -e "${bam_matches[0]}" ]]; then
-    echo "ERROR: No BAM found for ID=${id}, sample=${sample}"
-    exit 1
-fi
-
-if [[ ${#bam_matches[@]} -gt 1 ]]; then
-    echo "ERROR: Multiple BAMs found for ID=${id}, sample=${sample}:"
-    printf '  %s\n' "${bam_matches[@]}"
-    exit 1
-fi
-
-inbam="${bam_matches[0]}"
-
-# Use the first column as the output sample ID.
-outbam="mapq30_primary/${id}.primary.mapq30.bam"
-prefix="mosdepth_1kb/${id}.mosdepth"
-
-echo "Task:       ${SLURM_ARRAY_TASK_ID}"
-echo "ID:         ${id}"
-echo "Sample:     ${sample}"
-echo "Input BAM:  ${inbam}"
-echo "Output BAM: ${outbam}"
-
-# Retain MAPQ >=30 primary, QC-passing, nonduplicate alignments.
+```
 samtools view \
     -@ "$threads" \
     -b \
@@ -100,9 +62,6 @@ samtools index \
     -@ "$threads" \
     "$outbam"
 
-# Calculate:
-#   1. Mean depth in nonoverlapping 1-kb windows
-#   2. Bases per window covered at >=1X, >=5X, and >=10X
 mosdepth \
     -n \
     --by 1000 \
@@ -110,12 +69,9 @@ mosdepth \
     --threads "$threads" \
     "$prefix" \
     "$outbam"
+```
 
-echo "Finished ${id}"
-
-python3 detect_candidate_loh_ab.py     --vcf ../01.NUCLEAR/inclusive/inclusive.all_snps.vcf.gz     --metadata sample_clonal_lineages.tsv     --sample-column Identifier     --lineage-column Lineage     --window-class-dir confident_windows_1kb     --output-prefix loh_ab/NCG_71     --lineage NCG71     --min-depth 10     --write-site-files
-
-
+```
 python classify_confidently_mappable_regions.py \
   --input_dir ../06.LOH_refined/mosdepth_1kb \
   --output_dir confident_windows_1kb \
@@ -132,19 +88,12 @@ python classify_confidently_mappable_regions.py \
   --scan_step_bp 1000 \
   --scan_spec 3000:2 \
   --scan_spec 5000:3
+```
 
-plink \
-  --vcf ../../002.Data_analysis/01.NUCLEAR/inclusive/inclusive.all_snps.biallelic.filtered.vcf.gz \
-  --distance square 1-ibs \
-  --out isolate_ibs
+python3 detect_candidate_loh_ab.py     --vcf ../01.NUCLEAR/inclusive/inclusive.all_snps.vcf.gz     --metadata sample_clonal_lineages.tsv     --sample-column Identifier     --lineage-column Lineage     --window-class-dir confident_windows_1kb     --output-prefix loh_ab/NCG_71     --lineage NCG71     --min-depth 10     --write-site-files
 
-plink \
-  --vcf ../../002.Data_analysis/01.NUCLEAR/inclusive/inclusive.all_snps.biallelic.filtered.vcf.gz \
-  --double-id \
-  --geno 0.01 \
-  --thin-count 5000 \
-  --recode vcf-iid bgz \
-  --out poppr_dummy
+
+
 
 
 ### for plotting
