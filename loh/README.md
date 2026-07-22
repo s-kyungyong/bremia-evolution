@@ -99,9 +99,9 @@ python3 detect_candidate_loh_ab.py     --vcf ../01.NUCLEAR/inclusive/inclusive.a
 
 
 
-python detect_canddiate_loh_ab_v3.py \
+python detect_candidate_loh_ab_v3_5.py \
   --vcf ../01.NUCLEAR/inclusive/inclusive.all_snps.vcf.gz \
-  --metadata ../06.LOH_refined/sample_clonal_lineages.tsv \
+  --metadata sample_clonal_lineages.tsv \
   --sample-column Identifier \
   --lineage-column Lineage \
   --window-class-dir confident_windows_1kb \
@@ -121,9 +121,27 @@ python detect_canddiate_loh_ab_v3.py \
   --soft-min-directional-consistency 0.60 \
   --plot-bin-bp 3000 \
   --min-depth 15 \
-  --bcftools-threads 8 \
-  --write-site-files \
+  --bcftools-threads 8
 
+
+python3 discover_directional_ab_shifts_v1.2.py \
+  --vcf ../01.NUCLEAR/inclusive/inclusive.all_snps.vcf.gz \
+  --metadata ../06.LOH_refined/sample_clonal_lineages.tsv \
+  --sample-column Identifier \
+  --lineage-column Lineage \
+  --window-class-dir ../06.LOH_refined/confident_windows_1kb \
+  --output-prefix directional_shifts/NCG91 \
+  --lineage NCG91 \
+  --summary-bin-bp 3000 \
+  --min-depth 15 \
+  --min-informative-sites 10 \
+  --seed-min-abs-median-dmab 0.10 \
+  --seed-min-directional-consistency 0.75 \
+  --soft-min-abs-median-dmab 0.08 \
+  --soft-min-directional-consistency 0.65 \
+  --max-track-gap-bp 10000 \
+  --max-hard-run-bp 2000 \
+  --bcftools-threads 8
 
 ### for plotting
 bcftools view \
