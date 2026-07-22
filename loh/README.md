@@ -84,18 +84,22 @@ python classify_confidently_mappable_regions.py \
   --soft_lower_fraction 0.7 \
   --soft_upper_fraction 1.3 \
   --min_fraction_10x 0.5 \
-  --atomic_window_bp 1000 \
+  --continuity_max_anchor_gap_bp 5000 \
+  --continuity_max_hard_run_bp 2000 \
+  --continuity_min_strict_bins 2 \
+  --continuity_min_strict_fraction 0.5 \
   --scan_step_bp 1000 \
   --scan_spec 3000:2 \
   --scan_spec 5000:3
 ```
+
 
 python3 detect_candidate_loh_ab.py     --vcf ../01.NUCLEAR/inclusive/inclusive.all_snps.vcf.gz     --metadata sample_clonal_lineages.tsv     --sample-column Identifier     --lineage-column Lineage     --window-class-dir confident_windows_1kb     --output-prefix loh_ab/NCG_71     --lineage NCG71     --min-depth 10     --write-site-files
 
 
 
 
-python detect_candidate_loh_ab_v3.py \
+python detect_canddiate_loh_ab_v3.py \
   --vcf ../01.NUCLEAR/inclusive/inclusive.all_snps.vcf.gz \
   --metadata ../06.LOH_refined/sample_clonal_lineages.tsv \
   --sample-column Identifier \
