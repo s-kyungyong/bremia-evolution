@@ -105,8 +105,8 @@ python detect_candidate_loh_ab_v3_5.py \
   --sample-column Identifier \
   --lineage-column Lineage \
   --window-class-dir confident_windows_1kb \
-  --output-prefix loh_ab/NCG91_q10_continuity \
-  --lineage NCG91 \
+  --output-prefix loh_ab/NCG71_q10_continuity \
+  --lineage NCG71 \
   --raw-quantile 0.10 \
   --z-quantile 0.25 \
   --shift-effect-threshold 0.20 \
@@ -130,8 +130,8 @@ python3 discover_directional_ab_shifts_v1.2.py \
   --sample-column Identifier \
   --lineage-column Lineage \
   --window-class-dir ../06.LOH_refined/confident_windows_1kb \
-  --output-prefix directional_shifts/NCG91 \
-  --lineage NCG91 \
+  --output-prefix directional_shifts/NCG71 \
+  --lineage NCG71 \
   --summary-bin-bp 3000 \
   --min-depth 15 \
   --min-informative-sites 10 \
@@ -142,6 +142,14 @@ python3 discover_directional_ab_shifts_v1.2.py \
   --max-track-gap-bp 10000 \
   --max-hard-run-bp 2000 \
   --bcftools-threads 8
+
+ python annotate_loh_tracks_v6.py \
+  --directional-bins directional_shifts/NCG71.directional_shift_bins.tsv.gz \
+  --directional-tracks directional_shifts/NCG71.directional_shift_tracks.tsv \
+  --output-prefix loh_tracks/NCG71
+
+
+script plot_pair_loh_ab_chromosome_v10_4.R   --annotated-bins loh_tracks/NCG91.loh_annotated_bins.tsv.gz   --loh-tracks loh_tracks/NCG91.loh_tracks.tsv   --coverage-summary ../06.LOH_final/mosdepth_1kb_confident_summary.tsv   --window-class-dir ../06.LOH_final/confident_windows_1kb   --isolate 115   --comparator 10855   --chromosome Chr8   --output plots/115_vs_10855.Chr8.pdf 
 
 ### for plotting
 bcftools view \
