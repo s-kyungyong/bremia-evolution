@@ -105,7 +105,7 @@ python detect_canddiate_loh_ab_v3.py \
   --sample-column Identifier \
   --lineage-column Lineage \
   --window-class-dir confident_windows_1kb \
-  --output-prefix loh_ab/NCG91_q10_strict \
+  --output-prefix loh_ab/NCG91_q10_continuity \
   --lineage NCG91 \
   --raw-quantile 0.10 \
   --z-quantile 0.25 \
@@ -115,12 +115,14 @@ python detect_canddiate_loh_ab_v3.py \
   --extension-min-raw-quantile 0.15 \
   --extension-min-shifted-fraction 0.90 \
   --extension-min-informative-sites 10 \
+  --continuity-max-anchor-gap-bp 5000 \
+  --continuity-max-hard-run-bp 2000 \
+  --candidate-merge-max-gap-bp 10000 \
+  --soft-min-directional-consistency 0.60 \
+  --plot-bin-bp 3000 \
   --min-depth 15 \
   --bcftools-threads 8 \
-  --write-site-files
-
-
-
+  --write-site-files \
 
 
 ### for plotting
