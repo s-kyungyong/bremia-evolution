@@ -146,10 +146,28 @@ python3 discover_directional_ab_shifts_v1.2.py \
  python annotate_loh_tracks_v6.py \
   --directional-bins directional_shifts/NCG71.directional_shift_bins.tsv.gz \
   --directional-tracks directional_shifts/NCG71.directional_shift_tracks.tsv \
-  --output-prefix loh_tracks/NCG71
+  --output-prefix loh_tracks/NCG71 \
 
+python fit_loh_hmm_v1_6.py \
+  --directional-bins loh_stage1/NCG91.directional_shift_bins.tsv.gz \
+  --lineage NCG91 \
+  --sample-a 115 \
+  --sample-b 10854 \
+  --output-prefix test/NCG91_115_vs_10854 \
+  --initial-bg-duration-grid 50,200,1000 \
+  --prescreen-iterations 5 \
+  --prescreen-keep 2 \
+  --max-missing-gap-bp 15000
 
-Rscript plot_pair_loh_ab_chromosome_v10_4.R   --annotated-bins loh_tracks/NCG91.loh_annotated_bins.tsv.gz   --loh-tracks loh_tracks/NCG91.loh_tracks.tsv   --coverage-summary ../06.LOH_final/mosdepth_1kb_confident_summary.tsv   --window-class-dir ../06.LOH_final/confident_windows_1kb   --isolate 115   --comparator 10855   --chromosome Chr8   --output plots/115_vs_10855.Chr8.pdf 
+Rscript plot_pair_loh_ab_chromosome_v11_1.R \
+  --hmm-bins test/NCG91_115_vs_10854.hmm_bins.tsv.gz \
+  --hmm-tracks test/NCG91_115_vs_10854.hmm_tracks.tsv \
+  --coverage-summary mosdepth_1kb_confident_summary.tsv \
+  --window-class-dir confident_windows_1kb \
+  --isolate 115 \
+  --comparator 10854 \
+  --chromosome Chr12 \
+  --output test/NCG91_115_vs_10854.Chr12.pdf
 
 Rscript plot_pair_loh_ab_chromosome_v11_1.R \
   --hmm-bins test/NCG91_115_vs_10854.hmm_bins.tsv.gz \
