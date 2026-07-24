@@ -149,7 +149,18 @@ python3 discover_directional_ab_shifts_v1.2.py \
   --output-prefix loh_tracks/NCG71
 
 
-script plot_pair_loh_ab_chromosome_v10_4.R   --annotated-bins loh_tracks/NCG91.loh_annotated_bins.tsv.gz   --loh-tracks loh_tracks/NCG91.loh_tracks.tsv   --coverage-summary ../06.LOH_final/mosdepth_1kb_confident_summary.tsv   --window-class-dir ../06.LOH_final/confident_windows_1kb   --isolate 115   --comparator 10855   --chromosome Chr8   --output plots/115_vs_10855.Chr8.pdf 
+Rscript plot_pair_loh_ab_chromosome_v10_4.R   --annotated-bins loh_tracks/NCG91.loh_annotated_bins.tsv.gz   --loh-tracks loh_tracks/NCG91.loh_tracks.tsv   --coverage-summary ../06.LOH_final/mosdepth_1kb_confident_summary.tsv   --window-class-dir ../06.LOH_final/confident_windows_1kb   --isolate 115   --comparator 10855   --chromosome Chr8   --output plots/115_vs_10855.Chr8.pdf 
+
+Rscript plot_pair_loh_ab_chromosome_v11_1.R \
+  --hmm-bins test/NCG91_115_vs_10854.hmm_bins.tsv.gz \
+  --hmm-tracks test/NCG91_115_vs_10854.hmm_tracks.tsv \
+  --coverage-summary ../06.LOH_final/mosdepth_1kb_confident_summary.tsv \
+  --window-class-dir ../06.LOH_final/confident_windows_1kb \
+  --isolate 115 \
+  --comparator 10854 \
+  --chromosome Chr12 \
+  --output test/NCG91_115_vs_10854.Chr12.pdf
+  
 
 ### for plotting
 bcftools view \
