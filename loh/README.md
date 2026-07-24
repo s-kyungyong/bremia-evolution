@@ -148,6 +148,27 @@ python3 discover_directional_ab_shifts_v1.2.py \
   --directional-tracks directional_shifts/NCG71.directional_shift_tracks.tsv \
   --output-prefix loh_tracks/NCG71 \
 
+
+
+python3 make_directional_bins.py \
+  --vcf ../01.NUCLEAR/inclusive/inclusive.all_snps.vcf.gz \
+  --metadata ../06.LOH_refined/sample_clonal_lineages.tsv \
+  --sample-column Identifier \
+  --lineage-column Lineage \
+  --window-class-dir ../06.LOH_refined/confident_windows_1kb \
+  --output-prefix directional_shifts/NCG71 \
+  --lineage NCG71 \
+  --summary-bin-bp 3000 \
+  --min-depth 15 \
+  --min-informative-sites 10 \
+  --seed-min-abs-median-dmab 0.10 \
+  --seed-min-directional-consistency 0.75 \
+  --soft-min-abs-median-dmab 0.08 \
+  --soft-min-directional-consistency 0.65 \
+  --max-track-gap-bp 10000 \
+  --max-hard-run-bp 2000 \
+  --bcftools-threads 8
+
 python fit_loh_hmm_v1_6.py \
   --directional-bins loh_stage1/NCG91.directional_shift_bins.tsv.gz \
   --lineage NCG91 \
