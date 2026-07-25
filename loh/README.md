@@ -170,7 +170,7 @@ python3 make_directional_bins.py \
   --bcftools-threads 8
 
 python fit_loh_hmm_v1_6.py \
-  --directional-bins loh_stage1/NCG91.directional_shift_bins.tsv.gz \
+  --directional-bins directional_shifts/NCG91.directional_shift_bins.tsv.gz \
   --lineage NCG91 \
   --sample-a 115 \
   --sample-b 10854 \
