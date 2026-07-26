@@ -97,7 +97,7 @@ cat LDG.list | awk '{print $2}' | sort -u | while read LDG; do
     --vcf ../01.NUCLEAR/inclusive/inclusive.all_snps.vcf.gz \
     --metadata LDG.list \
     --sample-column Identifier \
-    --lineage-column ${LDG} \
+    --lineage-column LDG \
     --window-class-dir confident_windows_1kb \
     --output-prefix directional_shifts/${LDG}\
     --lineage ${LDG} \
