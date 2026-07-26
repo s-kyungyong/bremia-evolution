@@ -72,56 +72,26 @@ mosdepth \
 ```
 
 ```
-python classify_confidently_mappable_regions.py \
-  --input_dir ../06.LOH_refined/mosdepth_1kb \
-  --output_dir confident_windows_1kb \
-  --summary mosdepth_1kb_confident_summary.tsv \
-  --regions_glob "*.mosdepth.regions.bed.gz" \
-  --threshold_suffix ".mosdepth.thresholds.bed.gz" \
-  --threshold_label 10X \
-  --strict_lower_fraction 0.8 \
-  --strict_upper_fraction 1.2 \
-  --soft_lower_fraction 0.7 \
-  --soft_upper_fraction 1.3 \
-  --min_fraction_10x 0.5 \
-  --continuity_max_anchor_gap_bp 5000 \
-  --continuity_max_hard_run_bp 2000 \
-  --continuity_min_strict_bins 2 \
-  --continuity_min_strict_fraction 0.5 \
-  --scan_step_bp 1000 \
-  --scan_spec 3000:2 \
-  --scan_spec 5000:3
-```
-
-
-python3 detect_candidate_loh_ab.py     --vcf ../01.NUCLEAR/inclusive/inclusive.all_snps.vcf.gz     --metadata sample_clonal_lineages.tsv     --sample-column Identifier     --lineage-column Lineage     --window-class-dir confident_windows_1kb     --output-prefix loh_ab/NCG_71     --lineage NCG71     --min-depth 10     --write-site-files
-
-
-
-
-python detect_candidate_loh_ab_v3_5.py \
+while read -r 
+python3 make_directional_bins.py \
   --vcf ../01.NUCLEAR/inclusive/inclusive.all_snps.vcf.gz \
-  --metadata sample_clonal_lineages.tsv \
+  --metadata LDG.list \
   --sample-column Identifier \
-  --lineage-column Lineage \
-  --window-class-dir confident_windows_1kb \
-  --output-prefix loh_ab/NCG71_q10_continuity \
+  --lineage-column LDG \
+  --window-class-dir ../06.LOH_refined/confident_windows_1kb \
+  --output-prefix directional_shifts/NCG71 \
   --lineage NCG71 \
-  --raw-quantile 0.10 \
-  --z-quantile 0.25 \
-  --shift-effect-threshold 0.20 \
-  --seed-min-raw-quantile 0.20 \
-  --seed-min-shifted-fraction 0.95 \
-  --extension-min-raw-quantile 0.15 \
-  --extension-min-shifted-fraction 0.90 \
-  --extension-min-informative-sites 10 \
-  --continuity-max-anchor-gap-bp 5000 \
-  --continuity-max-hard-run-bp 2000 \
-  --candidate-merge-max-gap-bp 10000 \
-  --soft-min-directional-consistency 0.60 \
-  --plot-bin-bp 3000 \
+  --summary-bin-bp 3000 \
   --min-depth 15 \
+  --min-informative-sites 10 \
+  --seed-min-abs-median-dmab 0.10 \
+  --seed-min-directional-consistency 0.75 \
+  --soft-min-abs-median-dmab 0.08 \
+  --soft-min-directional-consistency 0.65 \
+  --max-track-gap-bp 10000 \
+  --max-hard-run-bp 2000 \
   --bcftools-threads 8
+```
 
 
 python3 discover_directional_ab_shifts_v1.2.py \
