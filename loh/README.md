@@ -114,51 +114,102 @@ cat LDG.list | awk '{print $2}' | sort -u | while read LDG; do
 done
 ```
 
+```
+#!/usr/bin/env bash
 
-python3 discover_directional_ab_shifts_v1.2.py \
-  --vcf ../01.NUCLEAR/inclusive/inclusive.all_snps.vcf.gz \
-  --metadata ../06.LOH_refined/sample_clonal_lineages.tsv \
-  --sample-column Identifier \
-  --lineage-column Lineage \
-  --window-class-dir ../06.LOH_refined/confident_windows_1kb \
-  --output-prefix directional_shifts/NCG71 \
-  --lineage NCG71 \
-  --summary-bin-bp 3000 \
-  --min-depth 15 \
-  --min-informative-sites 10 \
-  --seed-min-abs-median-dmab 0.10 \
-  --seed-min-directional-consistency 0.75 \
-  --soft-min-abs-median-dmab 0.08 \
-  --soft-min-directional-consistency 0.65 \
-  --max-track-gap-bp 10000 \
-  --max-hard-run-bp 2000 \
-  --bcftools-threads 8
+set -uo pipefail
+
+ldg_list="LDG.list"
+directional_dir="directional_shifts"
+output_dir="loh_hmm_pairwise"
+script="fit_loh_hmm_v1_6.py"
+
+mkdir -p "${output_dir}"
+
+awk 'NR > 1 && $2 != "Singleton" {print $1, $2}' "${ldg_list}" |
+    sort -k2,2 -k1,1 |
+    awk '
+    {
+        sample[$2, ++count[$2]] = $1
+        groups[$2] = 1
+    }
+    END {
+        for (group in groups) {
+            for (i = 1; i <= count[group]; i++) {
+                for (j = i + 1; j <= count[group]; j++) {
+                    print group, sample[group, i], sample[group, j]
+                }
+            }
+        }
+    }
+    ' |
+    while read -r ldg sample_a sample_b; do
+
+        directional_bins="${directional_dir}/${ldg}.directional_shift_bins.tsv.gz"
+        ldg_output_dir="${output_dir}/${ldg}"
+        output_prefix="${ldg_output_dir}/${ldg}_${sample_a}_vs_${sample_b}"
+        finished_file="${output_prefix}.finished"
+        log_file="${output_prefix}.log"
+
+        mkdir -p "${ldg_output_dir}"
+
+        if [[ ! -f "${directional_bins}" ]]; then
+            echo "Missing directional-bin file: ${directional_bins}" >&2
+            continue
+        fi
+
+        if [[ -f "${finished_file}" ]]; then
+            echo "Skipping completed: ${ldg} ${sample_a} vs ${sample_b}"
+            continue
+        fi
+
+        run_pair() {
+            local a="$1"
+            local b="$2"
+
+            python "${script}" \
+                --directional-bins "${directional_bins}" \
+                --lineage "${ldg}" \
+                --sample-a "${a}" \
+                --sample-b "${b}" \
+                --output-prefix "${output_prefix}" \
+                --initial-bg-duration-grid 50,200,1000 \
+                --prescreen-iterations 3 \
+                --prescreen-keep 2 \
+                --max-missing-gap-bp 15000
+        }
+
+        echo "Trying: ${ldg} ${sample_a} vs ${sample_b}"
+
+        if run_pair "${sample_a}" "${sample_b}" >"${log_file}" 2>&1; then
+            touch "${finished_file}"
+            echo "Completed: ${ldg} ${sample_a} vs ${sample_b}"
+
+        elif grep -q "Pair exists only in reverse order" "${log_file}"; then
+            echo "Retrying in reverse order: ${ldg} ${sample_b} vs ${sample_a}"
+
+            if run_pair "${sample_b}" "${sample_a}" >"${log_file}" 2>&1; then
+                touch "${finished_file}"
+                echo "Completed in reverse order: ${ldg} ${sample_b} vs ${sample_a}"
+            else
+                echo "Failed after reversing: ${ldg} ${sample_a} vs ${sample_b}" >&2
+                cat "${log_file}" >&2
+            fi
+
+        else
+            echo "Failed: ${ldg} ${sample_a} vs ${sample_b}" >&2
+            cat "${log_file}" >&2
+        fi
+
+    done
+```
+
 
  python annotate_loh_tracks_v6.py \
   --directional-bins directional_shifts/NCG71.directional_shift_bins.tsv.gz \
   --directional-tracks directional_shifts/NCG71.directional_shift_tracks.tsv \
   --output-prefix loh_tracks/NCG71 \
 
-
-
-python3 make_directional_bins.py \
-  --vcf ../01.NUCLEAR/inclusive/inclusive.all_snps.vcf.gz \
-  --metadata ../06.LOH_refined/sample_clonal_lineages.tsv \
-  --sample-column Identifier \
-  --lineage-column Lineage \
-  --window-class-dir ../06.LOH_refined/confident_windows_1kb \
-  --output-prefix directional_shifts/NCG71 \
-  --lineage NCG71 \
-  --summary-bin-bp 3000 \
-  --min-depth 15 \
-  --min-informative-sites 10 \
-  --seed-min-abs-median-dmab 0.10 \
-  --seed-min-directional-consistency 0.75 \
-  --soft-min-abs-median-dmab 0.08 \
-  --soft-min-directional-consistency 0.65 \
-  --max-track-gap-bp 10000 \
-  --max-hard-run-bp 2000 \
-  --bcftools-threads 8
 
 python fit_loh_hmm_v1_6.py \
   --directional-bins directional_shifts/NCG91.directional_shift_bins.tsv.gz \
@@ -167,7 +218,7 @@ python fit_loh_hmm_v1_6.py \
   --sample-b 10854 \
   --output-prefix test/NCG91_115_vs_10854 \
   --initial-bg-duration-grid 50,200,1000 \
-  --prescreen-iterations 5 \
+  --prescreen-iterations 3 \
   --prescreen-keep 2 \
   --max-missing-gap-bp 15000
 
