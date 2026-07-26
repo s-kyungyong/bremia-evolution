@@ -92,25 +92,26 @@ python3 define_windows.py \
 
 
 ```
-while read -r 
-python3 make_directional_bins.py \
-  --vcf ../01.NUCLEAR/inclusive/inclusive.all_snps.vcf.gz \
-  --metadata LDG.list \
-  --sample-column Identifier \
-  --lineage-column LDG \
-  --window-class-dir ../06.LOH_refined/confident_windows_1kb \
-  --output-prefix directional_shifts/NCG71 \
-  --lineage NCG71 \
-  --summary-bin-bp 3000 \
-  --min-depth 15 \
-  --min-informative-sites 10 \
-  --seed-min-abs-median-dmab 0.10 \
-  --seed-min-directional-consistency 0.75 \
-  --soft-min-abs-median-dmab 0.08 \
-  --soft-min-directional-consistency 0.65 \
-  --max-track-gap-bp 10000 \
-  --max-hard-run-bp 2000 \
-  --bcftools-threads 8
+cat LDG.list | awk '{print $2}' | sort -u | while read LDG; do
+  python3 make_directional_bins.py \
+    --vcf ../01.NUCLEAR/inclusive/inclusive.all_snps.vcf.gz \
+    --metadata LDG.list \
+    --sample-column Identifier \
+    --lineage-column ${LDG} \
+    --window-class-dir confident_windows_1kb \
+    --output-prefix directional_shifts/${LDG}\
+    --lineage ${LDG} \
+    --summary-bin-bp 3000 \
+    --min-depth 15 \
+    --min-informative-sites 10 \
+    --seed-min-abs-median-dmab 0.10 \
+    --seed-min-directional-consistency 0.75 \
+    --soft-min-abs-median-dmab 0.08 \
+    --soft-min-directional-consistency 0.65 \
+    --max-track-gap-bp 10000 \
+    --max-hard-run-bp 2000 \
+    --bcftools-threads 8
+done
 ```
 
 
