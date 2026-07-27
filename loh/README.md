@@ -205,32 +205,28 @@ awk 'NR > 1 && $2 != "Singleton" {print $1, $2}' "${ldg_list}" |
 ```
 
 
- python annotate_loh_tracks_v6.py \
-  --directional-bins directional_shifts/NCG71.directional_shift_bins.tsv.gz \
-  --directional-tracks directional_shifts/NCG71.directional_shift_tracks.tsv \
-  --output-prefix loh_tracks/NCG71 \
+
+Rscript aggregate_loh_karyogram.R \
+  --karyotype karyotype.tsv \
+  --tracks-dir loh_hmm_pairwise/ \
+  --karyon-class Homokaryon \
+  --chrom-sizes ../../0000.Reference/BlacSF5-v10.2.fasta.fai \
+  --merge-gap-bp 5000 \
+  --karyogram-bin-bp 100000 \
+  --exclude-ldg LDG12 \
+  --output-prefix karyogram/homokaryon
+
+/quobyte/fzmichelgrp/skyungyong/01.Bremia-GenoPheno/002.Data_analysis/06.LOH_final_final_final$ Rscript aggregate_loh_karyogram.R   --karyotype karyotype.tsv   --tracks-dir loh_hmm_pairwise/   --karyon-class Heterokaryon   --chrom-sizes ../../0000.Reference/BlacSF5
+-v10.2.fasta.fai   --merge-gap-bp 5000   --karyogram-bin-bp 100000   --output-prefix karyogram/heterokaryon
 
 
-python fit_loh_hmm_v1_6.py \
-  --directional-bins directional_shifts/NCG91.directional_shift_bins.tsv.gz \
-  --lineage NCG91 \
-  --sample-a 115 \
-  --sample-b 10854 \
-  --output-prefix test/NCG91_115_vs_10854 \
-  --initial-bg-duration-grid 50,200,1000 \
-  --prescreen-iterations 3 \
-  --prescreen-keep 2 \
-  --max-missing-gap-bp 15000
+for isolate 115 and 74
 
-Rscript plot_pair_loh_ab_chromosome_v11_1.R \
-  --hmm-bins test/NCG91_115_vs_10854.hmm_bins.tsv.gz \
-  --hmm-tracks test/NCG91_115_vs_10854.hmm_tracks.tsv \
-  --coverage-summary mosdepth_1kb_confident_summary.tsv \
-  --window-class-dir confident_windows_1kb \
-  --isolate 115 \
-  --comparator 10854 \
-  --chromosome Chr12 \
-  --output test/NCG91_115_vs_10854.Chr12.pdf
+configManta.py --bam ../../../001.Merge_Final/115/115.dedup.sorted.filtered.fixed.dedup.bam --runDir 115 --referenceFasta ../../../0000.Reference/SF5.reference.fa
+configManta.py --bam ../../../001.Merge_Final/74/74.dedup.sorted.fixed.dedup.bam --runDir 74 --referenceFasta ../../../0000.Reference/SF5.reference.fa
+
+python runWorkflow.py -m local -j 20
+
 
 Rscript plot_pair_loh_ab_chromosome_v11_1.R \
   --hmm-bins test/NCG91_115_vs_10854.hmm_bins.tsv.gz \
