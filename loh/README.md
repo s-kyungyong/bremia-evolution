@@ -292,3 +292,33 @@ Rscript plot_pair_loh_ab_chromosome_v12_1.R \
     --chromosome Chr12 \
     --output LDG19_12174_vs_12184.Chr12.pdf
 
+
+
+
+
+
+
+
+#----------------------------------
+REF=../../../0000.Reference/SF5.reference.fa
+IN=../../01.NUCLEAR/inclusive/inclusive.all_snps.biallelic.filtered.vcf.gz
+OUT=cohort.norm.vcf.gz
+
+
+bcftools view \
+    --samples-file cohort.samples.txt \
+    --trim-alt-alleles \
+    --output-type u \
+    "${IN}" |
+bcftools view \
+    --min-ac 1 \
+    --min-alleles 2 \
+    --max-alleles 2 \
+    --types snps \
+    --output-type u |
+bcftools norm \
+    --fasta-ref "${REF}" \
+    --check-ref e \
+    --output-type z \
+    --output "${OUT}"
+
