@@ -72,13 +72,14 @@ mosdepth \
 ```
 
 ```
-python3 define_windows.py \
+python3 define_windows_v2.py \
   --input_dir mosdepth_1kb \
   --output_dir confident_windows_1kb \
   --summary mosdepth_1kb_confident_summary.tsv \
   --regions_glob "*.mosdepth.regions.bed.gz" \
   --threshold_suffix ".mosdepth.thresholds.bed.gz" \
   --threshold_label 10X \
+  --normalization_min_fraction 0.1 \
   --strict_lower_fraction 0.8 \
   --strict_upper_fraction 1.2 \
   --soft_lower_fraction 0.7 \
@@ -220,22 +221,35 @@ Rscript aggregate_loh_karyogram.R \
 -v10.2.fasta.fai   --merge-gap-bp 5000   --karyogram-bin-bp 100000   --output-prefix karyogram/heterokaryon
 
 
-for isolate 115 and 74
+for isolate 115 vs 12165 and 74 vs 11009
 
 configManta.py --bam ../../../001.Merge_Final/115/115.dedup.sorted.filtered.fixed.dedup.bam --runDir 115 --referenceFasta ../../../0000.Reference/SF5.reference.fa
+onfigManta.py --bam ../../../001.Merge_Final/33/33.dedup.sorted.bam --runDir 12165 --referenceFasta ../../../0000.Reference/SF5.reference.fa
+
 configManta.py --bam ../../../001.Merge_Final/74/74.dedup.sorted.fixed.dedup.bam --runDir 74 --referenceFasta ../../../0000.Reference/SF5.reference.fa
+configManta.py --bam ../../../001.Merge_Final/72/72.dedup.sorted.bam --runDir 11009 --referenceFasta ../../../0000.Reference/SF5.reference.fa
 
 python runWorkflow.py -m local -j 20
 
+python manta_vcf_to_breakpoints.py --input 115=manta/115/results/variants/diploidSV.vcf.gz --input 74=manta/74/results/variants/diploidSV.vcf.gz  --input 12165=manta/12165/results/variants/diploidSV.vcf.gz --input 11009=manta/11009/results/variants/diploidSV.vcf.gz --output compared_isolates.manta.breakpoints.tsv
 
-Rscript plot_pair_loh_ab_chromosome_v11_1.R \
-  --hmm-bins test/NCG91_115_vs_10854.hmm_bins.tsv.gz \
-  --hmm-tracks test/NCG91_115_vs_10854.hmm_tracks.tsv \
-  --coverage-summary ../06.LOH_final/mosdepth_1kb_confident_summary.tsv \
-  --window-class-dir ../06.LOH_final/confident_windows_1kb \
-  --isolate 115 \
-  --comparator 10854 \
-  --chromosome Chr12 \
-  --output test/NCG91_115_vs_10854.Chr12.pdf
-  
+
+Rscript plot_pair_loh_ab_chromosome_v12_0.R \
+    --hmm-bins loh_hmm_pairwise/LDG5/LDG5_115_vs_12165.hmm_bins.tsv.gz \
+    --hmm-tracks loh_hmm_pairwise/LDG5/LDG5_115_vs_12165.hmm_tracks.tsv \
+    --coverage-summary mosdepth_1kb_confident_summary.tsv \
+    --window-class-dir confident_windows_1kb \
+    --sv-breakpoints compared_isolates.manta.breakpoints.tsv \
+    --isolate 115 \
+    --comparator 12165 \
+    --chromosome Chr12 \
+    --sv-min-alt-support 5 \
+    --sv-min-split-support 0 \
+    --sv-require-pass FALSE \
+    --sv-require-precise FALSE \
+    --sv-buffer-bp 10000 \
+    --mapping-gap-bp 15000 \
+    --break-max-gap-bp 0 \
+    --output LDG5_115_vs_12165.Chr12.pdf
+
 
