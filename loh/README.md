@@ -280,3 +280,15 @@ Rscript plot_pair_loh_ab_chromosome_v12_1.R \
     --coverage-smooth-windows 1 \
     --output LDG11_11009_vs_74.Chr16.pdf
 
+
+ Rscript plot_pair_loh_ab_chromosome_v12_1.R \
+    --hmm-bins loh_hmm_pairwise/LDG19/LDG19_12174_vs_12184.hmm_bins.tsv.gz \
+    --hmm-tracks loh_hmm_pairwise/LDG19/LDG19_12174_vs_12184.hmm_tracks.tsv \
+    --coverage-summary mosdepth_1kb_confident_summary.tsv \
+    --window-class-dir confident_windows_1kb \
+    --sv-breakpoints compared_isolates.manta.breakpoints.tsv \
+    --isolate 12174 \
+    --comparator 12184 \
+    --chromosome Chr12 \
+    --output LDG19_12174_vs_12184.Chr12.pdf
+
