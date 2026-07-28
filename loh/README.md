@@ -214,12 +214,18 @@ Rscript aggregate_loh_karyogram.R \
   --chrom-sizes ../../0000.Reference/BlacSF5-v10.2.fasta.fai \
   --merge-gap-bp 5000 \
   --karyogram-bin-bp 100000 \
-  --exclude-ldg LDG12 \
+  --exclude-ldg LDG12,LDG26,LDG30 \
   --output-prefix karyogram/homokaryon
 
-/quobyte/fzmichelgrp/skyungyong/01.Bremia-GenoPheno/002.Data_analysis/06.LOH_final_final_final$ Rscript aggregate_loh_karyogram.R   --karyotype karyotype.tsv   --tracks-dir loh_hmm_pairwise/   --karyon-class Heterokaryon   --chrom-sizes ../../0000.Reference/BlacSF5
--v10.2.fasta.fai   --merge-gap-bp 5000   --karyogram-bin-bp 100000   --output-prefix karyogram/heterokaryon
-
+Rscript aggregate_loh_karyogram.R \
+  --karyotype karyotype.tsv \
+  --tracks-dir loh_hmm_pairwise/ \
+  --karyon-class Heterokaryon \
+  --chrom-sizes ../../0000.Reference/BlacSF5-v10.2.fasta.fai \
+  --merge-gap-bp 5000 \
+  --karyogram-bin-bp 100000 \
+  --exclude-ldg LDG12,LDG26,LDG30 \
+  --output-prefix karyogram/hetrokaryon
 
 for isolate 115 vs 12165 and 74 vs 11009
 
@@ -234,7 +240,7 @@ python runWorkflow.py -m local -j 20
 python manta_vcf_to_breakpoints.py --input 115=manta/115/results/variants/diploidSV.vcf.gz --input 74=manta/74/results/variants/diploidSV.vcf.gz  --input 12165=manta/12165/results/variants/diploidSV.vcf.gz --input 11009=manta/11009/results/variants/diploidSV.vcf.gz --output compared_isolates.manta.breakpoints.tsv
 
 
-Rscript plot_pair_loh_ab_chromosome_v12_0.R \
+Rscript plot_pair_loh_ab_chromosome_v12_1.R \
     --hmm-bins loh_hmm_pairwise/LDG5/LDG5_115_vs_12165.hmm_bins.tsv.gz \
     --hmm-tracks loh_hmm_pairwise/LDG5/LDG5_115_vs_12165.hmm_tracks.tsv \
     --coverage-summary mosdepth_1kb_confident_summary.tsv \
@@ -244,12 +250,33 @@ Rscript plot_pair_loh_ab_chromosome_v12_0.R \
     --comparator 12165 \
     --chromosome Chr12 \
     --sv-min-alt-support 5 \
-    --sv-min-split-support 0 \
+    --sv-min-split-support 5 \
     --sv-require-pass FALSE \
-    --sv-require-precise FALSE \
-    --sv-buffer-bp 10000 \
-    --mapping-gap-bp 15000 \
+    --sv-require-precise TRUE \
+    --sv-buffer-bp 5000 \
+    --mapping-gap-bp 10000 \
+    --mapping-buffer-bp 5000 \
     --break-max-gap-bp 0 \
+    --coverage-smooth-windows 1 \
     --output LDG5_115_vs_12165.Chr12.pdf
 
+Rscript plot_pair_loh_ab_chromosome_v12_1.R \
+    --hmm-bins loh_hmm_pairwise/LDG11/LDG11_11009_vs_74.hmm_bins.tsv.gz \
+    --hmm-tracks loh_hmm_pairwise/LDG11/LDG11_11009_vs_74.hmm_tracks.tsv \
+    --coverage-summary mosdepth_1kb_confident_summary.tsv \
+    --window-class-dir confident_windows_1kb \
+    --sv-breakpoints compared_isolates.manta.breakpoints.tsv \
+    --isolate 11009 \
+    --comparator 74 \
+    --chromosome Chr16 \
+    --sv-min-alt-support 5 \
+    --sv-min-split-support 5 \
+    --sv-require-pass FALSE \
+    --sv-require-precise TRUE \
+    --sv-buffer-bp 5000 \
+    --mapping-gap-bp 10000 \
+    --mapping-buffer-bp 5000 \
+    --break-max-gap-bp 0 \
+    --coverage-smooth-windows 1 \
+    --output LDG11_11009_vs_74.Chr16.pdf
 
