@@ -300,25 +300,41 @@ Rscript plot_pair_loh_ab_chromosome_v12_1.R \
 
 
 #----------------------------------
-REF=../../../0000.Reference/SF5.reference.fa
-IN=../../01.NUCLEAR/inclusive/inclusive.all_snps.biallelic.filtered.vcf.gz
-OUT=cohort.norm.vcf.gz
+python3 plink_region_ibs.py \
+  --vcf ../../01.NUCLEAR/inclusive/inclusive.all_snps.biallelic.filtered.vcf.gz \
+  --region Chr12 \
+  --group-a LDG5.samples.txt --group-b LDG19.samples.txt \
+  --focal-a 115 --focal-b 12174 \
+  --min-sites 10 \
+  --output-prefix out/115_vs_12174.windowed
 
+parameter       value
+focal_a_vs_focal_b      0.187506
+focal_a_vs_group_a_mean 0.065904275
+focal_a_vs_group_b_mean 0.17951050000000002
+focal_b_vs_group_a_mean 0.1834674
+focal_b_vs_group_b_mean 0.0578431
 
-bcftools view \
-    --samples-file cohort.samples.txt \
-    --trim-alt-alleles \
-    --output-type u \
-    "${IN}" |
-bcftools view \
-    --min-ac 1 \
-    --min-alleles 2 \
-    --max-alleles 2 \
-    --types snps \
-    --output-type u |
-bcftools norm \
-    --fasta-ref "${REF}" \
-    --check-ref e \
-    --output-type z \
-    --output "${OUT}"
+python3 plink_region_ibs.py \
+  --vcf ../../01.NUCLEAR/inclusive/inclusive.all_snps.biallelic.filtered.vcf.gz \
+  --region Chr12 \
+  --group-a LDG5.samples.txt --group-b LDG19.samples.txt \
+  --focal-a 115 --focal-b 12174 \
+  --window-bp 100000 --min-sites 10 \
+  --output-prefix out/115_vs_12174.windowed
 
+Rscript plot_windowed_ibs.R \
+  --windowed out/115_vs_12174.windowed.windowed.tsv \
+  --focal-a 115 --focal-b 12174 --group-a-label LDG5 --group-b-label LDG19 \
+  --tracks-dir-a ../loh_hmm_pairwise/LDG5 --tracks-dir-b ../loh_hmm_pairwise/LDG19 \
+  --group-a LDG5.samples.txt --group-b LDG19.samples.txt --chrom Chr12 \
+  --min-comparator-support-a 2 --min-comparator-support-b 1 \
+  --output 115_vs_12174.windowed_ibs.pdf
+
+python3 count_shared_homozygous_sites.py \
+  --vcf ../../01.NUCLEAR/inclusive/nuclear.raw.biallelic.filtered.vcf.gz \
+  --tracks-dir-a ../loh_hmm_pairwise/LDG5 --tracks-dir-b ../loh_hmm_pairwise/LDG19 \
+  --group-a LDG5.samples.txt --group-b LDG19.samples.txt \
+  --focal-a 115 --focal-b 12174 --chrom Chr12 \
+  --min-comparator-support-a 2 --min-comparator-support-b 1 \
+  --output-prefix out/115_vs_12174.allele_match
