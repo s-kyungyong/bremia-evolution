@@ -1,5 +1,3 @@
-#!/usr/bin/env python3
-
 """
 Classify mosdepth 1-kb windows as strict, soft, or hard for downstream
 allele-balance analysis.
@@ -7,9 +5,15 @@ allele-balance analysis.
 Expected mosdepth command:
     mosdepth -n --by 1000 --thresholds 1,5,10 PREFIX INPUT.bam
 
-Default classification:
-    strict: 0.8-1.2x median depth and >=50% bases at >=10X
-    soft:   0.7-1.3x median depth and >=50% bases at >=10X, but not strict
+Normalization and default classification:
+    1. Compute a provisional median from all non-mitochondrial 1-kb windows.
+    2. Exclude windows with depth <0.1x the provisional median.
+    3. Recompute the median once from the remaining windows; this is the
+       refined normalization median. The refinement is not iterated.
+    4. Normalize and classify all original windows using the refined median.
+
+    strict: 0.8-1.2x refined median and >=50% bases at >=10X
+    soft:   0.7-1.3x refined median and >=50% bases at >=10X, but not strict
     hard:   outside 0.7-1.3x or <50% bases at >=10X
 
 Per-sample output:
@@ -342,6 +346,16 @@ def main() -> None:
         default=0.5,
     )
     parser.add_argument(
+        "--normalization_min_fraction",
+        type=float,
+        default=0.1,
+        help=(
+            "Exclude windows below this fraction of the provisional "
+            "median when estimating the refined normalization median "
+            "[default: 0.1]. The refinement is performed once."
+        ),
+    )
+    parser.add_argument(
         "--atomic_window_bp",
         type=int,
         default=1000,
@@ -366,6 +380,11 @@ def main() -> None:
             "--min_fraction_10x must be between 0 and 1"
         )
 
+    if not 0 <= args.normalization_min_fraction < 1:
+        parser.error(
+            "--normalization_min_fraction must be >=0 and <1"
+        )
+
     if args.atomic_window_bp < 1:
         parser.error("--atomic_window_bp must be positive")
 
@@ -383,8 +402,21 @@ def main() -> None:
 
     summary_columns = [
         "sample",
-        "median_nuclear_depth",
+        "provisional_median_nuclear_depth",
+        "refined_median_nuclear_depth",
         "mean_nuclear_depth",
+        "normalization_min_fraction",
+        "normalization_excluded_windows",
+        "normalization_excluded_bp",
+        "normalization_excluded_fraction_bp",
+        "provisional_windows_0.9_1.1",
+        "provisional_bp_0.9_1.1",
+        "provisional_fraction_bp_0.9_1.1",
+        "refined_windows_0.9_1.1",
+        "refined_bp_0.9_1.1",
+        "refined_fraction_bp_0.9_1.1",
+        "change_windows_0.9_1.1",
+        "fold_change_windows_0.9_1.1",
         "strict_lower_depth",
         "strict_upper_depth",
         "soft_lower_depth",
@@ -445,32 +477,87 @@ def main() -> None:
                 )
 
             depths = [row["depth"] for row in windows]
-            median_depth = safe_median(depths)
+            provisional_median_depth = safe_median(depths)
             mean_depth = safe_mean(depths)
 
             if (
-                not math.isfinite(median_depth)
-                or median_depth <= 0
+                not math.isfinite(provisional_median_depth)
+                or provisional_median_depth <= 0
             ):
                 raise ValueError(
-                    f"{sample}: non-positive nuclear median depth "
-                    f"({median_depth})"
+                    f"{sample}: non-positive provisional nuclear median "
+                    f"depth ({provisional_median_depth})"
                 )
 
-            strict_lower_depth = (
-                median_depth * args.strict_lower_fraction
+            # One-pass refinement: remove only extremely low-depth windows
+            # relative to the provisional median, then recompute once. Do not
+            # iterate, because repeated trimming can progressively bias the
+            # normalization denominator upward.
+            normalization_cutoff = (
+                provisional_median_depth
+                * args.normalization_min_fraction
             )
-            strict_upper_depth = (
-                median_depth * args.strict_upper_fraction
+            normalization_windows = [
+                row for row in windows
+                if row["depth"] >= normalization_cutoff
+            ]
+            excluded_windows = [
+                row for row in windows
+                if row["depth"] < normalization_cutoff
+            ]
+
+            if not normalization_windows:
+                raise ValueError(
+                    f"{sample}: all windows were excluded from normalization "
+                    f"using cutoff {normalization_cutoff:.4f}x depth"
+                )
+
+            refined_median_depth = safe_median(
+                [row["depth"] for row in normalization_windows]
             )
-            soft_lower_depth = (
-                median_depth * args.soft_lower_fraction
+            if (
+                not math.isfinite(refined_median_depth)
+                or refined_median_depth <= 0
+            ):
+                raise ValueError(
+                    f"{sample}: non-positive refined nuclear median depth "
+                    f"({refined_median_depth})"
+                )
+
+            input_bp = sum(row["window_bp"] for row in windows)
+            excluded_bp = sum(row["window_bp"] for row in excluded_windows)
+
+            def centered_stats(median_depth: float) -> Tuple[int, int]:
+                lower = 0.9 * median_depth
+                upper = 1.1 * median_depth
+                centered = [
+                    row for row in windows
+                    if lower <= row["depth"] <= upper
+                ]
+                return (
+                    len(centered),
+                    sum(row["window_bp"] for row in centered),
+                )
+
+            provisional_centered_windows, provisional_centered_bp = (
+                centered_stats(provisional_median_depth)
             )
-            soft_upper_depth = (
-                median_depth * args.soft_upper_fraction
+            refined_centered_windows, refined_centered_bp = (
+                centered_stats(refined_median_depth)
             )
 
-            input_bp = 0
+            strict_lower_depth = (
+                refined_median_depth * args.strict_lower_fraction
+            )
+            strict_upper_depth = (
+                refined_median_depth * args.strict_upper_fraction
+            )
+            soft_lower_depth = (
+                refined_median_depth * args.soft_lower_fraction
+            )
+            soft_upper_depth = (
+                refined_median_depth * args.soft_upper_fraction
+            )
 
             for row in windows:
                 key = (
@@ -483,7 +570,7 @@ def main() -> None:
                     bases_ge_10x / row["window_bp"]
                 )
                 normalized_depth = (
-                    row["depth"] / median_depth
+                    row["depth"] / refined_median_depth
                 )
                 label = classify_window(
                     normalized_depth=normalized_depth,
@@ -503,7 +590,6 @@ def main() -> None:
                         "class": label,
                     }
                 )
-                input_bp += row["window_bp"]
 
             class_counts = {
                 label: sum(
@@ -529,10 +615,44 @@ def main() -> None:
 
             write_window_classes(class_path, windows)
 
+            change_centered_windows = (
+                refined_centered_windows - provisional_centered_windows
+            )
+            fold_change_centered_windows = (
+                refined_centered_windows / provisional_centered_windows
+                if provisional_centered_windows > 0
+                else float("nan")
+            )
+
             summary_values = [
                 sample,
-                format_float(median_depth),
+                format_float(provisional_median_depth),
+                format_float(refined_median_depth),
                 format_float(mean_depth),
+                format_float(args.normalization_min_fraction),
+                str(len(excluded_windows)),
+                str(excluded_bp),
+                format_float(
+                    excluded_bp / input_bp
+                    if input_bp
+                    else float("nan")
+                ),
+                str(provisional_centered_windows),
+                str(provisional_centered_bp),
+                format_float(
+                    provisional_centered_bp / input_bp
+                    if input_bp
+                    else float("nan")
+                ),
+                str(refined_centered_windows),
+                str(refined_centered_bp),
+                format_float(
+                    refined_centered_bp / input_bp
+                    if input_bp
+                    else float("nan")
+                ),
+                str(change_centered_windows),
+                format_float(fold_change_centered_windows),
                 format_float(strict_lower_depth),
                 format_float(strict_upper_depth),
                 format_float(soft_lower_depth),
@@ -569,7 +689,12 @@ def main() -> None:
 
             print(
                 f"{sample}: "
-                f"median_depth={median_depth:.2f}; "
+                f"provisional_median={provisional_median_depth:.2f}; "
+                f"refined_median={refined_median_depth:.2f}; "
+                f"normalization_excluded={excluded_bp:,} bp "
+                f"({excluded_bp / input_bp:.3f}); "
+                f"centered_0.9_1.1={provisional_centered_windows:,}->"
+                f"{refined_centered_windows:,} windows; "
                 f"strict={class_bp['strict']:,} bp "
                 f"({class_bp['strict'] / input_bp:.3f}); "
                 f"soft={class_bp['soft']:,} bp "
