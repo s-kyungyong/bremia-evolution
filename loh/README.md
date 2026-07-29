@@ -300,41 +300,29 @@ Rscript plot_pair_loh_ab_chromosome_v12_1.R \
 
 
 #----------------------------------
-python3 plink_region_ibs.py \
-  --vcf ../../01.NUCLEAR/inclusive/inclusive.all_snps.biallelic.filtered.vcf.gz \
+python3 plink_region_ibs_v2_1.py \
+  --vcf ../../01.NUCLEAR/inclusive/inclusive.all_snps.vcf.gz \
   --region Chr12 \
-  --group-a LDG5.samples.txt --group-b LDG19.samples.txt \
-  --focal-a 115 --focal-b 12174 \
+  --group-a LDG5.samples.txt \
+  --group-b LDG19.samples.txt \
+  --focal-a 115 \
+  --focal-b 12174 \
+  --window-class-dir ../confident_windows_1kb \
+  --coverage-classes strict,soft \
+  --min-genotype-depth 10 \
+  --min-hom-allele-fraction 0.90 \
+  --min-het-allele-depth 2 \
+  --window-bp 25000 \
   --min-sites 10 \
-  --output-prefix out/115_vs_12174.windowed
+  --loh-bed shared_loh_LDG5_LDG19/LDG5_115__LDG19_12174.shared_core.bed \
+  --output-prefix out/115_vs_12174.windowed.v2_1
 
-parameter       value
-focal_a_vs_focal_b      0.187506
-focal_a_vs_group_a_mean 0.065904275
-focal_a_vs_group_b_mean 0.17951050000000002
-focal_b_vs_group_a_mean 0.1834674
-focal_b_vs_group_b_mean 0.0578431
-
-python3 plink_region_ibs.py \
-  --vcf ../../01.NUCLEAR/inclusive/inclusive.all_snps.biallelic.filtered.vcf.gz \
-  --region Chr12 \
-  --group-a LDG5.samples.txt --group-b LDG19.samples.txt \
-  --focal-a 115 --focal-b 12174 \
-  --window-bp 100000 --min-sites 10 \
-  --output-prefix out/115_vs_12174.windowed
 
 Rscript plot_windowed_ibs.R \
-  --windowed out/115_vs_12174.windowed.windowed.tsv \
+  --windowed out/115_vs_12174.windowed.v2_1.windowed.tsv \
   --focal-a 115 --focal-b 12174 --group-a-label LDG5 --group-b-label LDG19 \
   --tracks-dir-a ../loh_hmm_pairwise/LDG5 --tracks-dir-b ../loh_hmm_pairwise/LDG19 \
   --group-a LDG5.samples.txt --group-b LDG19.samples.txt --chrom Chr12 \
   --min-comparator-support-a 2 --min-comparator-support-b 1 \
   --output 115_vs_12174.windowed_ibs.pdf
 
-python3 count_shared_homozygous_sites.py \
-  --vcf ../../01.NUCLEAR/inclusive/nuclear.raw.biallelic.filtered.vcf.gz \
-  --tracks-dir-a ../loh_hmm_pairwise/LDG5 --tracks-dir-b ../loh_hmm_pairwise/LDG19 \
-  --group-a LDG5.samples.txt --group-b LDG19.samples.txt \
-  --focal-a 115 --focal-b 12174 --chrom Chr12 \
-  --min-comparator-support-a 2 --min-comparator-support-b 1 \
-  --output-prefix out/115_vs_12174.allele_match
