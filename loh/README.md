@@ -318,6 +318,22 @@ python3 plink_region_ibs_v2_1.py \
   --output-prefix out/115_vs_12174.windowed.v2_1
 
 
+python plink_region_ibs_v4.py \
+  --vcf ../../01.NUCLEAR/inclusive/inclusive.all_snps.vcf.gz \
+  --region Chr12 \
+  --loh ../karyogram/homokaryon.canonical_events.tsv \
+  --carrier 115,12174 \
+  --pair 115:12165 \
+  --pair 115:12174 \
+  --window-class-dir ../confident_windows_1kb \
+  --coverage-classes strict,soft \
+  --min-genotype-depth 15 \
+  --min-hom-allele-fraction 0.90 \
+  --min-het-allele-depth 2 \
+  --write-site-level \
+  --output-prefix results/loh_pairwise
+
+
 Rscript plot_windowed_ibs.R \
   --windowed out/115_vs_12174.windowed.v2_1.windowed.tsv \
   --focal-a 115 --focal-b 12174 --group-a-label LDG5 --group-b-label LDG19 \
@@ -326,3 +342,15 @@ Rscript plot_windowed_ibs.R \
   --min-comparator-support-a 2 --min-comparator-support-b 1 \
   --output 115_vs_12174.windowed_ibs.pdf
 
+
+Rscript plot_windowed_ibs_v2.R \
+  --sites-a results/loh_pairwise.115_vs_12165.sites.tsv.gz \
+  --sites-b results/loh_pairwise.115_vs_12174.sites.tsv.gz \
+  --label-a "115 vs. 12165 (within LDG5)" \
+  --label-b "115 vs. 12174 (LDG5 vs LDG19)" \
+  --shade-bed results/loh_pairwise.overlap_115_12174.bed \
+  --shade-label "Shared LOH track" \
+  --window-bp 10000 \
+  --min-sites-per-window 500 \
+  --xlim-mb 0,6.1 \
+  --out results/chr12_windowed_ibs.pdf
