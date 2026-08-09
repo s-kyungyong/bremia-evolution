@@ -297,3 +297,4 @@ run_permanova_confirmatory <- function(
     permutation_p = stats$p,
     raw = result
   )
+}
