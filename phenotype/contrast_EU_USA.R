@@ -148,46 +148,6 @@ bin <- run_step(
   log_path = ERROR_LOG
 )
 
-# Normalize a `year` column ONCE, here, for BOTH ord$meta and bin$meta --
-# the loader carries the raw column through as Year.listed (capital Y,
-# .listed suffix, per make.names()); several downstream consumers
-# (richness's check_temporal_retention(), in particular) expect a plain
-# `year` column and have no fallback if it's absent. Previously this
-# fallback existed ONLY inline in the turnover section below (duplicated
-# there, easy to forget elsewhere) -- richness's temporal retention check
-# was silently receiving full_meta$year == NULL, filtering to zero rows,
-# and reporting "No non-missing-year records to assess" without ever
-# raising an error. Normalizing once here, immediately after load,
-# guarantees every downstream stage sees a working `year` column instead
-# of needing its own copy of this same fallback logic.
-normalize_year_column <- function(meta, label) {
-  if ("Year.listed" %in% names(meta)) {
-    meta$year <- suppressWarnings(as.numeric(meta$Year.listed))
-  } else if ("year" %in% names(meta)) {
-    meta$year <- suppressWarnings(as.numeric(meta$year))
-  } else {
-    stop(
-      "normalize_year_column: no collection-year column found in ", label,
-      "$meta. Expected 'Year.listed' or legacy 'year'. Available columns: ",
-      paste(names(meta), collapse = ", ")
-    )
-  }
-  n_finite <- sum(is.finite(meta$year))
-  message(label, "$meta year metadata: ", n_finite, " / ", nrow(meta), " isolates have a finite collection year.")
-  meta
-}
-
-ord$meta <- normalize_year_column(ord$meta, "ord")
-bin$meta <- normalize_year_column(bin$meta, "bin")
-
-# Distances are intentionally NOT computed here. The canonical ordinal
-# analysis population is defined first in Stage 2 by:
-#
-#   same-region median-overlap QC -> zero-overlap pruning
-#
-# Both raw and penalized Gower matrices are then computed on exactly that
-# same retained set.
-
 ################################################################################
 # Stage 2: canonical ordinal QC -> raw/penalized Gower -> PERMDISP
 #
@@ -209,7 +169,7 @@ overlap_filtered <- run_step(
   ),
   path = file.path(
     CACHE_DIR,
-    paste0("overlap_filtered_primary_t", PRIMARY_THRESHOLD, "_v2.rds")
+    paste0("overlap_filtered_primary_t", PRIMARY_THRESHOLD, ".rds")
   ),
   expr = filter_by_overlap_threshold(
     ord$X,
@@ -261,7 +221,7 @@ zero_pruned <- run_step(
   label = "Zero-overlap pruning",
   path = file.path(
     CACHE_DIR,
-    paste0("zero_overlap_pruning_t", PRIMARY_THRESHOLD, "_v2.rds")
+    paste0("zero_overlap_pruning_t", PRIMARY_THRESHOLD, ".rds")
   ),
   expr = prune_zero_overlap_isolates(
     X_primary_pre_zero,
@@ -339,7 +299,7 @@ gower_raw <- run_step(
   label = "Gower distance (raw; canonical QC set)",
   path = file.path(
     CACHE_DIR,
-    paste0("gower_raw_t", PRIMARY_THRESHOLD, "_zero_overlap_v2.rds")
+    paste0("gower_raw_t", PRIMARY_THRESHOLD, "_zero_overlap.rds")
   ),
   expr = compute_gower_distance(
     X_primary,
@@ -391,7 +351,7 @@ permdisp_result <- run_step(
   label = paste0("PERMDISP at threshold ", PRIMARY_THRESHOLD),
   path = file.path(
     CACHE_DIR,
-    paste0("permdisp_primary_t", PRIMARY_THRESHOLD, "_zero_overlap_v2.rds")
+    paste0("permdisp_primary_t", PRIMARY_THRESHOLD, "_zero_overlap.rds")
   ),
   expr = run_permdisp(
     Dmat_primary,
@@ -431,7 +391,7 @@ meta_primary_pruned <- meta_primary
 
 balanced_result <- run_step(
   label = "Balanced subsampling",
-  path = file.path(CACHE_DIR, "balanced_subsampling_v2.rds"),
+  path = file.path(CACHE_DIR, "balanced_subsampling.rds"),
   expr = run_balanced_subsampling(
     Dmat_primary,
     meta_primary_pruned$region,
@@ -494,7 +454,7 @@ write.csv(
 
 richness_result <- run_step(
   label = "Pairwise-cluster richness sweep",
-  path = file.path(CACHE_DIR, "pairwise_cluster_richness_v2.rds"),
+  path = file.path(CACHE_DIR, "pairwise_cluster_richness.rds"),
   expr = run_pairwise_cluster_richness(
     Dmat_primary,
     meta_primary_pruned$region,
@@ -913,7 +873,7 @@ if (!is.null(turnover_plot)) {
 
 permanova_result <- run_step(
   label = "Large balanced confirmatory PERMANOVA",
-  path = file.path(CACHE_DIR, "permanova_confirmatory_v2.rds"),
+  path = file.path(CACHE_DIR, "permanova_confirmatory.rds"),
   expr = run_permanova_confirmatory(
     Dmat_primary,
     meta_primary_pruned$region,
@@ -931,12 +891,6 @@ message(
   ", p = ", permanova_result$permutation_p
 )
 
-################################################################################
-# Stage 5+: richness, cultivar heterogeneity, binary confirmation, network,
-# turnover -- each follows the identical pattern: a pure function in its
-# own module file, called here via run_step() with its own cache path and
-# FORCE entry. Add them incrementally; nothing above needs to change.
-################################################################################
 
 message(
   "\nPipeline complete. Cached results in: ", normalizePath(CACHE_DIR)
