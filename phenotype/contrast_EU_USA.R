@@ -3,895 +3,688 @@
 ################################################################################
 # contrast_EU_USA.R
 #
-# Orchestrator: sources the pure-function modules, calls each analysis
-# step through run_step() for caching/timing/error-handling, and is the
-# ONLY place that touches the filesystem (input file, cache .rds files,
-# final output CSVs/plots). Modules themselves never read or write files.
+# Simple, data-specific phenotype analysis for Bremia lactucae.
 #
-# To force a specific stage to recompute even if a cache exists, flip its
-# entry in FORCE below and rerun -- every stage after it will then also
-# recompute automatically, since it will see fresh (differently-seeded, in
-# some cases) upstream input. Stages before it are untouched and load from
-# cache as usual.
-#
-# Requires: cluster, vegan (for the PERMDISP/PERMANOVA steps; the data
-# loading step has no package dependencies beyond base R).
+# Main questions:
+#   1. Are Europe and USA phenotypically different overall?
+#   2. Which region has broader phenotypic diversity?
+#   3. Which region has greater phenotype richness?
+#   4. How do virulence phenotypes turn over through time?
 ################################################################################
 
 suppressPackageStartupMessages({
   library(cluster)
   library(vegan)
+  library(dplyr)
+  library(ggplot2)
 })
 
-source("modules/utils_helpers.R")
-source("modules/io_load_phenotype_matrix.R")
-source("modules/overlap_qc.R")
-source("modules/permdisp_permanova.R")
-source("modules/richness.R")
-source("modules/binning_utils.R")
-source("modules/turnover.R")
-
-required_functions <- c(
-  "filter_by_overlap_threshold",
-  "prune_zero_overlap_isolates",
-  "compute_gower_distance",
-  "run_permdisp"
-)
-missing_functions <- required_functions[
-  !vapply(required_functions, exists, logical(1), mode = "function")
-]
-if (length(missing_functions) > 0) {
-  stop(
-    "Required pipeline function(s) were not loaded: ",
-    paste(missing_functions, collapse = ", ")
-  )
-}
-
-################################################################################
-# Settings
-################################################################################
+set.seed(1)
 
 INPUT_FILE <- "phenotype_metadata.txt"
-
 CACHE_DIR <- "cache"
 OUTPUT_DIR <- "outputs"
-ERROR_LOG <- file.path(OUTPUT_DIR, "pipeline_errors.log")
-
-GOWER_MIN_OVERLAP <- 1
-
-#PERMANOVA & PERMDISP
-PRIMARY_THRESHOLD <- 13
-PERMDISP_PERMUTATIONS <- 999
-SUBSAMPLE_N_PER_REGION <- 250
-SUBSAMPLE_REPLICATES <- 999
-PERMANOVA_LARGE_N_PER_REGION <- 2000
-PERMANOVA_LARGE_PERMUTATIONS <- 199
-PAIRWISE_CLUSTER_HEIGHTS <- seq(0.0125, 0.20, by = 0.0125)  
-
-#RICHNESS 
-RICHNESS_SUBSAMPLE_N <- 250
-RICHNESS_REPLICATES <- 999
-RETENTION_LOW_THRESHOLD <- 0.5  # for summarise_temporal_imbalance()
-
-#TURNOVER
-TURNOVER_BIN_WIDTH <- 1
-TURNOVER_MIN_ISOLATES_PER_BIN_CULTIVAR <- 5
-TURNOVER_MIN_SHARED_CULTIVARS <- 5
-TURNOVER_MIN_ISOLATES_FLAG <- 10       # flag_thin_transitions()
-TURNOVER_MIN_SHARED_CULTIVARS_FLAG <- 8
-TURNOVER_MIN_ISOLATES_PER_YEAR <- 20   # years below this are dropped, not just flagged
-TURNOVER_N_PERM <- 999
-TURNOVER_EPISODICITY_TOP_FRACTION <- 0.10
-TURNOVER_BOOTSTRAP_N <- 999
-TURNOVER_BLOCK_LENGTH <- 3  # ~n^(1/3) for Europe's ~25 and USA's ~36 transitions
-TURNOVER_BALANCED_N_PER_BIN <- 20
-TURNOVER_BALANCED_REPS <- 500
-TURNOVER_BALANCED_MIN_ISOLATES_RESAMPLE <- 3  # lower per-replicate threshold, see balanced_resample_turnover() docs
-TURNOVER_PERM_ALPHA <- 0.05
-
-#CORES
-N_CORES <- suppressWarnings(
-  as.integer(Sys.getenv("SLURM_CPUS_PER_TASK", unset = NA))
-)
-if (is.na(N_CORES) || N_CORES < 1) {
-  N_CORES <- max(1L, parallel::detectCores() - 1L)
-}
-
-# Per-stage override: set any of these to TRUE to force that stage (and
-# everything downstream of it, since it will consume fresh upstream
-# output) to recompute rather than load from cache.
-FORCE <- list(
-  load_ordinal = TRUE,
-  load_binary = TRUE,
-  overlap_filter = TRUE,
-  zero_overlap_pruning = TRUE,
-  gower_raw = TRUE,
-  permdisp = TRUE,
-  balanced_subsampling = TRUE,
-  permanova_confirmatory = TRUE,
-  temporal_retention = TRUE,
-  pairwise_cluster_richness = TRUE,
-  turnover_freq = TRUE,
-  turnover_all = TRUE,
-  turnover_significance = TRUE,
-  turnover_episodicity = TRUE,
-  turnover_episodicity_block = TRUE,
-  turnover_balanced = TRUE
-)
-
 dir.create(CACHE_DIR, showWarnings = FALSE, recursive = TRUE)
 dir.create(OUTPUT_DIR, showWarnings = FALSE, recursive = TRUE)
 
-################################################################################
-# Stage 1: load data (ordinal and binary encodings)
-################################################################################
+# Core settings
+PRIMARY_THRESHOLD <- 13
 
-#ordinary data
-# -, (-), %, (+), + 
-# 0,   1, 2,   3, 4
-ord <- run_step(
-  label = "Load ordinal phenotype matrix",
-  path = file.path(CACHE_DIR, "ordinal_matrix.rds"),
-  expr = load_phenotype_matrix(INPUT_FILE, encoding = "ordinal"),
-  force = FORCE$load_ordinal,
-  log_path = ERROR_LOG
-)
+N_BALANCED <- 250
+N_BALANCED_REPS <- 999
+N_PERMANOVA_PER_REGION <- 2000
+N_PERMANOVA_PERM <- 999
+N_PERMDISP_PERM <- 999
 
-#binary data
-# -, (-), %, (+), + 
-# 0,   0, NA,  1, 1
-bin <- run_step(
-  label = "Load binary phenotype matrix",
-  path = file.path(CACHE_DIR, "binary_matrix.rds"),
-  expr = load_phenotype_matrix(INPUT_FILE, encoding = "binary"),
-  force = FORCE$load_binary,
-  log_path = ERROR_LOG
-)
+RICHNESS_HEIGHTS <- seq(0.005, 0.20, by = 0.005)
+RICHNESS_N <- 250
+RICHNESS_REPS <- 999
+
+MIN_ISOLATES_PER_YEAR <- 20
+MIN_ISOLATES_PER_CULTIVAR_YEAR <- 5
+MIN_SHARED_CULTIVARS_TURNOVER <- 5
+TURNOVER_BOOTSTRAPS <- 999
+TOP_FRACTION <- 0.10
 
 ################################################################################
-# Stage 2: canonical ordinal QC -> raw/penalized Gower -> PERMDISP
-#
-# The isolate set is defined ONCE:
-#
-#   (1) same-region median-overlap QC at PRIMARY_THRESHOLD
-#   (2) remove isolates only as needed to eliminate ZERO-overlap pairs
-#
-# We then compute raw Gower distance on exactly this canonical set.
-# (Overlap-penalized distance was tried and dropped for this pipeline --
-# see the note at GOWER_MIN_OVERLAP in Settings above.)
+# 1. Load and encode phenotype data
 ################################################################################
 
-overlap_filtered <- run_step(
-  label = paste0(
-    "Overlap-threshold filter (threshold = ",
-    PRIMARY_THRESHOLD,
-    ")"
-  ),
-  path = file.path(
-    CACHE_DIR,
-    paste0("overlap_filtered_primary_t", PRIMARY_THRESHOLD, ".rds")
-  ),
-  expr = filter_by_overlap_threshold(
-    ord$X,
-    ord$meta$region,
-    threshold = PRIMARY_THRESHOLD
-  ),
-  force = FORCE$overlap_filter || FORCE$load_ordinal,
-  log_path = ERROR_LOG
+dat <- read.delim(
+  INPUT_FILE,
+  header = TRUE,
+  check.names = FALSE,
+  stringsAsFactors = FALSE,
+  quote = "",
+  comment.char = ""
 )
 
-if (
-  !is.list(overlap_filtered) ||
-  is.null(overlap_filtered$X) ||
-  !is.matrix(overlap_filtered$X) ||
-  is.null(overlap_filtered$region) ||
-  is.null(overlap_filtered$overlap_qc)
-) {
-  stop(
-    "Overlap-threshold filtering did not return a valid result. ",
-    "Inspect ", ERROR_LOG, " for the original error."
-  )
-}
+names(dat) <- make.names(names(dat), unique = TRUE)
 
-write.csv(
-  overlap_filtered$overlap_qc,
-  file.path(OUTPUT_DIR, "isolate_overlap_qc.csv"),
-  row.names = FALSE
+stopifnot(
+  all(c("Unique.ID", "Country", "Continent", "Year.listed") %in% names(dat)),
+  !anyDuplicated(dat$Unique.ID)
 )
 
-X_primary_pre_zero <- overlap_filtered$X
-meta_primary_pre_zero <- ord$meta[
-  rownames(X_primary_pre_zero),
-  ,
-  drop = FALSE
-]
-meta_primary_pre_zero$region <- overlap_filtered$region
+PHENO_COLS <- 8:94
 
-message(
-  "Primary overlap-QC population: ",
-  nrow(X_primary_pre_zero),
-  " isolates. Europe=",
-  sum(meta_primary_pre_zero$region == "Europe"),
-  ", USA=",
-  sum(meta_primary_pre_zero$region == "USA"),
-  "."
+score_map <- c(
+  "-" = 0,
+  "(-)" = 1,
+  "%" = 2,
+  "(+)" = 3,
+  "+" = 4
 )
 
-zero_pruned <- run_step(
-  label = "Zero-overlap pruning",
-  path = file.path(
-    CACHE_DIR,
-    paste0("zero_overlap_pruning_t", PRIMARY_THRESHOLD, ".rds")
-  ),
-  expr = prune_zero_overlap_isolates(
-    X_primary_pre_zero,
-    groups = meta_primary_pre_zero$region,
-    isolate_ids = rownames(X_primary_pre_zero),
-    verbose = TRUE
-  ),
-  force = FORCE$zero_overlap_pruning || FORCE$overlap_filter || FORCE$load_ordinal,
-  log_path = ERROR_LOG
+region <- ifelse(
+  dat$Country == "United States",
+  "USA",
+  ifelse(dat$Continent == "Europe", "Europe", NA_character_)
 )
 
-if (
-  !is.list(zero_pruned) ||
-  is.null(zero_pruned$retained_ids) ||
-  length(zero_pruned$retained_ids) < 2
-) {
-  stop(
-    "Zero-overlap pruning did not return a valid retained isolate set. ",
-    "Inspect ", ERROR_LOG, " for the original error."
-  )
-}
+keep_region <- region %in% c("Europe", "USA")
 
-primary_ids <- zero_pruned$retained_ids
-X_primary <- X_primary_pre_zero[primary_ids, , drop = FALSE]
-meta_primary <- meta_primary_pre_zero[primary_ids, , drop = FALSE]
-meta_primary$region <- droplevels(as.factor(meta_primary$region))
+pheno_raw <- as.matrix(dat[, PHENO_COLS, drop = FALSE])
+rownames(pheno_raw) <- dat$Unique.ID
+pheno_raw[!pheno_raw %in% names(score_map)] <- NA_character_
 
-write.csv(
-  zero_pruned$removal_log,
-  file.path(OUTPUT_DIR, "zero_overlap_pruning_removal_log.csv"),
-  row.names = FALSE
+X_ord <- matrix(
+  score_map[as.character(pheno_raw)],
+  nrow = nrow(pheno_raw),
+  ncol = ncol(pheno_raw),
+  dimnames = dimnames(pheno_raw)
+)
+storage.mode(X_ord) <- "numeric"
+X_ord <- X_ord[keep_region, , drop = FALSE]
+
+meta <- data.frame(
+  isolate_id = dat$Unique.ID[keep_region],
+  region = factor(region[keep_region], levels = c("Europe", "USA")),
+  Year.listed = suppressWarnings(as.numeric(dat$Year.listed[keep_region])),
+  stringsAsFactors = FALSE,
+  row.names = dat$Unique.ID[keep_region]
 )
 
-write.csv(
-  data.frame(
-    isolate_id = rownames(X_primary_pre_zero),
-    region = as.character(meta_primary_pre_zero$region),
-    retained_after_zero_overlap_pruning =
-      rownames(X_primary_pre_zero) %in% primary_ids
-  ),
-  file.path(OUTPUT_DIR, "zero_overlap_pruning_qc.csv"),
-  row.names = FALSE
+# Binary encoding for turnover only.
+X_bin <- matrix(
+  NA_real_,
+  nrow = nrow(X_ord),
+  ncol = ncol(X_ord),
+  dimnames = dimnames(X_ord)
+)
+X_bin[X_ord %in% c(0, 1)] <- 0
+X_bin[X_ord %in% c(3, 4)] <- 1
+
+stopifnot(
+  identical(rownames(X_ord), rownames(meta)),
+  identical(rownames(X_bin), rownames(meta))
 )
 
 message(
-  "Canonical ordinal QC set: ",
-  nrow(X_primary),
-  " isolates. Europe=",
-  sum(meta_primary$region == "Europe"),
-  ", USA=",
-  sum(meta_primary$region == "USA"),
-  "."
+  "Loaded ", nrow(X_ord), " isolates x ", ncol(X_ord),
+  " cultivars. Europe=", sum(meta$region == "Europe"),
+  ", USA=", sum(meta$region == "USA"), "."
 )
 
-# Defensive verification: every retained pair must share >= 1 scored cultivar.
-# This is intentionally a zero-overlap check only; we do NOT impose >=10.
-shared_primary <- tcrossprod(!is.na(X_primary))
-if (nrow(shared_primary) > 1L) {
-  min_shared_primary <- min(shared_primary[upper.tri(shared_primary)])
-  if (!is.finite(min_shared_primary) || min_shared_primary < 1L) {
-    stop("Zero-overlap pruning failed: at least one retained pair has no shared cultivar.")
+################################################################################
+# 2. Same-region overlap QC
+#
+# Retain an isolate if its median number of jointly scored cultivars with
+# other isolates from the same region is >= PRIMARY_THRESHOLD.
+################################################################################
+
+observed <- !is.na(X_ord)
+median_shared <- rep(NA_real_, nrow(X_ord))
+
+for (reg in levels(meta$region)) {
+  idx <- which(meta$region == reg)
+  shared_reg <- tcrossprod(observed[idx, , drop = FALSE])
+  diag(shared_reg) <- NA_real_
+  median_shared[idx] <- apply(shared_reg, 1, median, na.rm = TRUE)
+}
+
+qc_table <- data.frame(
+  isolate_id = rownames(X_ord),
+  region = as.character(meta$region),
+  n_scored = rowSums(observed),
+  median_shared = median_shared,
+  keep = is.finite(median_shared) & median_shared >= PRIMARY_THRESHOLD,
+  stringsAsFactors = FALSE
+)
+
+write.csv(qc_table, file.path(OUTPUT_DIR, "isolate_overlap_qc.csv"), row.names = FALSE)
+
+keep <- qc_table$keep
+X_primary <- X_ord[keep, , drop = FALSE]
+meta_primary <- meta[keep, , drop = FALSE]
+
+message(
+  "Overlap QC retained ", nrow(X_primary), " / ", nrow(X_ord),
+  " isolates. Europe=", sum(meta_primary$region == "Europe"),
+  ", USA=", sum(meta_primary$region == "USA"), "."
+)
+
+################################################################################
+# 3. Remove zero-overlap isolates only
+################################################################################
+
+shared <- tcrossprod(!is.na(X_primary))
+diag(shared) <- 1L
+zero_neighbors <- lapply(seq_len(nrow(shared)), function(i) which(shared[i, ] == 0L))
+degree <- lengths(zero_neighbors)
+n_zero_pairs <- sum(degree) / 2
+
+message("Zero-overlap pairs before pruning: ", n_zero_pairs)
+
+if (n_zero_pairs > 0) {
+  active <- rep(TRUE, nrow(X_primary))
+  n_scored <- rowSums(!is.na(X_primary))
+  
+  repeat {
+    active_idx <- which(active)
+    active_degree <- degree[active_idx]
+    if (max(active_degree) == 0L) break
+    
+    candidates <- active_idx[active_degree == max(active_degree)]
+    if (length(candidates) > 1L) {
+      candidates <- candidates[n_scored[candidates] == min(n_scored[candidates])]
+    }
+    
+    drop_idx <- candidates[1L]
+    neighbors <- zero_neighbors[[drop_idx]]
+    neighbors <- neighbors[active[neighbors]]
+    if (length(neighbors)) degree[neighbors] <- degree[neighbors] - 1L
+    
+    active[drop_idx] <- FALSE
+    degree[drop_idx] <- -1L
   }
-  message(
-    "Canonical QC verification: minimum pairwise shared cultivars = ",
-    min_shared_primary, "."
+  
+  write.csv(
+    data.frame(
+      isolate_id = rownames(X_primary),
+      region = as.character(meta_primary$region),
+      retained = active
+    ),
+    file.path(OUTPUT_DIR, "zero_overlap_qc.csv"),
+    row.names = FALSE
   )
-}
-rm(shared_primary)
-
-################################################################################
-# Stage 2B: compute Gower distance (raw) on the canonical QC set
-################################################################################
-
-gower_raw <- run_step(
-  label = "Gower distance (raw; canonical QC set)",
-  path = file.path(
-    CACHE_DIR,
-    paste0("gower_raw_t", PRIMARY_THRESHOLD, "_zero_overlap.rds")
-  ),
-  expr = compute_gower_distance(
-    X_primary,
-    primary_ids,
-    method = "raw",
-    min_overlap = GOWER_MIN_OVERLAP
-  ),
-  force = FORCE$gower_raw || FORCE$zero_overlap_pruning ||
-    FORCE$overlap_filter || FORCE$load_ordinal,
-  log_path = ERROR_LOG
-)
-
-Dmat_primary <- as.matrix(gower_raw)
-
-# Guarantee identical sample/order.
-if (
-  nrow(Dmat_primary) != length(primary_ids) ||
-  ncol(Dmat_primary) != length(primary_ids)
-) {
-  stop("Gower matrix dimensions do not match the canonical QC set.")
-}
-if (is.null(rownames(Dmat_primary))) {
-  rownames(Dmat_primary) <- primary_ids
-}
-if (is.null(colnames(Dmat_primary))) {
-  colnames(Dmat_primary) <- primary_ids
-}
-if (!identical(rownames(Dmat_primary), primary_ids) ||
-    !identical(colnames(Dmat_primary), primary_ids)) {
-  stop("Gower matrix IDs/order do not match the canonical QC set.")
-}
-if (anyNA(Dmat_primary) || any(!is.finite(Dmat_primary))) {
-  stop(
-    "Gower matrix contains non-finite entries after zero-overlap ",
-    "pruning. Check compute_gower_distance(min_overlap = 1)."
-  )
+  
+  X_primary <- X_primary[active, , drop = FALSE]
+  meta_primary <- meta_primary[active, , drop = FALSE]
 }
 
+rm(shared, zero_neighbors, degree)
+
+shared_check <- tcrossprod(!is.na(X_primary))
+min_shared <- min(shared_check[upper.tri(shared_check)])
+stopifnot(min_shared >= 1)
+rm(shared_check)
+
+primary_ids <- rownames(X_primary)
 message(
-  "Primary ordinal distance matrix ready (raw Gower, n = ",
-  nrow(Dmat_primary), ")."
+  "Canonical ordinal set: ", nrow(X_primary),
+  " isolates; minimum pairwise shared cultivars = ", min_shared, "."
 )
 
 ################################################################################
-# Stage 2C: PERMDISP consumes the precomputed distance matrix
+# 4. Raw Gower distance
+#
+# Both are computed on exactly the same isolate set.
 ################################################################################
 
-permdisp_result <- run_step(
-  label = paste0("PERMDISP at threshold ", PRIMARY_THRESHOLD),
-  path = file.path(
-    CACHE_DIR,
-    paste0("permdisp_primary_t", PRIMARY_THRESHOLD, "_zero_overlap.rds")
-  ),
-  expr = run_permdisp(
-    Dmat_primary,
+compute_raw_gower <- function(X) {
+  n <- nrow(X)
+  numerator <- matrix(0, n, n)
+  overlap <- matrix(0L, n, n)
+  
+  for (j in seq_len(ncol(X))) {
+    x <- X[, j]
+    idx <- which(!is.na(x))
+    if (length(idx) < 2L) next
+    
+    delta <- abs(outer(x[idx], x[idx], "-")) / 4
+    numerator[idx, idx] <- numerator[idx, idx] + delta
+    overlap[idx, idx] <- overlap[idx, idx] + 1L
+  }
+  
+  D <- numerator / overlap
+  diag(D) <- 0
+  dimnames(D) <- list(rownames(X), rownames(X))
+  dimnames(overlap) <- dimnames(D)
+  
+  list(D = D, overlap = overlap)
+}
+
+raw_cache <- file.path(CACHE_DIR, paste0("gower_raw_t", PRIMARY_THRESHOLD, ".rds"))
+
+if (file.exists(raw_cache)) {
+  message("Loading cached raw Gower distance.")
+  gower_raw <- readRDS(raw_cache)
+} else {
+  message("Computing raw Gower distance.")
+  gower_raw <- compute_raw_gower(X_primary)
+  saveRDS(gower_raw, raw_cache)
+}
+
+stopifnot(
+  identical(rownames(gower_raw$D), primary_ids),
+  !anyNA(gower_raw$D),
+  all(is.finite(gower_raw$D))
+)
+
+D <- gower_raw$D
+overlap <- gower_raw$overlap
+
+stopifnot(
+  identical(rownames(D), primary_ids),
+  identical(colnames(D), primary_ids),
+  !anyNA(D),
+  all(is.finite(D))
+)
+
+message("Raw Gower distance matrix ready (n=", nrow(D), ").")
+################################################################################
+# 5. PERMANOVA: overall regional phenotype difference
+################################################################################
+
+eu_idx <- which(meta_primary$region == "Europe")
+us_idx <- which(meta_primary$region == "USA")
+
+n_perm_use <- min(N_PERMANOVA_PER_REGION, length(eu_idx), length(us_idx))
+set.seed(1)
+perm_idx <- c(sample(eu_idx, n_perm_use), sample(us_idx, n_perm_use))
+perm_meta <- data.frame(region = droplevels(meta_primary$region[perm_idx]))
+
+permanova <- adonis2(
+  as.dist(D[perm_idx, perm_idx, drop = FALSE]) ~ region,
+  data = perm_meta,
+  permutations = N_PERMANOVA_PERM
+)
+
+print(permanova)
+write.csv(
+  as.data.frame(permanova),
+  file.path(OUTPUT_DIR, "permanova.csv")
+)
+
+#-------------------------------------------------------------------------------
+#Number of permutations: 999
+#Df SumOfSqs      R2      F Pr(>F)
+#Model       1   46.511 0.17645 856.57  0.001 ***
+#  Residual 3998  217.086 0.82355
+#Total    3999  263.596 1.00000
+#---
+#  Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+#-------------------------------------------------------------------------------
+
+################################################################################
+# 6. PERMDISP: regional dispersion
+################################################################################
+
+permdisp_cache <- file.path(
+  CACHE_DIR,
+  paste0("permdisp_t", PRIMARY_THRESHOLD, ".rds")
+)
+
+if (file.exists(permdisp_cache)) {
+  message("Loading cached PERMDISP result.")
+  permdisp <- readRDS(permdisp_cache)
+} else {
+  message("Running PERMDISP.")
+  
+  bd <- betadisper(
+    as.dist(D),
     meta_primary$region,
-    permutations = PERMDISP_PERMUTATIONS,
-    seed = 1
-  ),
-  force = FORCE$permdisp,
-  log_path = ERROR_LOG
+    type = "median",
+    bias.adjust = TRUE,
+    add = "lingoes"
+  )
+  
+  set.seed(1)
+  bd_perm <- permutest(bd, permutations = N_PERMDISP_PERM)
+  permdisp <- list(bd = bd, permutation = bd_perm)
+  saveRDS(permdisp, permdisp_cache)
+}
+
+dispersion_summary <- data.frame(
+  region = levels(meta_primary$region),
+  n = as.numeric(table(meta_primary$region)),
+  mean_distance_to_median = as.numeric(tapply(permdisp$bd$distances, meta_primary$region, mean)),
+  sd_distance_to_median = as.numeric(tapply(permdisp$bd$distances, meta_primary$region, sd))
 )
 
-if (
-  !is.list(permdisp_result) ||
-  is.null(permdisp_result$standardized_effect) ||
-  length(permdisp_result$standardized_effect) != 1L
-) {
-  stop(
-    "PERMDISP did not return a valid result. ",
-    "Inspect ", ERROR_LOG, " for the original error."
-  )
+eu <- dispersion_summary[dispersion_summary$region == "Europe", ]
+us <- dispersion_summary[dispersion_summary$region == "USA", ]
+
+pooled_sd <- sqrt(
+  ((eu$n - 1) * eu$sd_distance_to_median^2 +
+     (us$n - 1) * us$sd_distance_to_median^2) /
+    (eu$n + us$n - 2)
+)
+
+cohens_d <- (eu$mean_distance_to_median - us$mean_distance_to_median) / pooled_sd
+message("PERMDISP Cohen's d = ", round(cohens_d, 3))
+print(permdisp$permutation)
+
+write.csv(
+  dispersion_summary,
+  file.path(OUTPUT_DIR, "permdisp_summary.csv"),
+  row.names = FALSE
+)
+
+#-------------------------------------------------------------------------------
+#PERMDISP Cohen's d = 0.234
+#
+#Number of permutations: 999
+#
+#Response: Distances
+#Df   Sum Sq    Mean Sq      F N.Perm Pr(>F)
+#Groups        1 0.000609 0.00060909 106.96    999  0.001 ***
+#  Residuals 10000 0.056946 0.00000569
+#---
+#  Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+#-------------------------------------------------------------------------------
+
+################################################################################
+# 7. Balanced mean pairwise phenotype distance
+################################################################################
+
+set.seed(1)
+
+balanced_distance <- data.frame(
+  replicate = seq_len(N_BALANCED_REPS),
+  Europe = NA_real_,
+  USA = NA_real_,
+  difference_Europe_minus_USA = NA_real_
+)
+
+for (i in seq_len(N_BALANCED_REPS)) {
+  eu_sub <- sample(eu_idx, N_BALANCED)
+  us_sub <- sample(us_idx, N_BALANCED)
+  
+  D_eu <- D[eu_sub, eu_sub, drop = FALSE]
+  D_us <- D[us_sub, us_sub, drop = FALSE]
+  
+  balanced_distance$Europe[i] <- mean(D_eu[upper.tri(D_eu)])
+  balanced_distance$USA[i] <- mean(D_us[upper.tri(D_us)])
+  balanced_distance$difference_Europe_minus_USA[i] <-
+    balanced_distance$Europe[i] - balanced_distance$USA[i]
 }
 
 message(
-  "PERMDISP: Cohen's d = ",
-  round(permdisp_result$standardized_effect, 3),
-  ", p = ",
-  permdisp_result$permutation_p
-)
-
-# Compatibility alias used by downstream code. No further pruning occurs.
-meta_primary_pruned <- meta_primary
-
-################################################################################
-# Stage 3: balanced subsampling robustness (mean pairwise Gower + PERMANOVA
-# R2 distribution)
-################################################################################
-
-balanced_result <- run_step(
-  label = "Balanced subsampling",
-  path = file.path(CACHE_DIR, "balanced_subsampling.rds"),
-  expr = run_balanced_subsampling(
-    Dmat_primary,
-    meta_primary_pruned$region,
-    n_per_region = SUBSAMPLE_N_PER_REGION,
-    n_reps = SUBSAMPLE_REPLICATES,
-    seed = 1
-  ),
-  force = FORCE$balanced_subsampling,
-  log_path = ERROR_LOG
-)
-
-message(
-  "Balanced subsampling: mean pairwise Gower difference = ",
-  round(mean(balanced_result$pairwise_gower_difference), 4),
-  " (", round(100 * mean(balanced_result$pairwise_gower_difference > 0), 1),
-  "% of replicates positive)"
-)
-
-################################################################################
-# Stage 3B: Richness (pairwise-cluster substrate)
-#
-# This is the sole richness method now used for inference (classic
-# exact-profile/complete-case richness was dropped due to severe,
-# temporally-confounded retention imbalance -- see richness.R header
-# comment). The temporal-retention check below confirms this substrate
-# doesn't share that problem before trusting the richness numbers.
-#
-# meta_primary is the canonical ordinal QC population after threshold-13
-# filtering plus zero-overlap pruning. Dmat_primary has exactly the same
-# isolates regardless of raw vs penalized distance, so richness differences
-# between distance methods cannot be caused by changing sample composition.
-################################################################################
-
-retention_check <- run_step(
-  label = "Temporal retention check (pairwise-cluster substrate)",
-  path = file.path(CACHE_DIR, "richness_retention_check_zero_overlap_v3.rds"),
-  expr = check_temporal_retention(
-    retained_ids = rownames(Dmat_primary),
-    full_meta = meta_primary_pre_zero
-  ),
-  force = FORCE$temporal_retention,
-  log_path = ERROR_LOG
-)
-
-imbalance_summary <- summarise_temporal_imbalance(
-  retention_check,
-  low_thresh = RETENTION_LOW_THRESHOLD
+  "Balanced pairwise Gower: Europe=", round(mean(balanced_distance$Europe), 4),
+  ", USA=", round(mean(balanced_distance$USA), 4),
+  ", Europe-USA=", round(mean(balanced_distance$difference_Europe_minus_USA), 4),
+  "; Europe > USA in ",
+  round(100 * mean(balanced_distance$difference_Europe_minus_USA > 0), 1),
+  "% of replicates."
 )
 
 write.csv(
-  retention_check,
-  file.path(OUTPUT_DIR, "richness_temporal_retention.csv"),
-  row.names = FALSE
-)
-write.csv(
-  imbalance_summary,
-  file.path(OUTPUT_DIR, "richness_temporal_imbalance_summary.csv"),
+  balanced_distance,
+  file.path(OUTPUT_DIR, "balanced_pairwise_distance.csv"),
   row.names = FALSE
 )
 
-richness_result <- run_step(
-  label = "Pairwise-cluster richness sweep",
-  path = file.path(CACHE_DIR, "pairwise_cluster_richness.rds"),
-  expr = run_pairwise_cluster_richness(
-    Dmat_primary,
-    meta_primary_pruned$region,
-    heights = PAIRWISE_CLUSTER_HEIGHTS,
-    n_sub_requested = RICHNESS_SUBSAMPLE_N,
-    n_reps = RICHNESS_REPLICATES,
-    seed = 1
-  ),
-  force = FORCE$pairwise_cluster_richness,
-  log_path = ERROR_LOG
-)
+#-------------------------------------------------------------------------------
+#Balanced pairwise Gower: Europe=0.3083, USA=0.2778, Europe-USA=0.0305; Europe > USA in 99.4% of replicates.
+#-------------------------------------------------------------------------------
 
-write.csv(
-  richness_result$summary,
-  file.path(OUTPUT_DIR, "pairwise_cluster_richness_summary.csv"),
-  row.names = FALSE
-)
 
-message("\nPairwise-cluster richness summary:")
-print(richness_result$summary[, c(
-  "cluster_height", "n_clusters_total", "status",
-  "fraction_europe_richer", "mean_richness_difference"
-)])
+################################################################################
+# 8. Phenotype richness across clustering scales            --------------------------> NEED TO CHECK 
+################################################################################
 
-richness_plots <- plot_pairwise_cluster_richness(richness_result$summary)
-if (!is.null(richness_plots)) {
-  ggplot2::ggsave(
-    file.path(OUTPUT_DIR, "pairwise_cluster_richness_effect.png"),
-    richness_plots$effect, width = 8, height = 5, dpi = 300
-  )
-  ggplot2::ggsave(
-    file.path(OUTPUT_DIR, "pairwise_cluster_richness_n_clusters.png"),
-    richness_plots$n_clusters, width = 8, height = 5, dpi = 300
+message("Clustering phenotype distance matrix for richness.")
+hc <- hclust( as.dist(D), method = "complete")
+
+richness_summary <- vector("list", length(RICHNESS_HEIGHTS))
+set.seed(1)
+
+for (h_i in seq_along(RICHNESS_HEIGHTS)) {
+  h <- RICHNESS_HEIGHTS[h_i]
+  clusters <- cutree(hc, h = h)
+  richness_diff <- numeric(RICHNESS_REPS)
+  
+  for (r in seq_len(RICHNESS_REPS)) {
+    eu_sub <- sample(eu_idx, RICHNESS_N)
+    us_sub <- sample(us_idx, RICHNESS_N)
+    
+    richness_eu <- length(unique(clusters[eu_sub]))
+    richness_us <- length(unique(clusters[us_sub]))
+    richness_diff[r] <- richness_eu - richness_us
+  }
+  
+  richness_summary[[h_i]] <- data.frame(
+    cluster_height = h,
+    n_clusters_total = length(unique(clusters)),
+    mean_richness_difference = mean(richness_diff),
+    fraction_europe_richer = mean(richness_diff > 0),
+    q025 = unname(quantile(richness_diff, 0.025)),
+    q975 = unname(quantile(richness_diff, 0.975))
   )
 }
 
+richness_summary <- bind_rows(richness_summary)
+print(richness_summary)
+
+write.csv(
+  richness_summary,
+  file.path(OUTPUT_DIR, "richness.csv"),
+  row.names = FALSE
+)
+
+p_richness <- ggplot(
+  richness_summary,
+  aes(x = cluster_height, y = mean_richness_difference)
+) +
+  geom_hline(yintercept = 0, linetype = 2) +
+  geom_ribbon(aes(ymin = q025, ymax = q975), alpha = 0.2) +
+  geom_line() +
+  geom_point() +
+  labs(
+    x = "Cluster height",
+    y = "Richness difference (Europe - USA)",
+    title = "Phenotype richness"
+  ) +
+  theme_classic()
+
+ggsave(
+  file.path(OUTPUT_DIR, "richness.pdf"),
+  p_richness,
+  width = 7,
+  height = 5
+)
+
 ################################################################################
-# Stage 3C: Temporal turnover in virulence frequency
+# 9. Annual virulence turnover
 #
-# Uses bin$X / bin$meta -- the FULL binary-encoded population from Stage
-# 1 -- rather than X_primary/meta_primary (the overlap-threshold-filtered
-# subset used for PERMDISP/PERMANOVA/richness). Turnover is inherently
-# about tracking frequency over the full temporal record; applying an
-# isolate-level overlap QC filter here would distort exactly the temporal
-# coverage this analysis needs, the same distortion problem diagnosed for
-# complete-case richness in Stage 3B.
-#
-# TURNOVER_BIN_WIDTH tradeoff: annual bins (width=1) give the finest
-# temporal resolution, but in sparsely-sampled years/regions (especially
-# pre-2000 USA -- see the year-retention diagnostics from the richness
-# analysis), many cultivars in a given year-bin won't clear
-# TURNOVER_MIN_ISOLATES_PER_BIN_CULTIVAR, which can produce gaps or
-# n_shared_cultivars values too low to compute a transition at all
-# (min_shared_cultivars). A wider fixed width (e.g. 5 years) pools more
-# isolates per bin at the cost of temporal resolution. Adaptive binning
-# (build_adaptive_bins() in binning_utils.R) is a middle ground -- it
-# naturally collapses to ~1-year bins once sampling density is high
-# enough and only pools sparser historical eras into wider bins -- but
-# note compute_turnover()'s require_equal_calendar_gap check must be set
-# to FALSE for adaptive bins, since calendar width legitimately varies
-# bin to bin; any turnover magnitude comparison across adaptive-mode
-# transitions should not be read as equal-time-step comparisons.
-#
-# Includes the two robustness checks flagged in an earlier session and
-# never run before the turnover contrast (USA episodic, Europe
-# comparatively flat) was treated as established -- see turnover.R header.
+# Use the FULL binary population, not the overlap-QC subset.
 ################################################################################
 
-# bin$meta$year was normalized once, right after Stage 1 loading, so it's
-# guaranteed to exist here -- no need to re-derive/fall back per-consumer.
-turnover_year <- bin$meta$year
+year_counts <- meta %>%
+  count(region, Year.listed, name = "n_isolates") %>%
+  filter(is.finite(Year.listed))
 
-turnover_bin_label_raw <- get_bin_label(
-  turnover_year, mode = "fixed", width = TURNOVER_BIN_WIDTH
-)
-turnover_bin_mid <- get_bin_mid(
-  turnover_bin_label_raw, mode = "fixed", width = TURNOVER_BIN_WIDTH
-)
-turnover_bin_index <- get_bin_index(
-  turnover_bin_label_raw, mode = "fixed", width = TURNOVER_BIN_WIDTH
-)
+valid_region_years <- year_counts %>%
+  filter(n_isolates >= MIN_ISOLATES_PER_YEAR)
 
-# Drop (not just flag) region-years below TURNOVER_MIN_ISOLATES_PER_YEAR:
-# per-request, present confident results only rather than stretching to
-# cover the full historical span at the cost of noisy per-year estimates.
-# compute_turnover()'s existing calendar-adjacency check means a dropped
-# year correctly breaks the series at that point rather than silently
-# bridging across the gap (verified in modules/turnover.R testing).
-coverage_filtered <- filter_bins_by_min_isolates(
-  bin$meta, turnover_bin_label_raw, min_isolates = TURNOVER_MIN_ISOLATES_PER_YEAR
-)
-turnover_bin_label <- coverage_filtered$bin_label
+turnover_rows <- list()
+row_i <- 0L
 
-write.csv(
-  coverage_filtered$counts,
-  file.path(OUTPUT_DIR, "turnover_year_coverage.csv"),
-  row.names = FALSE
-)
-dropped_years <- coverage_filtered$counts[!coverage_filtered$counts$keep, ]
-message(
-  "Turnover: dropped ", nrow(dropped_years), " of ",
-  nrow(coverage_filtered$counts), " region-years for having fewer than ",
-  TURNOVER_MIN_ISOLATES_PER_YEAR, " isolates:"
-)
-if (nrow(dropped_years) > 0) print(dropped_years)
+for (reg in levels(meta$region)) {
+  years_reg <- valid_region_years %>%
+    filter(region == reg) %>%
+    arrange(Year.listed) %>%
+    pull(Year.listed)
+  
+  if (length(years_reg) < 2L) next
+  
+  for (i in seq_len(length(years_reg) - 1L)) {
+    y1 <- years_reg[i]
+    y2 <- years_reg[i + 1L]
+    
+    # Do not bridge missing calendar years.
+    if (y2 - y1 != 1) next
+    
+    idx1 <- which(meta$region == reg & meta$Year.listed == y1)
+    idx2 <- which(meta$region == reg & meta$Year.listed == y2)
+    
+    n1 <- colSums(!is.na(X_bin[idx1, , drop = FALSE]))
+    n2 <- colSums(!is.na(X_bin[idx2, , drop = FALSE]))
+    
+    freq1 <- colMeans(X_bin[idx1, , drop = FALSE], na.rm = TRUE)
+    freq2 <- colMeans(X_bin[idx2, , drop = FALSE], na.rm = TRUE)
+    
+    freq1[n1 < MIN_ISOLATES_PER_CULTIVAR_YEAR] <- NA_real_
+    freq2[n2 < MIN_ISOLATES_PER_CULTIVAR_YEAR] <- NA_real_
+    
+    shared_cultivars <- which(is.finite(freq1) & is.finite(freq2))
+    
+    if (length(shared_cultivars) < MIN_SHARED_CULTIVARS_TURNOVER) next
+    
+    a <- freq1[shared_cultivars]
+    b <- freq2[shared_cultivars]
+    
+    denom <- sum(a + b)
+    bray <- if (denom == 0) 0 else sum(abs(a - b)) / denom
+    
+    row_i <- row_i + 1L
+    turnover_rows[[row_i]] <- data.frame(
+      region = reg,
+      year_from = y1,
+      year_to = y2,
+      n_isolates_from = length(idx1),
+      n_isolates_to = length(idx2),
+      n_shared_cultivars = length(shared_cultivars),
+      turnover_bray_curtis = bray,
+      mean_absolute_frequency_change = mean(abs(a - b))
+    )
+  }
+}
 
-turnover_freq <- run_step(
-  label = "Virulence frequency by region/bin/cultivar",
-  path = file.path(CACHE_DIR, "turnover_freq.rds"),
-  expr = compute_freq_by_bin(
-    bin$X, bin$meta, turnover_bin_label, turnover_bin_mid, turnover_bin_index,
-    min_isolates_per_bin_cultivar = TURNOVER_MIN_ISOLATES_PER_BIN_CULTIVAR
-  ),
-  force = FORCE$turnover_freq,
-  log_path = ERROR_LOG
-)
-
-turnover_result <- run_step(
-  label = "Bin-to-bin turnover (Bray-Curtis)",
-  path = file.path(CACHE_DIR, "turnover_all.rds"),
-  expr = compute_turnover_all(
-    turnover_freq,
-    min_shared_cultivars = TURNOVER_MIN_SHARED_CULTIVARS,
-    require_equal_calendar_gap = TRUE,
-    fixed_width = TURNOVER_BIN_WIDTH
-  ),
-  force = FORCE$turnover_all,
-  log_path = ERROR_LOG
-)
-
-turnover_bin_sizes <- summarise_bin_sample_sizes(
-  bin$X, bin$meta, turnover_bin_label
-)
-
-turnover_flagged <- flag_thin_transitions(
-  turnover_result,
-  turnover_bin_sizes,
-  min_isolates_flag = TURNOVER_MIN_ISOLATES_FLAG,
-  min_shared_cultivars_flag = TURNOVER_MIN_SHARED_CULTIVARS_FLAG
-)
-
-write.csv(
-  turnover_flagged,
-  file.path(OUTPUT_DIR, "turnover_all.csv"),
-  row.names = FALSE
-)
-write.csv(
-  turnover_bin_sizes,
-  file.path(OUTPUT_DIR, "turnover_bin_sample_sizes.csv"),
-  row.names = FALSE
-)
-
-message("\nTurnover transitions flagged as thin-sample: ",
-  sum(turnover_flagged$flagged), " of ", nrow(turnover_flagged))
-print(turnover_flagged[turnover_flagged$flagged, c(
-  "region", "bin_from", "bin_to", "n_isolates_from", "n_isolates_to",
-  "n_shared_cultivars", "turnover_bray_curtis"
-)])
-
-# Per-transition permutation significance: pools isolates from both
-# adjacent bins, randomly reassigns to groups of the same sizes, and
-# tests whether observed turnover exceeds what pure sampling noise would
-# produce given those actual bin sizes. This is the principled per-point
-# reliability signal (answers "is each plotted point significant?"),
-# more informative than the fixed isolate-count flag above since it
-# accounts for each transition's specific sample sizes rather than a
-# single threshold.
-turnover_tested <- run_step(
-  label = "Per-transition permutation significance test",
-  path = file.path(CACHE_DIR, "turnover_significance.rds"),
-  expr = permute_turnover_significance(
-    bin$X, bin$meta, turnover_bin_label, turnover_flagged,
-    min_isolates_per_bin_cultivar = TURNOVER_MIN_ISOLATES_PER_BIN_CULTIVAR,
-    min_shared_cultivars = TURNOVER_MIN_SHARED_CULTIVARS,
-    n_perm = TURNOVER_N_PERM,
-    alpha = TURNOVER_PERM_ALPHA,
-    seed = 1
-  ),
-  force = FORCE$turnover_significance,
-  log_path = ERROR_LOG
-)
-
-write.csv(
-  turnover_tested,
-  file.path(OUTPUT_DIR, "turnover_all.csv"),
-  row.names = FALSE
-)
+turnover <- bind_rows(turnover_rows)
+write.csv(turnover, file.path(OUTPUT_DIR, "turnover_annual.csv"), row.names = FALSE)
 
 message(
-  "\nTurnover transitions significant at p_perm < ", TURNOVER_PERM_ALPHA, ": ",
-  sum(turnover_tested$significant, na.rm = TRUE), " of ",
-  sum(!is.na(turnover_tested$significant))
+  "Annual turnover transitions: Europe=", sum(turnover$region == "Europe"),
+  ", USA=", sum(turnover$region == "USA"), "."
 )
 
-# FDR correction within each region: report raw p_perm descriptively,
-# use significant_fdr for claims about individual turnover events.
-turnover_tested <- add_fdr_correction(turnover_tested, alpha = TURNOVER_PERM_ALPHA)
-message(
-  "Significant after within-region BH-FDR correction: ",
-  sum(turnover_tested$significant_fdr, na.rm = TRUE), " of ",
-  sum(!is.na(turnover_tested$significant_fdr))
-)
-write.csv(
-  turnover_tested,
-  file.path(OUTPUT_DIR, "turnover_all.csv"),
-  row.names = FALSE
-)
+################################################################################
+# 10. Simple turnover episodicity summaries
+################################################################################
 
-# Do Bray-Curtis and mean absolute frequency change agree in temporal
-# pattern? Disagreement means Bray-Curtis is partly reflecting regional
-# baseline virulence frequency rather than pure change.
-turnover_metric_agreement <- check_metric_agreement(turnover_tested)
-write.csv(
-  turnover_metric_agreement,
-  file.path(OUTPUT_DIR, "turnover_metric_agreement.csv"),
-  row.names = FALSE
-)
-message("\nBray-Curtis vs. mean absolute frequency change agreement, by region:")
-print(turnover_metric_agreement)
+gini <- function(x) {
+  x <- sort(x[is.finite(x)])
+  if (length(x) == 0L || sum(x) == 0) return(NA_real_)
+  n <- length(x)
+  (2 * sum(seq_len(n) * x) / (n * sum(x))) - (n + 1) / n
+}
 
-# Fixed common-panel coverage check: how many cultivars would survive as
-# a fixed panel under three scopes? ALWAYS check this before treating a
-# fixed panel as primary -- can collapse to very few cultivars (as
-# happened with complete-case richness elsewhere in this project).
-turnover_panel_coverage <- check_common_panel_coverage(
-  bin$X, bin$meta, turnover_bin_label,
-  min_isolates_per_bin_cultivar = TURNOVER_MIN_ISOLATES_PER_BIN_CULTIVAR
-)
-write.csv(
-  turnover_panel_coverage,
-  file.path(OUTPUT_DIR, "turnover_common_panel_coverage.csv"),
-  row.names = FALSE
-)
-message("\nFixed common-panel coverage (cultivars surviving in every bin):")
-print(turnover_panel_coverage)
+episodicity_summary <- turnover %>%
+  group_by(region) %>%
+  summarise(
+    n_transitions = n(),
+    mean_turnover = mean(turnover_bray_curtis),
+    variance = var(turnover_bray_curtis),
+    mad = mad(turnover_bray_curtis),
+    max_turnover = max(turnover_bray_curtis),
+    cv = sd(turnover_bray_curtis) / mean(turnover_bray_curtis),
+    gini = gini(turnover_bray_curtis),
+    concentration_top_fraction = {
+      x <- sort(turnover_bray_curtis, decreasing = TRUE)
+      k <- max(1L, ceiling(length(x) * TOP_FRACTION))
+      sum(x[seq_len(k)]) / sum(x)
+    },
+    .groups = "drop"
+  )
 
-# Complementary to the per-point significance test above: does turnover
-# magnitude still show a SYSTEMATIC relationship with sample size across
-# all transitions in a region, even among individually-significant
-# points? A residual correlation would suggest part of a region's
-# overall volatility level (not just individual points) tracks its raw
-# sampling-intensity variability (see Fig 1C) rather than being purely
-# biological.
-turnover_size_dependence <- check_turnover_sample_size_dependence(
-  turnover_tested, size_metric = "min_endpoint"
-)
+print(episodicity_summary)
 write.csv(
-  turnover_size_dependence,
-  file.path(OUTPUT_DIR, "turnover_size_dependence_check.csv"),
-  row.names = FALSE
-)
-message("\nResidual sample-size dependence of turnover magnitude, by region:")
-print(turnover_size_dependence)
-
-# Regional episodicity: direct summary statistics plus a bootstrap test
-# of the paper's actual claim ("USA is more episodic than Europe"),
-# rather than inferring it from which individual points are significant.
-turnover_episodicity <- run_step(
-  label = "Regional episodicity summary",
-  path = file.path(CACHE_DIR, "turnover_episodicity_top_fraction.rds"),
-  expr = compute_episodicity(
-    turnover_tested,
-    top_fraction = TURNOVER_EPISODICITY_TOP_FRACTION
-  ),
-  force = FORCE$turnover_episodicity,
-  log_path = ERROR_LOG
-)
-write.csv(
-  turnover_episodicity,
+  episodicity_summary,
   file.path(OUTPUT_DIR, "turnover_episodicity_summary.csv"),
   row.names = FALSE
 )
-message("\nRegional episodicity summary:")
-print(turnover_episodicity)
 
-turnover_episodicity_bootstrap <- do.call(rbind, lapply(
-  c(
-    "gini",
-    "concentration_top_fraction",
-    "variance",
-    "cv",
-    "mad",
-    "max_turnover"
-  ),
-  function(m) {
-    bootstrap_episodicity_difference(
-      turnover_tested,
-      top_fraction = TURNOVER_EPISODICITY_TOP_FRACTION,
-      n_boot = TURNOVER_BOOTSTRAP_N,
-      metric = m,
-      seed = 1
-    )
-  }
-))
-write.csv(
-  turnover_episodicity_bootstrap,
-  file.path(OUTPUT_DIR, "turnover_episodicity_bootstrap.csv"),
-  row.names = FALSE
-)
-message("\nBootstrap comparison of episodicity (USA - Europe), by metric:")
-print(turnover_episodicity_bootstrap)
+################################################################################
+# 11. Simple bootstrap of USA - Europe episodicity
+################################################################################
 
-# Block-bootstrap companion: bootstrap_episodicity_difference() above
-# treats transitions as independent, but adjacent transitions share an
-# endpoint bin and can be genuinely correlated (confirmed empirically:
-# USA lag-1 autocorrelation ~0.45, p<0.01; Europe ~0.08, not
-# significant). The block bootstrap resamples contiguous runs of
-# transitions instead of individual ones, so a substantially wider
-# interval here versus the i.i.d. version above indicates the latter was
-# overconfident. Requires turnover_tested sorted in temporal order within
-# each region -- compute_turnover_all() already produces this ordering
-# (each region's transitions arranged by bin_index internally, regions
-# stacked in sequence), reasserted here defensively.
-turnover_tested_ordered <- turnover_tested[
-  order(turnover_tested$region, turnover_tested$bin_index_from),
-]
-
-turnover_episodicity_bootstrap_block <- run_step(
-  label = "Block-bootstrap episodicity comparison",
-  path = file.path(CACHE_DIR, "turnover_episodicity_bootstrap_block.rds"),
-  expr = do.call(rbind, lapply(
-    c(
-      "gini",
-      "concentration_top_fraction",
-      "variance",
-      "cv",
-      "mad",
-      "max_turnover"
-    ),
-    function(m) {
-      bootstrap_episodicity_difference_block(
-        turnover_tested_ordered,
-        top_fraction = TURNOVER_EPISODICITY_TOP_FRACTION,
-        block_length = TURNOVER_BLOCK_LENGTH,
-        n_boot = TURNOVER_BOOTSTRAP_N,
-        metric = m,
-        seed = 1
-      )
-    }
-  )),
-  force = FORCE$turnover_episodicity_block,
-  log_path = ERROR_LOG
-)
-write.csv(
-  turnover_episodicity_bootstrap_block,
-  file.path(OUTPUT_DIR, "turnover_episodicity_bootstrap_block.csv"),
-  row.names = FALSE
-)
-
-episodicity_comparison <- merge(
-  turnover_episodicity_bootstrap[, c("metric", "q025", "q975", "fraction_usa_greater")],
-  turnover_episodicity_bootstrap_block[, c("metric", "q025", "q975", "fraction_usa_greater")],
-  by = "metric", suffixes = c("_iid", "_block")
-)
-episodicity_comparison$width_ratio_block_over_iid <-
-  (episodicity_comparison$q975_block - episodicity_comparison$q025_block) /
-  (episodicity_comparison$q975_iid - episodicity_comparison$q025_iid)
-write.csv(
-  episodicity_comparison,
-  file.path(OUTPUT_DIR, "turnover_episodicity_iid_vs_block_comparison.csv"),
-  row.names = FALSE
-)
-message(
-  "\nBlock-bootstrap comparison (block_length=", TURNOVER_BLOCK_LENGTH,
-  "): interval width ratio vs. i.i.d. bootstrap, by metric (>1 = i.i.d. ",
-  "was narrower / potentially overconfident):"
-)
-print(episodicity_comparison[, c("metric", "width_ratio_block_over_iid", "fraction_usa_greater_iid", "fraction_usa_greater_block")])
-
-# Balanced-resampling turnover: equalizes precision across transitions of
-# very different total N (the >=20 floor alone does not).
-turnover_balanced <- run_step(
-  label = "Balanced-resampling turnover",
-  path = file.path(CACHE_DIR, "turnover_balanced.rds"),
-  expr = balanced_resample_turnover(
-    bin$X, bin$meta, turnover_bin_label, turnover_tested,
-    n_per_bin = TURNOVER_BALANCED_N_PER_BIN,
-    min_isolates_per_bin_cultivar = TURNOVER_MIN_ISOLATES_PER_BIN_CULTIVAR,
-    min_isolates_per_bin_cultivar_resample = TURNOVER_BALANCED_MIN_ISOLATES_RESAMPLE,
-    min_shared_cultivars = TURNOVER_MIN_SHARED_CULTIVARS,
-    n_reps = TURNOVER_BALANCED_REPS,
-    seed = 1
-  ),
-  force = FORCE$turnover_balanced,
-  log_path = ERROR_LOG
-)
-write.csv(
-  turnover_balanced,
-  file.path(OUTPUT_DIR, "turnover_balanced_resampling.csv"),
-  row.names = FALSE
-)
-message(
-  "\nBalanced-resampling turnover: ",
-  sum(turnover_balanced$n_reps_valid == 0), " of ", nrow(turnover_balanced),
-  " transitions could not be resampled (insufficient isolates at n_per_bin=",
-  TURNOVER_BALANCED_N_PER_BIN, ")"
-)
-
-turnover_plot <- tryCatch(
-  plot_turnover(turnover_tested, bin_mode_label = "fixed"),
-  error = function(e) {
-    message("plot_turnover() failed (likely ggplot2 unavailable): ", conditionMessage(e))
-    NULL
-  }
-)
-if (!is.null(turnover_plot)) {
-  ggplot2::ggsave(
-    file.path(OUTPUT_DIR, "turnover_by_region.pdf"),
-    turnover_plot, width = 9, height = 5, dpi = 300
+episodicity_metric <- function(x, metric) {
+  switch(
+    metric,
+    gini = gini(x),
+    variance = var(x),
+    mad = mad(x),
+    max_turnover = max(x),
+    stop("Unknown metric")
   )
 }
 
+bootstrap_episodicity <- function(metric, n_boot = 999) {
+  eu <- turnover$turnover_bray_curtis[turnover$region == "Europe"]
+  us <- turnover$turnover_bray_curtis[turnover$region == "USA"]
+  
+  observed <- episodicity_metric(us, metric) - episodicity_metric(eu, metric)
+  diffs <- numeric(n_boot)
+  
+  for (i in seq_len(n_boot)) {
+    eu_b <- sample(eu, length(eu), replace = TRUE)
+    us_b <- sample(us, length(us), replace = TRUE)
+    diffs[i] <- episodicity_metric(us_b, metric) - episodicity_metric(eu_b, metric)
+  }
+  
+  data.frame(
+    metric = metric,
+    observed_difference_USA_minus_Europe = observed,
+    q025 = unname(quantile(diffs, 0.025)),
+    q975 = unname(quantile(diffs, 0.975)),
+    fraction_USA_greater = mean(diffs > 0)
+  )
+}
+
+set.seed(1)
+episodicity_bootstrap <- bind_rows(lapply(
+  c("gini", "variance", "mad", "max_turnover"),
+  bootstrap_episodicity,
+  n_boot = TURNOVER_BOOTSTRAPS
+))
+
+print(episodicity_bootstrap)
+write.csv(
+  episodicity_bootstrap,
+  file.path(OUTPUT_DIR, "turnover_episodicity_bootstrap.csv"),
+  row.names = FALSE
+)
+
 ################################################################################
-# Stage 4: large balanced confirmatory PERMANOVA
+# 12. Turnover plot
 ################################################################################
 
-permanova_result <- run_step(
-  label = "Large balanced confirmatory PERMANOVA",
-  path = file.path(CACHE_DIR, "permanova_confirmatory.rds"),
-  expr = run_permanova_confirmatory(
-    Dmat_primary,
-    meta_primary_pruned$region,
-    n_per_region = PERMANOVA_LARGE_N_PER_REGION,
-    permutations = PERMANOVA_LARGE_PERMUTATIONS,
-    parallel_cores = N_CORES,
-    seed = 1
-  ),
-  force = FORCE$permanova_confirmatory,
-  log_path = ERROR_LOG
+p_turnover <- ggplot(
+  turnover,
+  aes(x = year_to, y = turnover_bray_curtis, group = region)
+) +
+  geom_line() +
+  geom_point() +
+  facet_wrap(~ region, ncol = 1, scales = "free_x") +
+  labs(
+    x = "Year",
+    y = "Bray-Curtis turnover",
+    title = "Annual virulence turnover"
+  ) +
+  theme_classic()
+
+ggsave(
+  file.path(OUTPUT_DIR, "turnover_annual.pdf"),
+  p_turnover,
+  width = 8,
+  height = 6
 )
 
 message(
-  "PERMANOVA: R2 = ", round(permanova_result$r2, 3),
-  ", p = ", permanova_result$permutation_p
-)
-
-
-message(
-  "\nPipeline complete. Cached results in: ", normalizePath(CACHE_DIR)
+  "\nAnalysis complete.\n",
+  "Canonical ordinal isolates: ", nrow(X_primary), "\n",
+  "Outputs: ", normalizePath(OUTPUT_DIR)
 )
