@@ -1,34 +1,29 @@
 #!/usr/bin/env Rscript
 
 ################################################################################
-# analyze_pairwise_virulence_coupling.R
+# cultivar_eu_usa_contrast_breakpoints.R
 #
-# Pairwise phenotype-coupling analysis for Bremia lactucae.
+# Single-script analysis of:
+#   1) cultivar-specific Europe vs USA phenotype contrasts
+#   2) temporal-stratified checks of those contrasts
 #
-# Main workflow:
+# Regional contrast:
+#   5-state ordinal phenotype scale
 #
-#   1. Load and binary-encode phenotype data
-#   2. Annotate differential cultivars by known/postulated resistance genes
-#   3. Calculate pairwise phi + state-balance statistics
-#   4. Build full-history pairwise table by region
-#   5. Global phi-vs-balance landscape
-#   6. Basic QC
-#   7. Phi and state balance by region and Dm-annotation category
-#   8. Summary table for each annotation category
-#   9. Network visualization, with edges colored by annotation category
-#  10. Temporal analysis module for ANY two cultivars in ONE region
-#
+# Breakpoint analysis:
+#   binary virulence scale
+#   0 = avirulent: - or (-)
+#   1 = virulent:   + or (+)
+#   % = NA
 ################################################################################
 
 suppressPackageStartupMessages({
   library(dplyr)
   library(tidyr)
   library(purrr)
+  library(tibble)
   library(ggplot2)
-  library(DescTools)
-  library(igraph)
-  library(ggrepel)
-  library(patchwork)
+  library(segmented)
 })
 
 ################################################################################
@@ -36,26 +31,30 @@ suppressPackageStartupMessages({
 ################################################################################
 
 INPUT_FILE <- "../US_vs_EU/phenotype_metadata.txt"
-OUTPUT_DIR <- "pairwise_virulence_results"
-dir.create(OUTPUT_DIR, showWarnings = FALSE)
+OUTPUT_DIR <- "outputs"
+
+dir.create(
+  OUTPUT_DIR,
+  showWarnings = FALSE,
+  recursive = TRUE
+)
 
 REGIONS <- c("Europe", "USA")
 
-# Initial full-history coverage floor.
-# Keep this relatively permissive so the master table remains broadly useful.
-MIN_PAIR_N <- 30
+# Regional contrast
+RB_N_BOOT              <- 4999      # use 4999 for final run
+RB_MIN_GROUP_N         <- 20
+RB_MIN_GROUP_N_PER_BIN <- 10
+TEMPORAL_BIN_WIDTH     <- 3
+MIN_TEMPORAL_BINS      <- 2
+MIN_ABS_EFFECT_R       <- 0.20
+RB_SEED                <- 12345
 
-# Manuscript-level pair filter used consistently in Sections 7 and 8.
-DM_ANALYSIS_MIN_N <- 200
-DM_ANALYSIS_MIN_ABS_PHI <- 0.10
+# frequency plot
+MIN_N_PER_BIN <- 20
+BIN_WIDTH     <- 1
 
-# Default network thresholds.
-NETWORK_MIN_N <- 200
-NETWORK_MIN_ABS_PHI <- 0.30
-NETWORK_MIN_BALANCE <- 0.40
-
-# Minimum pairwise-complete isolates per year for temporal plots/tests.
-MIN_YEAR_N <- 20
+set.seed(RB_SEED)
 
 ################################################################################
 # 1. Load and encode phenotype data
@@ -90,33 +89,54 @@ score_map <- c(
 region <- ifelse(
   dat$Country == "United States",
   "USA",
-  ifelse(dat$Continent == "Europe", "Europe", NA_character_)
+  ifelse(
+    dat$Continent == "Europe",
+    "Europe",
+    NA_character_
+  )
 )
 
 keep_region <- region %in% REGIONS
 
-pheno_raw <- as.matrix(dat[, PHENO_COLS, drop = FALSE])
+pheno_raw <- as.matrix(
+  dat[, PHENO_COLS, drop = FALSE]
+)
+
 rownames(pheno_raw) <- dat$Unique.ID
+
+# Any phenotype symbol outside the five expected states becomes NA.
 pheno_raw[!pheno_raw %in% names(score_map)] <- NA_character_
 
+# Ordinal matrix: 0,1,2,3,4
 X_ord <- matrix(
   score_map[as.character(pheno_raw)],
   nrow = nrow(pheno_raw),
   ncol = ncol(pheno_raw),
   dimnames = dimnames(pheno_raw)
 )
+
 storage.mode(X_ord) <- "numeric"
-X_ord <- X_ord[keep_region, , drop = FALSE]
+
+X_ord <- X_ord[
+  keep_region,
+  ,
+  drop = FALSE
+]
 
 meta <- data.frame(
   isolate_id = dat$Unique.ID[keep_region],
-  region = factor(region[keep_region], levels = REGIONS),
-  year = suppressWarnings(as.numeric(dat$Year.listed[keep_region])),
+  region = factor(
+    region[keep_region],
+    levels = REGIONS
+  ),
+  year = suppressWarnings(
+    as.numeric(dat$Year.listed[keep_region])
+  ),
   stringsAsFactors = FALSE,
   row.names = dat$Unique.ID[keep_region]
 )
 
-# Binary phenotype used in all analyses below:
+# Binary matrix used for breakpoint analyses.
 # 0 = avirulent: - or (-)
 # 1 = virulent:   + or (+)
 # % remains NA.
@@ -126,6 +146,7 @@ X_bin <- matrix(
   ncol = ncol(X_ord),
   dimnames = dimnames(X_ord)
 )
+
 X_bin[X_ord %in% c(0, 1)] <- 0
 X_bin[X_ord %in% c(3, 4)] <- 1
 
@@ -135,1273 +156,893 @@ stopifnot(
 )
 
 message(
-  "Loaded ", nrow(X_bin), " isolates x ", ncol(X_bin),
-  " cultivars. Europe=", sum(meta$region == "Europe"),
-  ", USA=", sum(meta$region == "USA"), "."
+  "Loaded ",
+  nrow(X_bin),
+  " isolates x ",
+  ncol(X_bin),
+  " cultivars. Europe=",
+  sum(meta$region == "Europe"),
+  ", USA=",
+  sum(meta$region == "USA"),
+  "."
 )
 
 ################################################################################
-# 2. Known/postulated resistance-gene annotation
+# 1a. Shared temporal-bin definition
 ################################################################################
 
-dm_annotation <- tribble(
-  ~cultivar,                  ~gene_set,
-  "lednicky",                 "Dm1",
-  "UCDM2",                    "Dm2",
-  "Dandie",                   "Dm3",
-  "R4T57D",                   "Dm4",
-  "Valmaine",                 "Dm5/8",
-  "Sabine",                   "Dm6",
-  "LSE57.15",                 "Dm7",
-  "UC.DM10",                   "Dm10",
-  "Capitan",                  "Dm11",
-  "HildeII",                  "Dm12",
-  "Pennlake",                 "Dm13",
-  "UCDM14",                   "Dm14",
-  "NunDm15..UC.DM15.",        "Dm15",
-  "CGDm16",                   "Dm16",
-  "NunDm17",                  "Dm17/25",
-  "Colorado",                 "Dm18",
-  "Ninja",                    "Dm3;Dm4;Dm11;Dm36/37",
-  "Discovery",                "Dm7;Dm36/37",
-  "FrRsal.1",                 "Dm36/37",
-  "Argeles",                  "Dm24/38",
-  "RYZ2164",                  "Dm17/25",
-  "RYZ910457",                "Dm52",
-  "Bedford",                  "Dm53",
-  "Balesta",                  "Dm54",
-  "Bellissimo",               "n5",
-  "Bartoli",                  "Dm55",
-  "Kigalie",                  "Dm11;Dm57",
-  "Design",                   "Dm56",
-  "Kibrille",                 "Dm11;Dm57",
-  "RYZ20007",                 "Dm11;Dm58",
-  "Bataille",                 "Dm59",
-  "UC12103",                  "Dm62;Dm63",
-  "VIAE",                     "Dm3;Dm7;R20",
-  "Fenston",                  "R65",
-  "Alpha",                    "Dm1;Dm5/8",
-  "Amanda",                   "Dm2;Dm4",
-  "Amplus",                   "Dm2;Dm4;R40",
-  "Avondefiance",             "Dm6;Dm5/8",
-  "BGBH",                     "Dm4;Dm10",
-  "Blondine",                 "Dm1;Dm18",
-  "Calmar",                   "Dm7;Dm5/8;Dm13",
-  "Climax",                   "Dm0",
-  "Diana",                    "Dm1;Dm3;Dm7;Dm5/8",
-  "El.Dorado",                "Dm18",
-  "El.Toro",                  "Dm13",
-  "Empire",                   "Dm13",
-  "Femke",                    "Dm11",
-  "Fila",                     "Dm2;Dm11",
-  "G.Winterkonig",            "Dm4;Dm13;Dm14",
-  "GBA",                      "Dm8;Dm9",
-  "GL66",                     "Dm7",
-  "Hilde.x.serriola",         "Dm11",
-  "Kinemontepas",             "Dm10;Dm13;Dm16",
-  "Kordaat",                  "Dm1;Dm3;Dm4",
-  "Kwiek",                    "Dm3;Dm4",
-  "Lobjoits",                 "Dm0",
-  "LS.102",                   "Dm17/25",
-  "LSE.18",                   "Dm16",
-  "Mariska",                  "Dm18",
-  "Mesa",                     "Dm7;Dm13",
-  "Mildura",                  "Dm1;Dm3",
-  "Mondian",                  "Dm11",
-  "Nun.Dexter",               "Dm16",
-  "PIVT1309",                 "Dm15",
-  "Portato",                  "Dm1;Dm2;Dm7",
-  "R32",                      "R32;Dm18",
-  "Riba",                     "Dm1;Dm2",
-  "Saffier",                  "Dm1;Dm3;Dm7;Dm16",
-  "Salinas",                  "Dm5/8;Dm7;Dm13",
-  "Salvius",                  "Dm17/25",
-  "Saravia",                  "R31",
-  "Sea.Green",                "Dm10",
-  "Succrine",                 "Dm5/8;Dm10",
-  "Target",                   "Dm5/8;Dm11;Dm13",
-  "Valverde",                 "Dm5/8",
-  "Van.75",                   "Dm7;Dm10;Dm13",
-  "Vanguard",                 "Dm7;Dm10;Dm13",
-  "Winterhaven",              "Dm7;Dm10;Dm13",
-  "Cobham.Green",     NA_character_,
-  "Green.Towers",     NA_character_,
-  "Celtuce",          NA_character_,
-  "FAR",              NA_character_,
-  "Garwick",          NA_character_,
-  "Kares",            NA_character_,
-  "Parella",          NA_character_,
-  "Rapide",           NA_character_,
-  "Rob",              NA_character_
-)
+TEMPORAL_BIN_ORIGIN <- floor(
+  min(meta$year, na.rm = TRUE) / TEMPORAL_BIN_WIDTH
+) * TEMPORAL_BIN_WIDTH
 
-################################################################################
-# Cultivar-name audit
-################################################################################
-
-pheno_cultivars <- colnames(X_bin)
-annotation_cultivars <- dm_annotation$cultivar
-
-# Phenotype cultivars that do not have a matching annotation name
-missing_annotation <- setdiff(
-  pheno_cultivars,
-  annotation_cultivars
-)
-
-# Annotation names that do not match any phenotype column
-missing_phenotype <- setdiff(
-  annotation_cultivars,
-  pheno_cultivars
-)
-
-cat("\nPhenotype cultivars without annotation match:\n")
-print(missing_annotation)
-
-cat("\nAnnotation entries without phenotype-column match:\n")
-print(missing_phenotype)
-
-cat(
-  "\nMatched:",
-  length(intersect(pheno_cultivars, annotation_cultivars)),
-  "of", length(pheno_cultivars),
-  "phenotype cultivars\n"
-)
-
-###############################################################################
-
-
-dm_lookup <- setNames(dm_annotation$gene_set, dm_annotation$cultivar)
-
-get_genes <- function(cultivar) {
-  x <- unname(dm_lookup[cultivar])
-  if (length(x) == 0 || is.na(x) || x == "") return(character(0))
-  strsplit(x, ";", fixed = TRUE)[[1]]
-}
-
-classify_dm_relationship <- function(c1, c2) {
-  g1 <- get_genes(c1)
-  g2 <- get_genes(c2)
-  
-  if (length(g1) == 0 || length(g2) == 0) return("unknown")
-  
-  g1_clean <- gsub("\\?", "", g1)
-  g2_clean <- gsub("\\?", "", g2)
-  
-  if (setequal(g1_clean, g2_clean)) {
-    "same annotation"
-  } else if (length(intersect(g1_clean, g2_clean)) > 0) {
-    "overlapping annotation"
-  } else {
-    "different annotation"
-  }
+floor_year_bin <- function(
+    year,
+    width = TEMPORAL_BIN_WIDTH,
+    start = TEMPORAL_BIN_ORIGIN
+) {
+  start + width * floor((year - start) / width)
 }
 
 ################################################################################
-# 3. Pairwise statistics
+# 2. Rank-biserial Europe-USA contrast
 ################################################################################
 
-pair_stats <- function(x, y) {
+rank_biserial <- function(x, g) {
   
-  ok <- !is.na(x) & !is.na(y)
-  x <- x[ok]
-  y <- y[ok]
+  g <- droplevels(g)
   
-  # Numeric/double counts prevent integer overflow in phi denominator.
-  a  <- as.numeric(sum(x == 1 & y == 1))  # ++
-  d  <- as.numeric(sum(x == 0 & y == 0))  # --
-  b  <- as.numeric(sum(x == 1 & y == 0))  # +-
-  cc <- as.numeric(sum(x == 0 & y == 1))  # -+
-  
-  n <- a + d + b + cc
-  
-  denom <- sqrt( (a + b) * (cc + d) * (a + cc) * (b + d))
-  
-  phi <- if (denom > 0) { 
-    (a * d - b * cc) / denom
-  } else {
-    NA_real_
+  if (nlevels(g) != 2) {
+    return(NA_real_)
   }
   
-  # For positive phi, ++ and -- support the association.
-  # For negative phi, +- and -+ support the association.
-  if (is.na(phi) || phi == 0) {
-    state1 <- NA_real_
-    state2 <- NA_real_
-  } else if (phi > 0) {
-    state1 <- a
-    state2 <- d
-  } else {
-    state1 <- b
-    state2 <- cc
+  n1 <- sum(g == levels(g)[1])
+  n2 <- sum(g == levels(g)[2])
+  
+  if (n1 == 0 || n2 == 0) {
+    return(NA_real_)
   }
   
-  support_total <- state1 + state2
-  
-  support_balance <- if (!is.na(support_total) && support_total > 0) {
-    2 * min(state1, state2) / support_total
-  } else {
-    NA_real_
-  }
-  
-  minor_support_count <- if (!is.na(state1)) {
-    min(state1, state2)
-  } else {
-    NA_real_
-  }
-  
-  minor_support_fraction <- if (!is.na(support_total) && support_total > 0) {
-    min(state1, state2) / support_total
-  } else {
-    NA_real_
-  }
-  
-  dominant_support_state <- case_when(
-    is.na(phi) | phi == 0 ~ NA_character_,
-    phi > 0 & a > d ~ "++",
-    phi > 0 & d > a ~ "--",
-    phi < 0 & b > cc ~ "+-",
-    phi < 0 & cc > b ~ "-+",
-    TRUE ~ "tie"
+  ranks <- rank(
+    x,
+    ties.method = "average"
   )
   
-  tibble(
-    n_complete = n,
-    n_pp = a,
-    n_mm = d,
-    n_pm = b,
-    n_mp = cc,
-    phi = phi,
-    effect_direction = case_when(
-      phi > 0 ~ "positive",
-      phi < 0 ~ "negative",
-      TRUE ~ NA_character_
-    ),
-    n_support_state1 = state1,
-    n_support_state2 = state2,
-    support_balance = support_balance,
-    minor_support_count = minor_support_count,
-    minor_support_fraction = minor_support_fraction,
-    dominant_support_state = dominant_support_state
-  )
+  U1 <- sum(
+    ranks[g == levels(g)[1]]
+  ) - n1 * (n1 + 1) / 2
+  
+  2 * U1 / (n1 * n2) - 1
 }
 
 ################################################################################
-# 4. Full-history pairwise landscape, separately by region
+# 2a. Year-block bootstrap CI
 ################################################################################
 
-full_history <- map_dfr(REGIONS, function(reg) {
-  
-  idx <- which(meta$region == reg)
-  mat <- X_bin[idx, , drop = FALSE]
-  
-  pairs <- t(combn(colnames(mat), 2))
-  
-  map_dfr(seq_len(nrow(pairs)), function(i) {
-    
-    c1 <- pairs[i, 1]
-    c2 <- pairs[i, 2]
-    
-    tibble(
-      region = reg,
-      from = c1,
-      to = c2
-    ) %>%
-      bind_cols(pair_stats(mat[, c1], mat[, c2]))
-  })
-}) %>%
-  filter(n_complete >= MIN_PAIR_N) %>%
-  rowwise() %>%
-  mutate(
-    dm_from = ifelse(
-      from %in% names(dm_lookup),
-      unname(dm_lookup[from]),
-      NA_character_
-    ),
-    dm_to = ifelse(
-      to %in% names(dm_lookup),
-      unname(dm_lookup[to]),
-      NA_character_
-    ),
-    dm_relationship = classify_dm_relationship(from, to)
-  ) %>%
-  ungroup() %>%
-  mutate(
-    dm_relationship = factor(
-      dm_relationship,
-      levels = c(
-        "same annotation",
-        "overlapping annotation",
-        "different annotation",
-        "unknown"
-      )
-    )
-  )
-
-full_history
-
-write.csv(
-  full_history,
-  file.path(OUTPUT_DIR, "pairwise_phi_balance_full_history.csv"),
-  row.names = FALSE
-)
-
-################################################################################
-# 5. Global phi-vs-balance landscape
-################################################################################
-
-p_landscape <- ggplot(
-  full_history,
-  aes(
-    x = abs(phi),
-    y = support_balance,
-    color = dm_relationship
-  )
-) +
-  geom_point(alpha = 0.45, size = 1.6) +
-  facet_wrap(~region) +
-  coord_cartesian(xlim = c(0, 1), ylim = c(0, 1)) +
-  labs(
-    title = "Pairwise virulence coupling across host differentials",
-    x = expression("|" * phi * "|"),
-    y = "Support balance",
-    color = "Known resistance\ngene relationship"
-  ) +
-  theme_classic(base_size = 12)
-
-p_landscape
-
-ggsave(
-  file.path(OUTPUT_DIR, "phi_vs_support_balance_by_region.pdf"),
-  p_landscape,
-  width = 8,
-  height = 4.5
-)
-
-################################################################################
-# 6. Basic QC
-################################################################################
-
-message("\nFull-history pairs by region:")
-print(full_history %>% count(region))
-
-message("\nPairs by Dm-annotation relationship:")
-print(full_history %>% count(region, dm_relationship))
-
-message("\nSame-annotation pair coverage:")
-print(
-  full_history %>%
-    filter(dm_relationship == "same annotation") %>%
-    group_by(region) %>%
-    summarise(
-      n_pairs = n(),
-      n_ge_100 = sum(n_complete >= 100),
-      median_n_complete = median(n_complete),
-      max_n_complete = max(n_complete),
-      .groups = "drop"
-    )
-)
-
-################################################################################
-# 7. Phi and state balance by region and annotation category
-#
-# IMPORTANT:
-# Both panels use exactly the same filtered pair set.
-################################################################################
-
-dm_analysis <- full_history %>%
-  filter(
-    dm_relationship != "unknown",
-    n_complete >= DM_ANALYSIS_MIN_N,
-    abs(phi) >= DM_ANALYSIS_MIN_ABS_PHI
-  )
-
-p_dm_phi <- ggplot(
-  dm_analysis,
-  aes(
-    x = dm_relationship,
-    y = abs(phi),
-    fill = region
-  )
-) +
-  geom_boxplot(
-    outlier.shape = NA,
-    width = 0.7,
-    alpha = 0.6,
-    position = position_dodge(width = 0.75)
-  ) +
-  geom_point(
-    aes(color = region),
-    position = position_jitterdodge(
-      jitter.width = 0.15,
-      dodge.width = 0.75
-    ),
-    alpha = 0.7,
-    size = 2
-  ) +
-  coord_cartesian(ylim = c(0, 1)) +
-  labs(
-    title = "Phenotype coupling by known resistance-gene relationship",
-    x = NULL,
-    y = expression("|" * phi * "|"),
-    fill = NULL,
-    color = NULL
-  ) +
-  theme_classic(base_size = 12) +
-  theme(
-    axis.text.x = element_text(angle = 20, hjust = 1)
-  )
-
-p_dm_balance <- ggplot(
-  dm_analysis,
-  aes(
-    x = dm_relationship,
-    y = support_balance,
-    fill = region
-  )
-) +
-  geom_boxplot(
-    outlier.shape = NA,
-    width = 0.7,
-    alpha = 0.6,
-    position = position_dodge(width = 0.75)
-  ) +
-  geom_point(
-    aes(color = region),
-    position = position_jitterdodge(
-      jitter.width = 0.15,
-      dodge.width = 0.75
-    ),
-    alpha = 0.7,
-    size = 2
-  ) +
-  coord_cartesian(ylim = c(0, 1)) +
-  labs(
-    title = "State balance by known resistance-gene relationship",
-    x = NULL,
-    y = "Support balance",
-    fill = NULL,
-    color = NULL
-  ) +
-  theme_classic(base_size = 12) +
-  theme(
-    axis.text.x = element_text(angle = 20, hjust = 1)
-  )
-
-print(p_dm_phi)
-print(p_dm_balance)
-
-ggsave(
-  file.path(OUTPUT_DIR, "phi_by_Dm_relationship.pdf"),
-  p_dm_phi,
-  width = 7,
-  height = 4.5
-)
-
-ggsave(
-  file.path(OUTPUT_DIR, "support_balance_by_Dm_relationship.pdf"),
-  p_dm_balance,
-  width = 7,
-  height = 4.5
-)
-
-################################################################################
-# 8. Summary table for each annotation category
-################################################################################
-
-dm_summary <- dm_analysis %>%
-  mutate(abs_phi = abs(phi)) %>%
-  group_by(region, dm_relationship) %>%
-  summarise(
-    n_pairs = n(),
-    
-    median_n_complete = median(n_complete, na.rm = TRUE),
-    
-    median_abs_phi = median(abs_phi, na.rm = TRUE),
-    q1_abs_phi = quantile(abs_phi, 0.25, na.rm = TRUE),
-    q3_abs_phi = quantile(abs_phi, 0.75, na.rm = TRUE),
-    
-    median_balance = median(support_balance, na.rm = TRUE),
-    q1_balance = quantile(support_balance, 0.25, na.rm = TRUE),
-    q3_balance = quantile(support_balance, 0.75, na.rm = TRUE),
-    
-    fraction_phi_ge_0.30 = mean(abs_phi >= 0.30, na.rm = TRUE),
-    fraction_balance_ge_0.50 = mean(support_balance >= 0.50, na.rm = TRUE),
-    
-    fraction_pp_dominant = mean(dominant_support_state == "++", na.rm = TRUE),
-    fraction_mm_dominant = mean(dominant_support_state == "--", na.rm = TRUE),
-    
-    .groups = "drop"
-  )
-
-print(dm_summary)
-
-write.csv(
-  dm_summary,
-  file.path(OUTPUT_DIR, "Dm_relationship_summary_by_region.csv"),
-  row.names = FALSE
-)
-
-# Also save every pair entering Sections 7-8, so the manuscript summary
-# can always be traced back to individual cultivar pairs.
-write.csv(
-  dm_analysis,
-  file.path(OUTPUT_DIR, "Dm_relationship_pairs_used_in_sections_7_8.csv"),
-  row.names = FALSE
-)
-
-################################################################################
-# 8b. Candidate resource: unexpected strong/balanced coupling
-#
-# Hypothesis-generating only. These are NOT interpreted as evidence of linkage.
-################################################################################
-
-candidate_unexpected <- dm_analysis %>%
-  filter(
-    dm_relationship == "different annotation",
-    abs(phi) >= 0.50,
-    support_balance >= 0.50
-  ) %>%
-  mutate(
-    candidate_score = abs(phi) * support_balance
-  ) %>%
-  arrange(desc(candidate_score), desc(n_complete))
-
-print(candidate_unexpected)
-
-write.csv(
-  candidate_unexpected,
-  file.path(OUTPUT_DIR, "candidate_different_annotation_high_phi_high_balance.csv"),
-  row.names = FALSE
-)
-
-################################################################################
-# 9. Network analysis
-#
-# The network is now a visualization module rather than the primary analysis.
-#
-# Edge:
-#   color = Dm annotation category
-#   width = |phi|
-#   line type = positive/negative phi
-#
-# Example:
-#   plot_pair_network("Europe")
-#   plot_pair_network("USA", min_phi = 0.4, min_balance = 0.3)
-################################################################################
-
-plot_pair_network <- function(
-    reg,
-    min_n = NETWORK_MIN_N,
-    min_phi = NETWORK_MIN_ABS_PHI,
-    min_balance = NETWORK_MIN_BALANCE,
-    include_unknown = FALSE,
-    save_pdf = TRUE) {
-  
-  edges <- full_history %>%
-    filter(
-      region == reg,
-      n_complete >= min_n,
-      abs(phi) >= min_phi,
-      support_balance >= min_balance
-    )
-  
-  if (!include_unknown) {
-    edges <- edges %>%
-      filter(dm_relationship != "unknown")
-  }
-  
-  edges <- edges %>%
-    mutate(
-      dm_relationship = as.character(dm_relationship),
-      direction = if_else(phi >= 0, "positive", "negative")
-    )
-  
-  if (nrow(edges) == 0) {
-    message("No edges pass the requested network thresholds for ", reg, ".")
-    return(invisible(NULL))
-  }
-  
-  g <- graph_from_data_frame(
-    edges %>%
-      select(
-        from, to,
-        phi, support_balance,
-        dm_relationship, direction,
-        n_complete
-      ),
-    directed = FALSE
-  )
-  
-  category_colors <- c(
-    "same annotation" = "#0072B2",
-    "overlapping annotation" = "#E69F00",
-    "different annotation" = "#009E73",
-    "unknown" = "grey70"
-  )
-  
-  E(g)$color <- unname(category_colors[E(g)$dm_relationship])
-  E(g)$width <- 1 + 5 * abs(E(g)$phi)
-  E(g)$lty <- ifelse(E(g)$direction == "positive", 1, 2)
-  
-  # Modest degree-based node sizing.
-  V(g)$size <- 6 + 2 * log1p(degree(g))
-  V(g)$label.cex <- 0.7
-  V(g)$color <- "grey90"
-  V(g)$frame.color <- "grey40"
-  
-  set.seed(1)
-  lay <- layout_with_fr(g)
-  
-  plot_network <- function() {
-    plot(
-      g,
-      layout = lay,
-      vertex.label.color = "black",
-      edge.curved = 0.08,
-      main = paste0(
-        reg,
-        ": |phi| >= ", min_phi,
-        ", balance >= ", min_balance,
-        ", N >= ", min_n
-      )
-    )
-    
-    legend(
-      "topleft",
-      legend = names(category_colors),
-      col = category_colors,
-      lwd = 3,
-      bty = "n",
-      cex = 0.8,
-      title = "Dm relationship"
-    )
-    
-    legend(
-      "bottomleft",
-      legend = c("positive phi", "negative phi"),
-      lty = c(1, 2),
-      lwd = 2,
-      bty = "n",
-      cex = 0.8
-    )
-  }
-  
-  plot_network()
-  
-  if (save_pdf) {
-    outfile <- file.path(
-      OUTPUT_DIR,
-      paste0(
-        "network_", reg,
-        "_phi", min_phi,
-        "_balance", min_balance,
-        "_N", min_n,
-        ".pdf"
-      )
-    )
-    
-    pdf(outfile, width = 8, height = 8)
-    plot_network()
-    dev.off()
-    
-    write.csv(
-      edges,
-      sub("\\.pdf$", "_edges.csv", outfile),
-      row.names = FALSE
-    )
-  }
-  
-  invisible(list(
-    graph = g,
-    edges = edges,
-    layout = lay,
-    plot = plot_network
-  ))
-}
-
-
-
-# Uncomment when desired:
-net_EU <- plot_pair_network("Europe")
-net_USA <- plot_pair_network("USA")
-
-net_EU$plot()
-net_USA$plot()
-
-################################################################################
-# 9b. Network statistics
-################################################################################
-build_igraph_for_region <- function(
-    reg,
-    full_history,
-    min_n = NETWORK_MIN_N,
-    min_phi = NETWORK_MIN_ABS_PHI,
-    min_balance = NETWORK_MIN_BALANCE
+block_bootstrap_rb_ci <- function(
+    x,
+    g,
+    year_bin,
+    n_boot = RB_N_BOOT,
+    min_n_per_bin = RB_MIN_GROUP_N_PER_BIN,
+    min_bins = MIN_TEMPORAL_BINS
 ) {
   
-  edges <- full_history %>%
-    filter(
-      region == reg,
-      n_complete >= min_n,
-      abs(phi) >= min_phi,
-      support_balance >= min_balance
-    ) %>%
-    mutate(weight = abs(phi))
+  ok <- !is.na(x) &
+    !is.na(g) &
+    !is.na(year_bin)
   
-  graph_from_data_frame(
-    edges %>% select(from, to, weight, phi, dm_relationship),
-    directed = FALSE
+  x <- x[ok]
+  g <- droplevels(g[ok])
+  year_bin <- year_bin[ok]
+  
+  if (nlevels(g) != 2) {
+    return(c(NA_real_, NA_real_))
+  }
+  
+  lv <- levels(g)
+  
+  counts_1 <- table(
+    year_bin[g == lv[1]]
   )
-}
-
-community_summary <- map_dfr(REGIONS, function(reg) {
-  g <- build_igraph_for_region(reg, full_history)
   
-  wt <- cluster_walktrap(g, weights = E(g)$weight)
-  
-  tibble(
-    region = reg,
-    n_nodes = vcount(g),
-    n_edges = ecount(g),
-    n_communities = length(unique(membership(wt))),
-    modularity = modularity(wt),
-    largest_community_fraction = max(table(membership(wt))) / vcount(g)
+  counts_2 <- table(
+    year_bin[g == lv[2]]
   )
-})
-
-print(community_summary)
-
-
-# Quick null comparison: for each region, generate random graphs matched
-# on node count and edge count, and see where the observed modularity sits.
-compare_to_null <- function(g, n_null = 200) {
-  observed_mod <- modularity(cluster_walktrap(g, weights = E(g)$weight))
   
-  null_mods <- replicate(n_null, {
-    g_null <- sample_gnm(vcount(g), ecount(g))
-    # random graph has no natural weights; use unweighted walktrap for the null
-    modularity(cluster_walktrap(g_null))
-  })
-  
-  tibble(
-    observed_modularity = observed_mod,
-    null_mean = mean(null_mods),
-    null_sd = sd(null_mods),
-    z_score = (observed_mod - mean(null_mods)) / sd(null_mods)
+  bins_1 <- as.numeric(
+    names(counts_1)[
+      counts_1 >= min_n_per_bin
+    ]
   )
-}
-
-null_comparison <- map_dfr(REGIONS, function(reg) {
-  g <- build_igraph_for_region(reg, full_history)
-  compare_to_null(g) %>% mutate(region = reg, .before = 1)
-})
-
-print(null_comparison)
-
-balance_sweep_final <- map_dfr(
-  c(0.00, 0.10, 0.15, 0.20, 0.25, 0.30, 0.35, 0.40, 0.45, 0.50, 0.55, 0.60, 0.65, 0.70),
-  function(bal) {
-    
-    map_dfr(REGIONS, function(reg) {
+  
+  bins_2 <- as.numeric(
+    names(counts_2)[
+      counts_2 >= min_n_per_bin
+    ]
+  )
+  
+  if (
+    length(bins_1) < min_bins ||
+    length(bins_2) < min_bins
+  ) {
+    return(c(NA_real_, NA_real_))
+  }
+  
+  boots <- replicate(
+    n_boot,
+    {
       
-      g <- build_igraph_for_region(
-        reg,
-        full_history,
-        min_n = NETWORK_MIN_N,
-        min_phi = NETWORK_MIN_ABS_PHI,
-        min_balance = bal
+      b1 <- sample(
+        bins_1,
+        length(bins_1),
+        replace = TRUE
       )
       
-      if (vcount(g) < 5) return(tibble())
+      b2 <- sample(
+        bins_2,
+        length(bins_2),
+        replace = TRUE
+      )
       
-      compare_to_null(g) %>%
-        mutate(
-          region = reg,
-          min_balance = bal,
-          .before = 1
+      idx1 <- unlist(
+        lapply(
+          b1,
+          function(bl) {
+            which(
+              g == lv[1] &
+                year_bin == bl
+            )
+          }
+        ),
+        use.names = FALSE
+      )
+      
+      idx2 <- unlist(
+        lapply(
+          b2,
+          function(bl) {
+            which(
+              g == lv[2] &
+                year_bin == bl
+            )
+          }
+        ),
+        use.names = FALSE
+      )
+      
+      xb <- x[
+        c(idx1, idx2)
+      ]
+      
+      gb <- factor(
+        c(
+          rep(lv[1], length(idx1)),
+          rep(lv[2], length(idx2))
+        ),
+        levels = lv
+      )
+      
+      if (length(unique(xb)) < 2) {
+        return(NA_real_)
+      }
+      
+      rank_biserial(
+        xb,
+        gb
+      )
+    }
+  )
+  
+  if (all(is.na(boots))) {
+    return(c(NA_real_, NA_real_))
+  }
+  
+  as.numeric(
+    quantile(
+      boots,
+      c(0.025, 0.975),
+      na.rm = TRUE
+    )
+  )
+}
+
+################################################################################
+# 2b. Temporal-stratified regional effect
+################################################################################
+
+compute_temporal_stratified_r <- function(
+    x,
+    g,
+    year,
+    width = TEMPORAL_BIN_WIDTH,
+    start = TEMPORAL_BIN_ORIGIN,
+    min_n_per_bin = RB_MIN_GROUP_N_PER_BIN,
+    min_bins = MIN_TEMPORAL_BINS,
+    reference_r
+) {
+  
+  g <- droplevels(g)
+  
+  if (nlevels(g) != 2) {
+    return(
+      list(
+        temporal_r = NA_real_,
+        n_bins_tested = 0L,
+        direction_consistent_frac = NA_real_
+      )
+    )
+  }
+  
+  lv <- levels(g)
+  
+  bin_id <- floor_year_bin(
+    year,
+    width,
+    start
+  )
+  
+  dat_tmp <- tibble(
+    x = x,
+    g = g,
+    bin = bin_id
+  ) %>%
+    filter(
+      !is.na(x),
+      !is.na(bin)
+    )
+  
+  per_bin <- dat_tmp %>%
+    group_by(bin) %>%
+    summarise(
+      n1 = sum(g == lv[1]),
+      n2 = sum(g == lv[2]),
+      n_distinct_x = n_distinct(x),
+      .groups = "drop"
+    ) %>%
+    filter(
+      n1 >= min_n_per_bin,
+      n2 >= min_n_per_bin,
+      n_distinct_x >= 2
+    )
+  
+  if (nrow(per_bin) < min_bins) {
+    return(
+      list(
+        temporal_r = NA_real_,
+        n_bins_tested = nrow(per_bin),
+        direction_consistent_frac = NA_real_
+      )
+    )
+  }
+  
+  per_bin$r <- map_dbl(
+    per_bin$bin,
+    function(bl) {
+      
+      d <- dat_tmp %>%
+        filter(
+          bin == bl
         )
-    })
-  }
-)
-
-print(balance_sweep_final)
+      
+      rank_biserial(
+        d$x,
+        droplevels(d$g)
+      )
+    }
+  )
+  
+  weights <- per_bin$n1 *
+    per_bin$n2
+  
+  temporal_r <- weighted.mean(
+    per_bin$r,
+    weights
+  )
+  
+  list(
+    temporal_r = temporal_r,
+    n_bins_tested = nrow(per_bin),
+    direction_consistent_frac =
+      mean(
+        sign(per_bin$r) ==
+          sign(reference_r)
+      )
+  )
+}
 
 ################################################################################
-# 10. Temporal analysis module for any two cultivars in one region
-# Example:
-#
-#   x <- analyze_temporal_pair("NunDm17", "RYZ2164", "Europe")
-#   x$full_history
-#   x$tests
-#   x$yearly
-#   x$metrics_plot
-#   x$states_plot
-#
+# 2c. Run cultivar-by-cultivar regional contrasts
 ################################################################################
 
-analyze_temporal_pair <- function(
-    cultivar1,
-    cultivar2,
-    reg,
-    min_year_n = MIN_YEAR_N,
-    save_files = TRUE) {
+compute_cultivar_contrast <- function(
+    X,
+    meta,
+    group1 = "Europe",
+    group2 = "USA",
+    min_n = RB_MIN_GROUP_N
+) {
   
-  if (!cultivar1 %in% colnames(X_bin)) {
-    stop("Cultivar not found: ", cultivar1)
-  }
-  
-  if (!cultivar2 %in% colnames(X_bin)) {
-    stop("Cultivar not found: ", cultivar2)
-  }
-  
-  if (!reg %in% REGIONS) {
-    stop("Region must be one of: ", paste(REGIONS, collapse = ", "))
-  }
-  
-  # ---------------------------------------------------------------------------
-  # 10a. Full-history statistics for this pair in this region
-  # ---------------------------------------------------------------------------
-  
-  idx_reg <- which(meta$region == reg)
-  
-  pair_full <- pair_stats(
-    X_bin[idx_reg, cultivar1],
-    X_bin[idx_reg, cultivar2]
+  map_dfr(
+    colnames(X),
+    function(cult) {
+      
+      df <- tibble(
+        isolate = rownames(X),
+        score = X[, cult],
+        group = meta[
+          rownames(X),
+          "region"
+        ],
+        year = meta[
+          rownames(X),
+          "year"
+        ]
+      ) %>%
+        filter(
+          group %in% c(
+            group1,
+            group2
+          ),
+          !is.na(score)
+        )
+      
+      n1 <- sum(
+        df$group == group1
+      )
+      
+      n2 <- sum(
+        df$group == group2
+      )
+      
+      if (
+        n1 < min_n ||
+        n2 < min_n
+      ) {
+        return(NULL)
+      }
+      
+      if (
+        n_distinct(df$score) < 2
+      ) {
+        
+        return(
+          tibble(
+            cultivar = cult,
+            n_Europe = n1,
+            n_USA = n2,
+            effect_r = NA_real_,
+            ci_lo = NA_real_,
+            ci_hi = NA_real_,
+            prob_Europe_higher = NA_real_,
+            temporal_r = NA_real_,
+            ratio_temporal_to_overall = NA_real_,
+            n_bins_tested = NA_integer_,
+            direction_consistent_frac = NA_real_,
+            p = NA_real_,
+            temporal_flag = "invariant_cultivar"
+          )
+        )
+      }
+      
+      df$group <- factor(
+        df$group,
+        levels = c(
+          group1,
+          group2
+        )
+      )
+      
+      r <- rank_biserial(
+        df$score,
+        df$group
+      )
+      
+      ci <- block_bootstrap_rb_ci(
+        df$score,
+        df$group,
+        floor_year_bin(
+          df$year
+        )
+      )
+      
+      temporal <- compute_temporal_stratified_r(
+        df$score,
+        df$group,
+        df$year,
+        reference_r = r
+      )
+      
+      p <- wilcox.test(
+        score ~ group,
+        data = df,
+        exact = FALSE
+      )$p.value
+      
+      temporal_flag <- case_when(
+        is.na(temporal$temporal_r) ~
+          "insufficient_temporal_data",
+        
+        sign(temporal$temporal_r) != sign(r) ~
+          "sign_reversal_temporal_artifact",
+        
+        abs(temporal$temporal_r) <
+          0.5 * abs(r) ~
+          "attenuated_temporal_artifact",
+        
+        TRUE ~
+          "temporally_consistent"
+      )
+      
+      tibble(
+        cultivar = cult,
+        n_Europe = n1,
+        n_USA = n2,
+        effect_r = r,
+        ci_lo = ci[1],
+        ci_hi = ci[2],
+        
+        # Europe > USA probability, with ties given half weight.
+        prob_Europe_higher =
+          (1 + r) / 2,
+        
+        temporal_r =
+          temporal$temporal_r,
+        
+        ratio_temporal_to_overall =
+          ifelse(
+            r == 0,
+            NA_real_,
+            temporal$temporal_r / r
+          ),
+        
+        n_bins_tested =
+          temporal$n_bins_tested,
+        
+        direction_consistent_frac =
+          temporal$direction_consistent_frac,
+        
+        p = p,
+        temporal_flag = temporal_flag
+      )
+    }
   ) %>%
     mutate(
-      region = reg,
-      cultivar1 = cultivar1,
-      cultivar2 = cultivar2,
-      dm1 = ifelse(
-        cultivar1 %in% names(dm_lookup),
-        unname(dm_lookup[cultivar1]),
-        NA_character_
-      ),
-      dm2 = ifelse(
-        cultivar2 %in% names(dm_lookup),
-        unname(dm_lookup[cultivar2]),
-        NA_character_
-      ),
-      dm_relationship = classify_dm_relationship(cultivar1, cultivar2),
-      .before = 1
-    )
-  
-  # ---------------------------------------------------------------------------
-  # 10b. Yearly statistics
-  # ---------------------------------------------------------------------------
-  
-  years <- sort(unique(
-    meta$year[
-      meta$region == reg &
-        !is.na(meta$year)
-    ]
-  ))
-  
-  yearly <- map_dfr(years, function(yr) {
-    
-    idx <- which(
-      meta$region == reg &
-        meta$year == yr
-    )
-    
-    stats <- pair_stats(
-      X_bin[idx, cultivar1],
-      X_bin[idx, cultivar2]
-    )
-    
-    tibble(
-      region = reg,
-      cultivar1 = cultivar1,
-      cultivar2 = cultivar2,
-      year = yr
+      FDR = p.adjust(
+        p,
+        method = "BH"
+      )
     ) %>%
-      bind_cols(stats)
-  }) %>%
-    filter(n_complete > 0) %>%
-    mutate(
-      enough_n = n_complete >= min_year_n,
-      both_states_cultivar1 = (n_pp + n_pm > 0) & (n_mp + n_mm > 0),
-      both_states_cultivar2 = (n_pp + n_mp > 0) & (n_pm + n_mm > 0),
-      informative_for_stratified_test =
-        enough_n &
-        both_states_cultivar1 &
-        both_states_cultivar2,
-      f_pp = n_pp / n_complete,
-      f_mm = n_mm / n_complete,
-      f_pm = n_pm / n_complete,
-      f_mp = n_mp / n_complete
-    )
-  
-  yearly_plot <- yearly %>%
-    filter(enough_n)
-  
-  # ---------------------------------------------------------------------------
-  # 10c. Build 2 x 2 x year array for CMH / Breslow-Day
-  #
-  # Formal tests use only years with adequate N and both states represented
-  # for each cultivar, so each stratum contributes information about the OR.
-  # ---------------------------------------------------------------------------
-  
-  informative <- yearly %>%
-    filter(informative_for_stratified_test)
-  
-  arr <- NULL
-  
-  if (nrow(informative) >= 2) {
-    
-    arr <- array(
-      NA_real_,
-      dim = c(2, 2, nrow(informative)),
-      dimnames = list(
-        cultivar1 = c("virulent", "avirulent"),
-        cultivar2 = c("virulent", "avirulent"),
-        year = as.character(informative$year)
+    arrange(
+      desc(
+        abs(effect_r)
       )
     )
+}
+
+cultivar_diff <- compute_cultivar_contrast(
+  X_ord,
+  meta
+)
+
+write.csv(
+  cultivar_diff,
+  file.path(
+    OUTPUT_DIR,
+    "cultivar_eu_usa_contrast.csv"
+  ),
+  row.names = FALSE
+)
+
+top_cultivars <- cultivar_diff %>%
+  filter(
+    !is.na(effect_r),
+    abs(effect_r) >= MIN_ABS_EFFECT_R
+  ) %>%
+  slice_max(
+    abs(effect_r),
+    n = 20,
+    with_ties = FALSE
+  )
+
+cat(
+  "\nStrongest Europe-USA cultivar contrasts:\n"
+)
+
+print(
+  top_cultivars
+)
+
+################################################################################
+# 3. Plot strongest regional contrasts
+################################################################################
+
+top_cultivars_display <- cultivar_diff %>%
+  filter(
+    !is.na(effect_r),
+    abs(effect_r) >= MIN_ABS_EFFECT_R,
+    !temporal_flag %in% c(
+      "sign_reversal_temporal_artifact",
+      "attenuated_temporal_artifact"
+    )
+  ) %>%
+  slice_max(
+    abs(effect_r),
+    n = 20,
+    with_ties = FALSE
+  )
+
+p_cultivar_diff <- ggplot(
+  top_cultivars_display,
+  aes(
+    x = reorder(
+      cultivar,
+      effect_r
+    ),
+    y = effect_r
+  )
+) +
+  geom_col(
+    fill = "grey45"
+  ) +
+  geom_errorbar(
+    aes(
+      ymin = ci_lo,
+      ymax = ci_hi
+    ),
+    width = 0.2,
+    color = "grey20"
+  ) +
+  geom_hline(
+    yintercept = 0,
+    linetype = "dashed"
+  ) +
+  coord_flip() +
+  theme_classic(
+    base_size = 12
+  ) +
+  labs(
+    x = "Differential cultivar",
+    y = paste0(
+      "Rank-biserial effect\n",
+      "(positive = higher virulence score in Europe)"
+    ),
+    title = "Strongest cultivar-specific Europe-USA virulence contrasts",
+    subtitle = paste0(
+      "95% year-block bootstrap CI; ",
+      RB_N_BOOT,
+      " replicates"
+    )
+  )
+
+ggsave(
+  file.path(
+    OUTPUT_DIR,
+    "cultivar_eu_usa_contrast.pdf"
+  ),
+  p_cultivar_diff,
+  width = 9,
+  height = 5
+)
+
+################################################################################
+# 2. Build temporal virulence-frequency table
+################################################################################
+
+TEMPORAL_BIN_ORIGIN <- floor(
+  min(
+    meta$year,
+    na.rm = TRUE
+  ) / BIN_WIDTH
+) * BIN_WIDTH
+
+floor_year_bin <- function(
+    year,
+    width = BIN_WIDTH,
+    start = TEMPORAL_BIN_ORIGIN
+) {
+  start +
+    width *
+    floor(
+      (year - start) / width
+    )
+}
+
+freq_binned <- as.data.frame(
+  X_bin
+) %>%
+  rownames_to_column(
+    "isolate"
+  ) %>%
+  pivot_longer(
+    -isolate,
+    names_to = "Cultivar",
+    values_to = "virulent"
+  ) %>%
+  left_join(
+    meta %>%
+      rownames_to_column(
+        "isolate"
+      ) %>%
+      transmute(
+        isolate,
+        Region = as.character(region),
+        year
+      ),
+    by = "isolate"
+  ) %>%
+  filter(
+    Region %in% REGIONS,
+    !is.na(year),
+    !is.na(virulent)
+  ) %>%
+  mutate(
+    bin_start =
+      floor_year_bin(year),
     
-    for (i in seq_len(nrow(informative))) {
-      arr[, , i] <- matrix(
-        c(
-          informative$n_pp[i],
-          informative$n_pm[i],
-          informative$n_mp[i],
-          informative$n_mm[i]
+    bin_mid =
+      bin_start +
+      (BIN_WIDTH - 1) / 2
+  ) %>%
+  group_by(
+    Cultivar,
+    Region,
+    bin_start,
+    bin_mid
+  ) %>%
+  summarise(
+    n = n(),
+    n_virulent =
+      sum(
+        virulent == 1
+      ),
+    freq =
+      mean(
+        virulent == 1
+      ),
+    .groups = "drop"
+  ) %>%
+  filter(
+    n >= MIN_N_PER_BIN
+  )
+
+write.csv(
+  freq_binned,
+  file.path(
+    OUTPUT_DIR,
+    "cultivar_virulence_frequency_binned.csv"
+  ),
+  row.names = FALSE
+)
+
+################################################################################
+# 3. Fixed point-size scale across all plots
+################################################################################
+
+# IMPORTANT:
+# Every plot uses the SAME n limits and breaks.
+# Therefore a circle representing n = 500 has the same area in every panel.
+
+GLOBAL_N_RANGE <- range(
+  freq_binned$n,
+  na.rm = TRUE
+)
+
+candidate_breaks <- c(
+  15,
+  25,
+  50,
+  100,
+  250,
+  500,
+  750,
+  1000,
+  1250,
+  1500
+)
+
+GLOBAL_N_BREAKS <- candidate_breaks[
+  candidate_breaks >= GLOBAL_N_RANGE[1] &
+    candidate_breaks <= GLOBAL_N_RANGE[2]
+]
+
+# If the automatic list gives too many legend values,
+# manually choose a smaller common set here, e.g.:
+#
+# GLOBAL_N_BREAKS <- c(50, 250, 500, 1000)
+
+cat(
+  "\nGlobal sample-size range:",
+  GLOBAL_N_RANGE[1],
+  "to",
+  GLOBAL_N_RANGE[2],
+  "\n"
+)
+
+cat(
+  "Point-size legend breaks:",
+  paste(
+    GLOBAL_N_BREAKS,
+    collapse = ", "
+  ),
+  "\n"
+)
+
+################################################################################
+# 4. Deployment-history annotations
+#
+# These are deliberately approximate regional deployment starts based on
+# the historical table. They should be interpreted as reference points,
+# not exact dates of first commercial exposure.
+################################################################################
+
+deployment_history <- tribble(
+  ~Cultivar,     ~Region,   ~deploy_start, ~deployment_note,
+  
+  "Ninja",       "Europe",   1993, "Large number of varieties since 1990s",
+  "Ninja",       "USA",      2010, "Deployed since 2010s",
+  
+  "Argeles",     "Europe",   2000, "Large number of varieties since 2000s",
+  "Argeles",     "USA",      2010, "Deployed since 2010s",
+  
+  "RYZ2164",     "Europe",   2000, "Large number of varieties since 2000s",
+  "RYZ2164",     "USA",      2010, "Deployed since 2010s",
+  
+  "RYZ910457",   "Europe",   2005, "Medium number of varieties since ~2005",
+  "RYZ910457",   "USA",      2015, "Deployed since 2015s"
+)
+
+################################################################################
+# 5. Plotting function
+################################################################################
+
+plot_virulence_frequency <- function(
+    cult,
+    show_deployment = TRUE
+) {
+  
+  df <- freq_binned %>%
+    filter(
+      Cultivar == cult
+    )
+  
+  if (
+    nrow(df) == 0
+  ) {
+    stop(
+      "No frequency data found for cultivar: ",
+      cult
+    )
+  }
+  
+  p <- ggplot(
+    df,
+    aes(
+      x = bin_mid,
+      y = freq,
+      color = Region,
+      group = Region
+    )
+  ) +
+    geom_line(
+      linewidth = 0.6,
+      alpha = 0.7
+    ) +
+    geom_point(
+      aes(
+        size = n
+      ),
+      alpha = 0.85
+    ) +
+    scale_size_area(
+      max_size = 10,
+      limits = GLOBAL_N_RANGE,
+      breaks = GLOBAL_N_BREAKS,
+      name = "n isolates"
+    ) +
+    coord_cartesian(
+      ylim = c(0, 1)
+    ) +
+    scale_y_continuous(
+      breaks = seq(
+        0,
+        1,
+        by = 0.25
+      )
+    ) +
+    theme_classic(
+      base_size = 12
+    ) +
+    labs(
+      title =
+        paste0(
+          "Temporal virulence frequency: ",
+          cult
         ),
-        nrow = 2,
-        byrow = TRUE
+      x =
+        paste0(
+          BIN_WIDTH,
+          "-year bin midpoint"
+        ),
+      y =
+        "Frequency of virulence",
+      color =
+        "Region"
+    )
+  
+  if (
+    show_deployment
+  ) {
+    
+    deploy_df <- deployment_history %>%
+      filter(
+        Cultivar == cult
       )
+    
+    if (
+      nrow(deploy_df) > 0
+    ) {
+      
+      p <- p +
+        geom_vline(
+          data = deploy_df,
+          aes(
+            xintercept = deploy_start,
+            color = Region
+          ),
+          linetype = "dashed",
+          linewidth = 0.6,
+          alpha = 0.8,
+          show.legend = FALSE
+        )
     }
   }
   
-  # ---------------------------------------------------------------------------
-  # 10d. CMH and Breslow-Day
-  # ---------------------------------------------------------------------------
-  
-  if (is.null(arr)) {
-    
-    tests <- tibble(
-      region = reg,
-      cultivar1 = cultivar1,
-      cultivar2 = cultivar2,
-      n_years_with_data = nrow(yearly),
-      n_years_plotted = nrow(yearly_plot),
-      n_informative_years = nrow(informative),
-      informative_years = paste(informative$year, collapse = ";"),
-      cmh_or = NA_real_,
-      cmh_p = NA_real_,
-      bd_statistic = NA_real_,
-      bd_df = NA_real_,
-      bd_p = NA_real_
-    )
-    
-  } else {
-    
-    cmh <- mantelhaen.test(arr)
-    
-    bd <- tryCatch(
-      DescTools::BreslowDayTest(
-        arr,
-        OR = unname(cmh$estimate)
-      ),
-      error = function(e) NULL
-    )
-    
-    tests <- tibble(
-      region = reg,
-      cultivar1 = cultivar1,
-      cultivar2 = cultivar2,
-      n_years_with_data = nrow(yearly),
-      n_years_plotted = nrow(yearly_plot),
-      n_informative_years = nrow(informative),
-      informative_years = paste(informative$year, collapse = ";"),
-      cmh_or = unname(cmh$estimate),
-      cmh_p = cmh$p.value,
-      bd_statistic = if (is.null(bd)) NA_real_ else unname(bd$statistic),
-      bd_df = if (is.null(bd)) NA_real_ else unname(bd$parameter),
-      bd_p = if (is.null(bd)) NA_real_ else bd$p.value
-    )
-  }
-  
-  # ---------------------------------------------------------------------------
-  # 10e. Temporal phi + state-balance plots
-  #
-  # Phi is always shown from -1 to 1.
-  # Support balance is always shown from 0 to 1.
-  # ---------------------------------------------------------------------------
-  
-  p_phi <- ggplot(
-    yearly_plot,
-    aes(x = year, y = phi)
-  ) +
-    geom_hline(
-      yintercept = 0,
-      linetype = 3
-    ) +
-    geom_line(linewidth = 0.7, na.rm = TRUE) +
-    geom_point(
-      aes(size = n_complete),
-      alpha = 0.8,
-      na.rm = TRUE
-    ) +
-    scale_y_continuous(
-      limits = c(-1, 1),
-      breaks = seq(-1, 1, 0.5)
-    ) +
-    scale_size_continuous(range = c(1.5, 5)) +
-    labs(
-      title = expression(phi),
-      x = NULL,
-      y = expression(phi),
-      size = "Shared isolates"
-    ) +
-    theme_classic(base_size = 11)
-  
-  p_balance <- ggplot(
-    yearly_plot,
-    aes(x = year, y = support_balance)
-  ) +
-    geom_line(linewidth = 0.7, na.rm = TRUE) +
-    geom_point(
-      aes(size = n_complete),
-      alpha = 0.8,
-      na.rm = TRUE
-    ) +
-    scale_y_continuous(
-      limits = c(0, 1),
-      breaks = seq(0, 1, 0.25)
-    ) +
-    scale_size_continuous(range = c(1.5, 5)) +
-    labs(
-      title = "Support balance",
-      x = "Collection year",
-      y = "Support balance",
-      size = "Shared isolates"
-    ) +
-    theme_classic(base_size = 11)
-  
-  p_metrics <- (
-    p_phi /
-      p_balance
-  ) +
-    patchwork::plot_annotation(
-      title = paste0(
-        cultivar1, " – ", cultivar2,
-        " (", reg, ")"
-      ),
-      subtitle = paste0(
-        "CMH P = ",
-        ifelse(
-          is.na(tests$cmh_p),
-          "NA",
-          format.pval(tests$cmh_p, digits = 3)
-        ),
-        "; Breslow-Day P = ",
-        ifelse(
-          is.na(tests$bd_p),
-          "NA",
-          format.pval(tests$bd_p, digits = 3)
-        )
-      )
-    )
-  
-  # ---------------------------------------------------------------------------
-  # 10f. Joint-state composition plot
-  #
-  # 100% stacked bars show the actual composition of pairwise-complete isolates
-  # in each year:
-  #   ++ = virulent on both cultivars
-  #   -- = avirulent on both cultivars
-  #   +- / -+ = discordant reactions
-  # ---------------------------------------------------------------------------
-  
-  state_long <- yearly_plot %>%
-    select(
-      year, n_complete,
-      f_pp, f_mm, f_pm, f_mp
-    ) %>%
-    pivot_longer(
-      cols = starts_with("f_"),
-      names_to = "state",
-      values_to = "frequency"
-    ) %>%
-    mutate(
-      state = recode(
-        state,
-        f_pp = "++",
-        f_mm = "--",
-        f_pm = "+-",
-        f_mp = "-+"
-      ),
-      state = factor(
-        state,
-        levels = c("++", "+-", "-+", "--")
-      )
-    )
-  
-  p_states <- ggplot(
-    state_long,
-    aes(
-      x = factor(year),
-      y = frequency,
-      fill = state
-    )
-  ) +
-    geom_col(
-      width = 0.85,
-      color = "white",
-      linewidth = 0.15
-    ) +
-    scale_y_continuous(
-      limits = c(0, 1),
-      labels = scales::percent_format(),
-      expand = expansion(mult = c(0, 0))
-    ) +
-    labs(
-      title = paste0(
-        "Joint phenotype composition: ",
-        cultivar1, " – ", cultivar2,
-        " (", reg, ")"
-      ),
-      x = "Collection year",
-      y = "Fraction of pairwise-complete isolates",
-      fill = "Joint state"
-    ) +
-    theme_classic(base_size = 11) +
-    theme(
-      axis.text.x = element_text(
-        angle = 45,
-        hjust = 1
-      )
-    )
-  
-  # ---------------------------------------------------------------------------
-  # 10g. Optional outputs
-  # ---------------------------------------------------------------------------
-  
-  if (save_files) {
-    
-    safe_name <- paste(
-      gsub("[^A-Za-z0-9]+", "_", cultivar1),
-      gsub("[^A-Za-z0-9]+", "_", cultivar2),
-      gsub("[^A-Za-z0-9]+", "_", reg),
-      sep = "__"
-    )
-    
-    write.csv(
-      pair_full,
-      file.path(
-        OUTPUT_DIR,
-        paste0("pair_", safe_name, "_full_history.csv")
-      ),
-      row.names = FALSE
-    )
-    
-    write.csv(
-      yearly,
-      file.path(
-        OUTPUT_DIR,
-        paste0("pair_", safe_name, "_yearly.csv")
-      ),
-      row.names = FALSE
-    )
-    
-    write.csv(
-      tests,
-      file.path(
-        OUTPUT_DIR,
-        paste0("pair_", safe_name, "_CMH_BreslowDay.csv")
-      ),
-      row.names = FALSE
-    )
-    
-    ggsave(
-      file.path(
-        OUTPUT_DIR,
-        paste0("pair_", safe_name, "_temporal_phi_balance.pdf")
-      ),
-      p_metrics,
-      width = 6.5,
-      height = 6
-    )
-    
-    ggsave(
-      file.path(
-        OUTPUT_DIR,
-        paste0("pair_", safe_name, "_joint_states.pdf")
-      ),
-      p_states,
-      width = 7,
-      height = 4.5
-    )
-  }
-  
-  invisible(list(
-    full_history = pair_full,
-    tests = tests,
-    yearly = yearly,
-    informative_years = informative,
-    array = arr,
-    metrics_plot = p_metrics,
-    states_plot = p_states
-  ))
+  p
 }
+
 
 
 ################################################################################
+# 7. Optional: plot any cultivar manually
+################################################################################
 
-check_network_thresholds <- function(
-    reg,
-    full_history,
-    min_n = NETWORK_MIN_N,
-    min_phi = NETWORK_MIN_ABS_PHI,
-    min_balance = NETWORK_MIN_BALANCE
-) {
-  
-  edges <- full_history %>%
-    filter(
-      region == reg,
-      n_complete >= min_n,
-      abs(phi) >= min_phi,
-      support_balance >= min_balance
-    ) %>%
-    mutate(
-      node1 = pmin(from, to),
-      node2 = pmax(from, to)
-    ) %>%
-    distinct(node1, node2, .keep_all = TRUE)
-  
-  nodes <- sort(unique(c(edges$from, edges$to)))
-  
-  cat("\nRegion:", reg, "\n")
-  cat("Thresholds:\n")
-  cat("  N >=", min_n, "\n")
-  cat("  |phi| >=", min_phi, "\n")
-  cat("  balance >=", min_balance, "\n\n")
-  
-  cat("Number of nodes:", length(nodes), "\n")
-  cat("Number of edges:", nrow(edges), "\n")
-  
-  list(
-    region = reg,
-    thresholds = c(
-      min_n = min_n,
-      min_phi = min_phi,
-      min_balance = min_balance
-    ),
-    n_nodes = length(nodes),
-    n_edges = nrow(edges),
-    nodes = nodes,
-    edges = edges
-  )
-}
+# Examples:
+#
+print(plot_virulence_frequency("RYZ910457"))
+# print(plot_virulence_frequency("Argeles"))
+# print(plot_virulence_frequency("RYZ2164"))
+# print(plot_virulence_frequency("RYZ910457"))
+#
+# Without deployment reference lines:
+#
+# print(
+#   plot_virulence_frequency(
+#     "RYZ910457",
+#     show_deployment = FALSE
+#   )
+# )
 
+################################################################################
+# 8. Summary
+################################################################################
 
-check_EU <- check_network_thresholds(
-  "Europe",
-  full_history
+cat(
+  "\nDone.\n"
 )
 
-check_USA <- check_network_thresholds(
-  "USA",
-  full_history
+cat(
+  "Frequency table: ",
+  file.path(
+    OUTPUT_DIR,
+    "cultivar_virulence_frequency_binned.csv"
+  ),
+  "\n",
+  sep = ""
+)
+
+cat(
+  "Selected cultivar plots written to: ",
+  OUTPUT_DIR,
+  "\n",
+  sep = ""
 )
