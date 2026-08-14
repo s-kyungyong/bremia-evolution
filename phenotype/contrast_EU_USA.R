@@ -432,7 +432,7 @@ write.csv(
 
 
 ################################################################################
-# 8. Phenotype richness across clustering scales            --------------------------> NEED TO CHECK 
+# 8. Phenotype richness across clustering scales          
 ################################################################################
 
 message("Clustering phenotype distance matrix for richness.")
