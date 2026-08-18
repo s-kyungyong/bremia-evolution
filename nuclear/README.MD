@@ -261,6 +261,18 @@ bcftools view \
 bcftools index -t eu_usa.full_snps.vcf.gz
 
 
+awk '$2 =="USA"' poplist.txt | cut -f1 > usa_samples.txt
+
+bcftools view \
+  -S usa_samples.txt \
+  -a \
+  -m2 -M2 -v snps \
+  -Oz \
+  -o usa.full_snps.vcf.gz \
+  ../01.NUCLEAR/inclusive/inclusive.all_snps.biallelic.filtered.vcf.gz
+
+bcftools index -t eu_usa.full_snps.vcf.gz
+
 
 ``` 
 #combine distance matrix with metadata 
