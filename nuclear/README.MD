@@ -220,6 +220,17 @@ log9.out:CV error (K=9): 0.21265
 Rscript admixture_visualization.R
 ``` 
 
+
+```
+# Convert to PLINK binary first (admixtools2 reads PLINK bed/bim/fam directly)
+plink2 --vcf nuclear.raw.biallelic.filtered.vcf.gz \
+  --make-bed \
+  --allow-extra-chr \
+  --set-missing-var-ids @:# \
+  --out nuclear.raw.biallelic.filtered
+```
+
+
 ### 6. NeighborNet
 
 **📥 Inputs**  
