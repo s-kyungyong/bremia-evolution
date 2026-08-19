@@ -491,3 +491,59 @@ Observed rbarD = 0.02110957
 Converting subset to matrix...
 Matrix dimensions: 39 x 5000
 Starting 9999 permutations on 8 cores...
+
+============================
+USA - homokaryons only
+Observed rbarD: 0.02110957
+Null mean: -4.346059e-07
+Null 95%: -9.45619e-05 - 0.0001156876
+Permutation P: 1e-04
+============================
+Elapsed time: 330.973 seconds
+############################################################
+# EU - homokaryons only
+############################################################
+
+========================================
+Running: EU - homokaryons only
+========================================
+Individuals: 28
+Available SNPs: 1088570
+Sampling 5000 SNPs...
+Subset complete.
+Individuals: 28
+SNPs: 5000
+Calculating observed rbarD...
+Observed rbarD = 0.009756264
+Converting subset to matrix...
+Matrix dimensions: 28 x 5000
+Starting 9999 permutations on 8 cores...
+
+============================
+EU - homokaryons only
+Observed rbarD: 0.009756264
+Null mean: 4.791597e-07
+Null 95%: -9.09736e-05 - 0.0001185089
+Permutation P: 1e-04
+============================
+Elapsed time: 279.639 seconds
+
+
+========================================
+FINAL SUMMARY
+========================================
+       analysis                  label n_ind n_snps observed_rbarD
+        USA_all     USA - all isolates    85   5000    0.016245426
+         EU_all      EU - all isolates    55   5000    0.009508298
+ USA_homokaryon USA - homokaryons only    39   5000    0.021109573
+  EU_homokaryon  EU - homokaryons only    28   5000    0.009756264
+     null_mean      null_sd     null_q025    null_q975 p_value n_perm
+  3.748902e-07 3.116189e-05 -5.620177e-05 6.700454e-05   1e-04   9999
+  2.019029e-07 2.996724e-05 -5.370664e-05 6.447886e-05   1e-04   9999
+ -4.346059e-07 5.409792e-05 -9.456190e-05 1.156876e-04   1e-04   9999
+  4.791597e-07 5.344143e-05 -9.097360e-05 1.185089e-04   1e-04   9999
+ elapsed_seconds
+        1006.619
+         610.834
+         330.973
+         279.639
