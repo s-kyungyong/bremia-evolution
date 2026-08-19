@@ -336,3 +336,15 @@ Rscript plot_windowed_ibs_v2.R \
   --min-sites-per-window 50 \
   --xlim-mb 0,6.1 \
   --out results/chr12_windowed_ibs.pdf
+
+
+#sexual recombinations
+
+plink2 --bfile ../01.NUCLEAR/inclusive/inclusive.filtered.ldpruned \
+  --export A \
+  --out inclusive.filtered.ldpruned.additive
+
+sed 's/\t/ /g' inclusive.filtered.ldpruned.additive.raw > inclusive.filtered.ldpruned.additive.fixed.raw
+
+
+  
