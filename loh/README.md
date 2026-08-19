@@ -347,4 +347,147 @@ plink2 --bfile ../01.NUCLEAR/inclusive/inclusive.filtered.ldpruned \
 sed 's/\t/ /g' inclusive.filtered.ldpruned.additive.raw > inclusive.filtered.ldpruned.additive.fixed.raw
 
 
-  
+  Full genotype dataset
+Individuals: 161
+SNPs: 1088570
+
+Karyotic states in metadata:
+
+      ambiguous heterokaryon homokaryon
+  EU          1           26         28
+  USA         5           41         39
+
+========================================
+Available samples
+========================================
+All isolates:
+   EU : 55
+   USA: 85
+
+Homokaryons only:
+   EU : 28
+   USA: 39
+
+========================================
+Running: All isolates
+EU available: 55
+USA available: 85
+Balanced n: 50 per region
+SNPs per replicate: 5000
+Replicates: 1000
+========================================
+
+========================================
+Running: Homokaryons only
+EU available: 28
+USA available: 39
+Balanced n: 23 per region
+SNPs per replicate: 5000
+Replicates: 1000
+========================================
+
+
+========================================
+FINAL SUMMARY
+========================================
+       comparison n_ind_per_region n_replicates  EU_median     EU_q025
+     All isolates               50         1000 0.01020111 0.008815615
+ Homokaryons only               23         1000 0.01078982 0.007414585
+    EU_q975 USA_median   USA_q025   USA_q975 delta_median  delta_q025
+ 0.01171334 0.01690596 0.01370035 0.02088719  0.006753929 0.003077027
+ 0.01439346 0.02252585 0.01492845 0.03345966  0.011741387 0.003390124
+ delta_q975 proportion_USA_gt_EU
+ 0.01093106                1.000
+ 0.02359202                0.998
+
+Karyotic-state counts:
+
+      ambiguous heterokaryon homokaryon
+  EU          1           26         28
+  USA         5           41         39
+
+========================================
+SUBSET SIZES
+========================================
+USA all: 85
+EU all: 55
+USA homokaryons: 39
+EU homokaryons: 28
+
+
+############################################################
+# USA - all isolates
+############################################################
+
+========================================
+Running: USA - all isolates
+========================================
+Individuals: 85
+Available SNPs: 1088570
+Sampling 5000 SNPs...
+Subset complete.
+Individuals: 85
+SNPs: 5000
+Calculating observed rbarD...
+Observed rbarD = 0.01624543
+Converting subset to matrix...
+Matrix dimensions: 85 x 5000
+Starting 9999 permutations on 8 cores...
+
+============================
+USA - all isolates
+Observed rbarD: 0.01624543
+Null mean: 3.748902e-07
+Null 95%: -5.620177e-05 - 6.700454e-05
+Permutation P: 1e-04
+============================
+Elapsed time: 1006.619 seconds
+
+
+############################################################
+# EU - all isolates
+############################################################
+
+========================================
+Running: EU - all isolates
+========================================
+Individuals: 55
+Available SNPs: 1088570
+Sampling 5000 SNPs...
+Subset complete.
+Individuals: 55
+SNPs: 5000
+Calculating observed rbarD...
+Observed rbarD = 0.009508298
+Converting subset to matrix...
+Matrix dimensions: 55 x 5000
+Starting 9999 permutations on 8 cores...
+
+============================
+EU - all isolates
+Observed rbarD: 0.009508298
+Null mean: 2.019029e-07
+Null 95%: -5.370664e-05 - 6.447886e-05
+Permutation P: 1e-04
+============================
+Elapsed time: 610.834 seconds
+
+
+############################################################
+# USA - homokaryons only
+############################################################
+
+========================================
+Running: USA - homokaryons only
+========================================
+Individuals: 39
+Available SNPs: 1088570
+Sampling 5000 SNPs...
+Subset complete.
+Individuals: 39
+SNPs: 5000
+Calculating observed rbarD...
+Observed rbarD = 0.02110957
+Converting subset to matrix...
+Matrix dimensions: 39 x 5000
+Starting 9999 permutations on 8 cores...
