@@ -21,7 +21,7 @@ set.seed(1)
 # 0. Parameters
 ################################################################################
 
-INPUT_FILE <- "../US_vs_EU/phenotype_metadata.txt"
+INPUT_FILE <- "phenotype_metadata.txt"
 OUTPUT_DIR <- "Monterey_B1_phenotype"
 dir.create(OUTPUT_DIR, showWarnings = FALSE, recursive = TRUE)
 
