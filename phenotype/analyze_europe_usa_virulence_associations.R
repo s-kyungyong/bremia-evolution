@@ -1389,3 +1389,22 @@ check_USA <- check_network_thresholds(
   "USA",
   full_history
 )
+
+################################################################################
+# 11. Manuscript temporal-pair analyses (Figure 2B-D)
+################################################################################
+
+temporal_pairs <- list(
+  RYZ910457_RYZ2164_Europe = analyze_temporal_pair(
+    "RYZ910457", "RYZ2164", "Europe"
+  ),
+  RYZ910457_RYZ2164_USA = analyze_temporal_pair(
+    "RYZ910457", "RYZ2164", "USA"
+  ),
+  Design_UCDM14_Europe = analyze_temporal_pair(
+    "Design", "UCDM14", "Europe"
+  ),
+  PIVT1309_Mariska_USA = analyze_temporal_pair(
+    "PIVT1309", "Mariska", "USA"
+  )
+)
