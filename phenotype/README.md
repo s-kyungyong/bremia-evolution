@@ -6,34 +6,17 @@ This directory contains the R scripts used to analyze historical virulence pheno
 
 The analyses use `phenotype_metadata.txt`, which contains isolate metadata and virulence scores for the lettuce differential cultivars. The repository copy is located in the [`data/`](../data/) directory.
 
-The scripts currently expect `phenotype_metadata.txt` in the working directory. When running an analysis from this directory, copy or link the input file here first.
+Before running a script, set its `INPUT_FILE` variable to the location of `phenotype_metadata.txt`.
 
 ## Software requirements
 
-The regional comparison requires R with the following packages:
-
-```r
-cluster
-vegan
-dplyr
-ggplot2
-```
-
-Additional packages required by the exploratory and Monterey County analyses are loaded within their respective scripts.
+The scripts use R packages including `cluster`, `vegan`, `dplyr`, `tidyr`, `purrr`, `tibble`, `ggplot2`, `segmented`, `DescTools`, `igraph`, `ggrepel`, and `patchwork`. Packages required for geographic and interactive exploratory plots are loaded within `explore_europe_usa_phenotypes.R`.
 
 ## Analyses
 
-### 1. Exploratory regional phenotype analyses
+### 1. Regional phenotype diversity and temporal turnover (Figure 1)
 
-[`explore_europe_usa_phenotypes.R`](explore_europe_usa_phenotypes.R) generates supporting summaries and visualizations of European and U.S. isolates, including sampling distributions, geographic maps, phenotype ordinations, and cultivar-level temporal summaries.
-
-```bash
-Rscript analysis_phenotype_us_eu.R
-```
-
-### 2. Phenotypic comparison between Europe and the USA
-
-[`compare_europe_usa_phenotypes.R`](compare_europe_usa_phenotypes.R) performs the principal regional phenotype analyses reported in the manuscript:
+[`compare_europe_usa_phenotypes.R`](compare_europe_usa_phenotypes.R) performs the principal regional phenotype comparisons:
 
 - PERMANOVA of overall regional differentiation
 - PERMDISP analysis of within-region phenotypic dispersion
@@ -42,16 +25,48 @@ Rscript analysis_phenotype_us_eu.R
 - annual Bray–Curtis virulence turnover
 - summaries and bootstrap comparisons of turnover episodicity
 
-
 ```bash
-Rscript contrast_EU_USA.R
+Rscript compare_europe_usa_phenotypes.R
 ```
 
+### 2. Cultivar-level virulence contrasts and association networks (Figure 2)
 
-### 3. Monterey County and mating-type analyses
+[`contrast_EU_USA_cultivars.R`](contrast_EU_USA_cultivars.R) performs cultivar-specific Europe–USA comparisons and temporal analyses:
+
+- rank-biserial regional contrasts on the five-state ordinal phenotype scale
+- year-block bootstrap confidence intervals
+- temporally stratified regional comparisons
+- temporal virulence-frequency summaries
+- visualization of selected trajectories with deployment-history annotations
+
+```bash
+Rscript contrast_EU_USA_cultivars.R
+```
+
+[`network_EU_USA.R`](network_EU_USA.R) analyzes pairwise coupling among cultivar virulence phenotypes:
+
+- pairwise phi coefficients and state-balance statistics
+- regional comparisons of virulence associations
+- annotation of cultivar pairs by known or postulated resistance genes
+- virulence-association network visualization and network statistics
+- temporal analysis of selected cultivar pairs
+
+```bash
+Rscript network_EU_USA.R
+```
+
+### 3. Monterey County and mating-type analyses (Figure 3)
 
 [`analysis_phenotype_monterey.R`](analysis_phenotype_monterey.R) analyzes temporal mating-type dynamics and virulence phenotypes in Monterey County, including the two B₁-associated phenotype groups described in the manuscript.
 
 ```bash
 Rscript analysis_phenotype_monterey.R
+```
+
+### Supporting exploratory analyses
+
+[`explore_europe_usa_phenotypes.R`](explore_europe_usa_phenotypes.R) generates supporting summaries and visualizations of European and U.S. isolates, including sampling distributions, geographic maps, and phenotype ordinations.
+
+```bash
+Rscript explore_europe_usa_phenotypes.R
 ```
