@@ -1,18 +1,9 @@
 # Phenotype analyses
 
-This directory contains the R scripts used to analyze historical virulence phenotypes of *Bremia lactucae* isolates.
 
 ## Data availability
 
-The analyses use `phenotype_metadata.txt`, which contains isolate metadata and virulence scores for the lettuce differential cultivars. A compressed copy is available as [`data/phenotype_metadata.zip`](../data/phenotype_metadata.zip).
-
-Extract the archive before running the analyses:
-
-```bash
-unzip ../data/phenotype_metadata.zip
-```
-
-Before running a script, set its `INPUT_FILE` variable to the location of the extracted `phenotype_metadata.txt`.
+- [`data/phenotype_metadata.zip`](../data/phenotype_metadata.zip).
 
 ## Analyses
 
