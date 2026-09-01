@@ -41,7 +41,7 @@ cat BlacSF5-v10.2.fasta SF5_mitochondria.fasta > reference.fa
 bwa-mem2 index -p Bremia reference.fa
 samtools faidx reference.fa
 ```
-
+---
 ### 2. Trim paired-end reads
 
 **Inputs**
@@ -71,7 +71,7 @@ fastp \
   --json "$fastp_json" \
   --html "$fastp_html"
 ```
-
+---
 ### 3. Align each sequencing dataset
 
 Each sequencing dataset was aligned separately to the combined nuclear–mitochondrial reference. The resulting alignments were coordinate-sorted and indexed.
@@ -93,7 +93,7 @@ bwa-mem2 mem -t "$THREADS" Bremia "$r1" "$r2" 2> "$log" | \
 
 samtools index -@ "$THREADS" "$raw_bam" 2>> "$log"
 ```
-
+---
 ### 4. Merge multiple datasets per isolate
 
 When more than one sequencing dataset was available for an isolate, the coordinate-sorted BAM files were merged before downstream processing. This step was omitted for isolates represented by a single dataset.
@@ -121,7 +121,7 @@ samtools addreplacerg \
 
 samtools index -@ "$THREADS" "$rg_bam"
 ```
-
+---
 ### 5. Mark duplicate reads
 
 Duplicates were marked after isolate-level alignments had been prepared.
@@ -146,8 +146,7 @@ picard MarkDuplicates \
   2>> "$log"
 ```
 
-Duplicate reads were marked rather than removed. Downstream tools were configured to ignore reads carrying the duplicate flag when appropriate.
-
+---
 ### 6. Alignment quality assessment
 
 Basic mapping and alignment statistics can be generated for each duplicate-marked BAM as follows:
