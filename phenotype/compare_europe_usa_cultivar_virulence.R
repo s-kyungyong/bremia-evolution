@@ -17,7 +17,7 @@ suppressPackageStartupMessages({
 # 0. Settings
 ################################################################################
 
-INPUT_FILE <- "../US_vs_EU/phenotype_metadata.txt"
+INPUT_FILE <- "phenotype_metadata.txt"
 OUTPUT_DIR <- "outputs"
 
 dir.create(
