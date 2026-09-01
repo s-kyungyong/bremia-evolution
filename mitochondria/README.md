@@ -159,7 +159,7 @@ bcftools index -t mitochondria.filtered.vcf.gz
 - `mt_GTR_ASC_all.*`: RAxML-NG output files
 
 ```bash
-vcf2phylip.py --input mitochondria.filtered.vcf.gz  # 355 sites
+vcf2phylip.py --input mitochondria.filtered.vcf.gz
 
 raxml-ng \
   --all \
