@@ -36,7 +36,7 @@ Rscript explore_europe_usa_phenotypes.R
 ```bash
 Rscript compare_europe_usa_phenotypes.R
 ```
-
+---
 ### 2. Cultivar-level virulence contrasts and association networks (Figure 2)
 
 [`compare_europe_usa_cultivar_virulence.R`](compare_europe_usa_cultivar_virulence.R) performs cultivar-specific Europe–USA comparisons and temporal analyses:
@@ -62,7 +62,7 @@ Rscript compare_europe_usa_cultivar_virulence.R
 ```bash
 Rscript analyze_europe_usa_virulence_associations.R
 ```
-
+---
 ### 3. U.S. spatial and temporal phenotype structure
 
 [`analyze_usa_spatiotemporal_structure.R`](analyze_usa_spatiotemporal_structure.R) evaluates the relative contributions of geography and collection time to virulence structure within the USA:
@@ -77,7 +77,7 @@ Rscript analyze_europe_usa_virulence_associations.R
 ```bash
 Rscript analyze_usa_spatiotemporal_structure.R
 ```
-
+---
 ### 4. Monterey County and mating-type analyses (Figure 3)
 
 [`analyze_monterey_mating_type_phenotypes.R`](analyze_monterey_mating_type_phenotypes.R) performs the Monterey County analyses:
