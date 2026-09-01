@@ -1,23 +1,7 @@
 #!/usr/bin/env Rscript
 
 ################################################################################
-# analyze_pairwise_virulence_coupling.R
-#
-# Pairwise phenotype-coupling analysis for Bremia lactucae.
-#
-# Main workflow:
-#
-#   1. Load and binary-encode phenotype data
-#   2. Annotate differential cultivars by known/postulated resistance genes
-#   3. Calculate pairwise phi + state-balance statistics
-#   4. Build full-history pairwise table by region
-#   5. Global phi-vs-balance landscape
-#   6. Basic QC
-#   7. Phi and state balance by region and Dm-annotation category
-#   8. Summary table for each annotation category
-#   9. Network visualization, with edges colored by annotation category
-#  10. Temporal analysis module for ANY two cultivars in ONE region
-#
+# analyze_europe_usa_virulence_associations.R
 ################################################################################
 
 suppressPackageStartupMessages({
@@ -35,7 +19,7 @@ suppressPackageStartupMessages({
 # 0. Settings
 ################################################################################
 
-INPUT_FILE <- "../US_vs_EU/phenotype_metadata.txt"
+INPUT_FILE <- "phenotype_metadata.txt"
 OUTPUT_DIR <- "pairwise_virulence_results"
 dir.create(OUTPUT_DIR, showWarnings = FALSE)
 
