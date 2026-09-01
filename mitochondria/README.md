@@ -90,7 +90,7 @@ Minimum breadth: 0.780
 Median breadth: 0.912
 Mean breadth: 0.907
 ```
-
+---
 ### 2. Variant calling
 
 **Inputs**
@@ -121,7 +121,7 @@ bcftools call \
 
 bcftools index -t mitochondria.raw.vcf.gz
 ```
-
+---
 ### 3. VCF processing
 
 **Input**
@@ -147,7 +147,7 @@ bcftools view \
 
 bcftools index -t mitochondria.filtered.vcf.gz
 ```
-
+---
 ### 4. Phylogenetic analysis
 
 **Input**
@@ -175,6 +175,7 @@ raxml-ng \
 The resulting best-supported tree used for Figure 4D is provided as
 [`mt_GTR_ASC_all.raxml.nwk`](mt_GTR_ASC_all.raxml.nwk).
 
+---
 ### 5. PCA
 
 **Input**
@@ -199,7 +200,7 @@ plink2 \
   --pca \
   --out mito.pca
 ```
-
+---
 ### 6. Visualizing metadata 
 
 The scripts below generate the sampling and mitochondrial population-structure visualizations used in Figure 4. Before running them, make `genotype_metadata.txt` available in the `mitochondria/` working directory:
