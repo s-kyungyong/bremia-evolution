@@ -20,7 +20,6 @@ The study integrates historical virulence records for more than 10,000 *Bremia l
 | [`loh/`](loh/) | Loss-of-heterozygosity and within-lineage variation analyses |
 | [`phenotype/`](phenotype/) | Virulence phenotype processing, diversity, temporal turnover, and mating-type analyses |
 | [`network/`](network/) | Integrated genotype–phenotype network analyses |
-| [`gwas/`](gwas/) | Genome-wide association mapping and candidate-locus analyses |
 | [`data/`](data/) | Phenotype and genotype metadata distributed with the repository |
 
 ## Data availability
