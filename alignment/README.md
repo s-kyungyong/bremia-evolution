@@ -15,7 +15,7 @@ The following reference sequences are available from [Zenodo](https://doi.org/10
 fastp v1.0.1
 bwa-mem2 v2.2.1
 samtools v1.23.1
-Picard v3.0.0
+picard v3.0.0
 ```
 
 ## Workflow
