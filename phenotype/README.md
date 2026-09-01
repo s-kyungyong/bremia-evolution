@@ -23,7 +23,15 @@ Additional packages required by the exploratory and Monterey County analyses are
 
 ## Analyses
 
-### 1. Phenotypic comparison between Europe and the USA
+### 1. Exploratory regional phenotype analyses
+
+[`analysis_phenotype_us_eu.R`](analysis_phenotype_us_eu.R) generates supporting summaries and visualizations of European and U.S. isolates, including sampling distributions, geographic maps, phenotype ordinations, and cultivar-level temporal summaries.
+
+```bash
+Rscript analysis_phenotype_us_eu.R
+```
+
+### 2. Phenotypic comparison between Europe and the USA
 
 [`compare_europe_usa_phenotypes.R`](compare_europe_usa_phenotypes.R) performs the principal regional phenotype analyses reported in the manuscript:
 
@@ -39,13 +47,6 @@ Additional packages required by the exploratory and Monterey County analyses are
 Rscript contrast_EU_USA.R
 ```
 
-### 2. Exploratory regional phenotype analyses
-
-[`analysis_phenotype_us_eu.R`](analysis_phenotype_us_eu.R) generates supporting summaries and visualizations of European and U.S. isolates, including sampling distributions, geographic maps, phenotype ordinations, and cultivar-level temporal summaries.
-
-```bash
-Rscript analysis_phenotype_us_eu.R
-```
 
 ### 3. Monterey County and mating-type analyses
 
