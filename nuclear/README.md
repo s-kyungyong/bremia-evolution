@@ -1,34 +1,25 @@
 # Nuclear genome analyses
 
-This directory contains the workflows and scripts used for nuclear SNP calling, population-structure analysis, and visualization.
 
 ## Data availability
-
-The following files are available from [Zenodo](https://doi.org/10.5281/zenodo.21223912):
-
-- `BlacSF5-v10.2.fasta`
-- `SF5_mitochondria.fasta`
-- `nuclear.raw.vcf.gz`
-
-Isolate inclusion, sequencing depth, genome breadth, and sampling information are provided in [`data/genotype_metadata.txt`](../data/genotype_metadata.txt).
-
-The repository also contains the PCA outputs used for Figure 5:
-
-- [`nuclear.filtered.ldpruned.pca.eigenval`](nuclear.filtered.ldpruned.pca.eigenval)
-- [`nuclear.filtered.ldpruned.pca.eigenvec`](nuclear.filtered.ldpruned.pca.eigenvec)
+- [`BlacSF5-v10.2.fasta`](https://doi.org/10.5281/zenodo.21223912)
+- [`SF5_mitochondria.fasta`](https://doi.org/10.5281/zenodo.21223912)
+- [`nuclear.raw.vcf.gz`](https://doi.org/10.5281/zenodo.21223912)
+- [`data/genotype_metadata.txt`](../data/genotype_metadata.txt).
 
 ## Software versions
 
 ```text
 mosdepth v0.3.10
 bcftools v1.23.1
-PLINK v1.9.0-b.8
-PLINK 2.0.0-a.6.9LM
-ADMIXTURE v1.3.0
-SplitsTree v6.5.1
+plink v1.9.0-b.8
+plink 2.0.0-a.6.9LM
+admixture v1.3.0
+splitstree v6.5.1
 ```
 
-## 1. Sample filtering
+## Analyses
+### 1. Sample filtering
 
 Nuclear sequencing depth and breadth were evaluated for 202 biological isolates and three independently generated SF5 datasets. A total of 158 isolates and three SF5 controls met the thresholds of mean nuclear depth ≥11× and nuclear genome breadth ≥0.578 at ≥10× coverage, giving 161 datasets for nuclear population-genetic analyses. The retained datasets are identified in Table S4 and [`genotype_metadata.txt`](../data/genotype_metadata.txt).
 
