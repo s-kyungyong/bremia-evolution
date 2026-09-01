@@ -28,6 +28,6 @@ The study integrates historical virulence records for more than 10,000 *Bremia l
 
 | Repository | Data |
 |---|---|
-| [NCBI Sequence Read Archive](https://www.ncbi.nlm.nih.gov/bioproject/PRJNA387192) | Raw sequencing data under BioProject PRJNA387192. The BioProject also includes samples from other studies; consult [`data/genotype_metadata.txt`](data/genotype_metadata.txt) to identify samples analyzed here. |
+| [NCBI SRA](https://www.ncbi.nlm.nih.gov/bioproject/PRJNA387192) | Raw sequencing data under BioProject **PRJNA387192**. Refer to [`data/genotype_metadata.txt`](data/genotype_metadata.txt) to identify samples analyzed here. |
 | [Zenodo](https://doi.org/10.5281/zenodo.21223912) | Representative input datasets and final processed outputs required to reproduce the analyses. |
 | [Bremia database](https://bremia.ucdavis.edu/bremia_database_main.php) | Historical isolate metadata and virulence phenotypes. |
