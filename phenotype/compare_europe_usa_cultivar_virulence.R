@@ -1,20 +1,7 @@
 #!/usr/bin/env Rscript
 
 ################################################################################
-# cultivar_eu_usa_contrast_breakpoints.R
-#
-# Single-script analysis of:
-#   1) cultivar-specific Europe vs USA phenotype contrasts
-#   2) temporal-stratified checks of those contrasts
-#
-# Regional contrast:
-#   5-state ordinal phenotype scale
-#
-# Breakpoint analysis:
-#   binary virulence scale
-#   0 = avirulent: - or (-)
-#   1 = virulent:   + or (+)
-#   % = NA
+# compare_europe_usa_cultivar_virulence.R
 ################################################################################
 
 suppressPackageStartupMessages({
