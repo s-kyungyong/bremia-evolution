@@ -990,24 +990,34 @@ plot_virulence_frequency <- function(
 
 
 ################################################################################
-# 7. Optional: plot any cultivar manually
+# 7. Cultivar trajectories shown in the manuscript (Figure 2F)
 ################################################################################
 
-# Examples:
-#
-print(plot_virulence_frequency("RYZ910457"))
-# print(plot_virulence_frequency("Argeles"))
-# print(plot_virulence_frequency("RYZ2164"))
-# print(plot_virulence_frequency("RYZ910457"))
-#
-# Without deployment reference lines:
-#
-# print(
-#   plot_virulence_frequency(
-#     "RYZ910457",
-#     show_deployment = FALSE
-#   )
-# )
+CULTIVARS_OF_INTEREST <- c(
+  "Ninja",
+  "Argeles",
+  "Mariska",
+  "RYZ910457"
+)
+
+cultivar_frequency_plots <- setNames(
+  lapply(CULTIVARS_OF_INTEREST, plot_virulence_frequency),
+  CULTIVARS_OF_INTEREST
+)
+
+for (cult in CULTIVARS_OF_INTEREST) {
+  p <- cultivar_frequency_plots[[cult]]
+  print(p)
+  ggsave(
+    file.path(
+      OUTPUT_DIR,
+      paste0("cultivar_virulence_frequency_", cult, ".pdf")
+    ),
+    p,
+    width = 7,
+    height = 5
+  )
+}
 
 ################################################################################
 # 8. Summary
