@@ -1,15 +1,7 @@
 #!/usr/bin/env Rscript
 
 ################################################################################
-# contrast_EU_USA.R
-#
-# Simple, data-specific phenotype analysis for Bremia lactucae.
-#
-# Main questions:
-#   1. Are Europe and USA phenotypically different overall?
-#   2. Which region has broader phenotypic diversity?
-#   3. Which region has greater phenotype richness?
-#   4. How do virulence phenotypes turn over through time?
+# compare_europe_usa_phenotypes.R
 ################################################################################
 
 suppressPackageStartupMessages({
