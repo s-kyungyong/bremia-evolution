@@ -25,7 +25,7 @@ Additional packages required by the exploratory and Monterey County analyses are
 
 ### 1. Phenotypic comparison between Europe and the USA
 
-[`contrast_EU_USA.R`](contrast_EU_USA.R) performs the principal regional phenotype analyses reported in the manuscript:
+[`compare_europe_usa_phenotypes.R`](compare_europe_usa_phenotypes.R) performs the principal regional phenotype analyses reported in the manuscript:
 
 - PERMANOVA of overall regional differentiation
 - PERMDISP analysis of within-region phenotypic dispersion
@@ -34,7 +34,6 @@ Additional packages required by the exploratory and Monterey County analyses are
 - annual Bray–Curtis virulence turnover
 - summaries and bootstrap comparisons of turnover episodicity
 
-The script uses a fixed random seed and writes cached calculations to `cache/` and result tables and figures to `outputs/`.
 
 ```bash
 Rscript contrast_EU_USA.R
