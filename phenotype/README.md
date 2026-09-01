@@ -25,7 +25,7 @@ Additional packages required by the exploratory and Monterey County analyses are
 
 ### 1. Exploratory regional phenotype analyses
 
-[`analysis_phenotype_us_eu.R`](analysis_phenotype_us_eu.R) generates supporting summaries and visualizations of European and U.S. isolates, including sampling distributions, geographic maps, phenotype ordinations, and cultivar-level temporal summaries.
+[`explore_europe_usa_phenotypes.R`](explore_europe_usa_phenotypes.R) generates supporting summaries and visualizations of European and U.S. isolates, including sampling distributions, geographic maps, phenotype ordinations, and cultivar-level temporal summaries.
 
 ```bash
 Rscript analysis_phenotype_us_eu.R
