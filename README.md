@@ -1,12 +1,11 @@
-# Four decades of phenotypes and genomes reveal evolutionary processes shaping the lettuce downy mildew pathogen *Bremia lactucae*
+# bremia-evolution
 
 [![Preprint](https://img.shields.io/badge/Preprint-coming%20soon-B31B1B)](PREPRINT_URL)
 [![Zenodo](https://img.shields.io/badge/Zenodo-10.5281%2Fzenodo.21223912-1682D4?logo=zenodo&logoColor=white)](https://doi.org/10.5281/zenodo.21223912)
 [![BioProject](https://img.shields.io/badge/NCBI-PRJNA387192-4A90E2)](https://www.ncbi.nlm.nih.gov/bioproject/PRJNA387192)
 
 This repository contains the analysis scripts and documented workflows supporting the manuscript:
-
-> Seong K, Acharya CB, Cavanaugh K, et al. *Four decades of phenotypes and genomes reveal evolutionary processes shaping the lettuce downy mildew pathogen Bremia lactucae.* Preprint forthcoming.
+> **Four decades of phenotypes and genomes reveal evolutionary processes shaping the lettuce downy mildew pathogen *Bremia lactucae***
 
 The study integrates historical virulence records for more than 10,000 *Bremia lactucae* isolates with whole-genome sequencing of more than 200 isolates sampled across Europe, the United States, and other lettuce-producing regions. The analyses examine phenotypic turnover, population structure, migration, genomic linkage, karyotic variation, loss of heterozygosity, and the relationship between virulence phenotypes and genome-wide ancestry.
 
