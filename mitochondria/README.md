@@ -12,8 +12,8 @@ The following files are available from [Zenodo](https://doi.org/10.5281/zenodo.2
 
 ```text
 bcftools v1.23.1
-RAxML-NG v2.0.0
-PLINK 2.0.0-a.6.9LM
+raxml-ng v2.0.0
+plink 2.0.0-a.6.9LM
 mosdepth v0.3.10
 ```
 
