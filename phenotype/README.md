@@ -10,7 +10,7 @@ Before running a script, set its `INPUT_FILE` variable to the location of `pheno
 
 ## Software requirements
 
-The scripts use R packages including `cluster`, `vegan`, `dplyr`, `tidyr`, `purrr`, `tibble`, `ggplot2`, `segmented`, `DescTools`, `igraph`, `ggrepel`, and `patchwork`. Packages required for geographic and interactive exploratory plots are loaded within `explore_europe_usa_phenotypes.R`.
+The scripts use R packages including `cluster`, `vegan`, `dplyr`, `tidyr`, `purrr`, `tibble`, `readr`, `ggplot2`, `segmented`, `DescTools`, `igraph`, `ggrepel`, `patchwork`, `Rtsne`, and `pheatmap`. Packages required for geographic and interactive exploratory plots are loaded within `explore_europe_usa_phenotypes.R`.
 
 ## Analyses
 
@@ -63,8 +63,16 @@ Rscript analyze_europe_usa_virulence_associations.R
 
 ### 3. Monterey County and mating-type analyses (Figure 3)
 
-[`analysis_phenotype_monterey.R`](analysis_phenotype_monterey.R) analyzes temporal mating-type dynamics and virulence phenotypes in Monterey County, including the two B₁-associated phenotype groups described in the manuscript.
+[`analyze_monterey_mating_type_phenotypes.R`](analyze_monterey_mating_type_phenotypes.R) performs the Monterey County analyses:
+
+- temporal B₁ and B₂ mating-type dynamics
+- identification of the B₁-I and B₁-II phenotype groups
+- pairwise Gower-distance summaries and phenotype ordination
+- PERMANOVA and PERMDISP comparison of B₁-I and B₁-II
+- temporal similarity of B₂ isolates to the B₁ groups
+- novelty and year-to-year turnover within B₂ populations
+- cultivar-level virulence comparisons among B₁-I, B₁-II, and temporally matched B₂ populations
 
 ```bash
-Rscript analysis_phenotype_monterey.R
+Rscript analyze_monterey_mating_type_phenotypes.R
 ```
