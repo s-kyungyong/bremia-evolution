@@ -1,0 +1,280 @@
+# Nuclear genome analyses
+
+This directory contains the workflows and scripts used for nuclear SNP calling, population-structure analysis, and visualization.
+
+## Data availability
+
+The following files are available from [Zenodo](https://doi.org/10.5281/zenodo.21223912):
+
+- `BlacSF5-v10.2.fasta`
+- `SF5_mitochondria.fasta`
+- `nuclear.raw.vcf.gz`
+
+Isolate inclusion, sequencing depth, genome breadth, and sampling information are provided in [`data/genotype_metadata.txt`](../data/genotype_metadata.txt).
+
+The repository also contains the PCA outputs used for Figure 5:
+
+- [`nuclear.filtered.ldpruned.pca.eigenval`](nuclear.filtered.ldpruned.pca.eigenval)
+- [`nuclear.filtered.ldpruned.pca.eigenvec`](nuclear.filtered.ldpruned.pca.eigenvec)
+
+## Software versions
+
+```text
+mosdepth v0.3.10
+bcftools v1.23.1
+PLINK v1.9.0-b.8
+PLINK 2.0.0-a.6.9LM
+ADMIXTURE v1.3.0
+SplitsTree v6.5.1
+```
+
+## 1. Sample filtering
+
+Nuclear sequencing depth and breadth were evaluated for 202 biological isolates and three independently generated SF5 datasets. A total of 158 isolates and three SF5 controls met the thresholds of mean nuclear depth ≥11× and nuclear genome breadth ≥0.578 at ≥10× coverage, giving 161 datasets for nuclear population-genetic analyses. The retained datasets are identified in Table S4 and [`genotype_metadata.txt`](../data/genotype_metadata.txt).
+
+**Input**
+
+- `*.dedup.sorted.bam`: duplicate-marked read alignments
+
+Generate coverage summaries:
+
+```bash
+for folder in */; do
+  sample="${folder%/}"
+  mosdepth \
+    -Q 20 \
+    --fast-mode \
+    -t 4 \
+    "$sample/$sample" \
+    "$sample/$sample.dedup.sorted.bam"
+done
+```
+
+Calculate length-weighted mean nuclear depth:
+
+```bash
+for folder in */; do
+  sample="${folder%/}"
+
+  awk -v name="$sample" '
+    $1 != "mitochondria" && $1 != "total" {
+      sum_cov += $4 * $2
+      sum_len += $2
+    }
+    END {
+      if (sum_len > 0)
+        print name "\t" sum_cov / sum_len
+      else
+        print name "\tNA"
+    }
+  ' "$folder/$sample.mosdepth.summary.txt"
+done
+```
+
+Calculate the fraction of the nuclear genome covered at ≥10×:
+
+```bash
+for file in */*.per-base.bed.gz; do
+  sample=$(basename "$(dirname "$file")")
+
+  zcat "$file" | \
+    awk -v name="$sample" '
+      $1 != "mitochondria" {
+        length = $3 - $2
+        genome += length
+        if ($4 >= 10) covered += length
+      }
+      END {
+        if (genome > 0)
+          print name "\t" covered / genome
+        else
+          print name "\tNA"
+      }
+    '
+done
+```
+
+## 2. Variant calling
+
+Variants were jointly called for the 17 nuclear chromosomes. The example below assumes a SLURM array indexed from 1 to 17.
+
+**Inputs**
+
+- `bam.list`: paths to the 161 retained duplicate-marked BAM files, one per line
+- `reference.fa`: combined SF5 nuclear and mitochondrial reference
+
+**Output**
+
+- `nuclear.raw.vcf.gz`: joint nuclear variant calls
+
+```bash
+chromosomes=(Chr1 Chr2 Chr3 Chr4 Chr5 Chr6 Chr7 Chr8 Chr9 Chr10 Chr11 Chr12 Chr13 Chr14 Chr15 Chr16 Chr17)
+selected="${chromosomes[$((SLURM_ARRAY_TASK_ID - 1))]}"
+
+bcftools mpileup \
+  -f reference.fa \
+  -r "$selected" \
+  -b bam.list \
+  -a FORMAT/DP,FORMAT/AD,FORMAT/SP \
+  --threads 4 \
+  -Ou \
+  2> "mpileup.$selected.log" | \
+bcftools call \
+  -mv \
+  -Oz \
+  --threads 4 \
+  -o "$selected.raw.vcf.gz" \
+  2> "call.$selected.log"
+
+bcftools index -t "$selected.raw.vcf.gz"
+```
+
+After all chromosome jobs complete, concatenate them in reference order:
+
+```bash
+chromosomes=(Chr1 Chr2 Chr3 Chr4 Chr5 Chr6 Chr7 Chr8 Chr9 Chr10 Chr11 Chr12 Chr13 Chr14 Chr15 Chr16 Chr17)
+
+bcftools concat \
+  --threads 4 \
+  -Oz \
+  -o nuclear.raw.vcf.gz \
+  "${chromosomes[@]/%/.raw.vcf.gz}"
+
+bcftools index -t nuclear.raw.vcf.gz
+```
+
+## 3. Variant filtering
+
+The nuclear VCF was restricted to biallelic SNPs with QUAL ≥30. Genotypes supported by depth <5 were set to missing. Allele-count and frequency tags were recalculated, and sites with ≥20% missing data or singleton alleles were excluded.
+
+**Input**
+
+- `nuclear.raw.vcf.gz`: joint nuclear variant calls
+
+**Output**
+
+- `nuclear.raw.biallelic.filtered.vcf.gz`: filtered nuclear SNPs
+
+```bash
+bcftools view \
+  -m2 -M2 \
+  -v snps \
+  nuclear.raw.vcf.gz \
+  -Ou | \
+bcftools filter \
+  -i 'QUAL>=30' \
+  -Ou | \
+bcftools filter \
+  -e 'FMT/DP<5' \
+  -S . \
+  -Ou | \
+bcftools +fill-tags \
+  -Ou \
+  -- -t AC,AN,AF,MAF,F_MISSING | \
+bcftools view \
+  -i 'F_MISSING<0.2 && AC>=2 && AC<=AN-2' \
+  -Oz \
+  -o nuclear.raw.biallelic.filtered.vcf.gz
+
+bcftools index -t nuclear.raw.biallelic.filtered.vcf.gz
+```
+
+## 4. Principal component analysis
+
+SNPs were LD-pruned using a 50-variant window, a 10-variant step, and an `r²` threshold of 0.2 before PCA.
+
+```bash
+plink2 \
+  --vcf nuclear.raw.biallelic.filtered.vcf.gz \
+  --set-all-var-ids @:#:\$r:\$a \
+  --allow-extra-chr \
+  --make-bed \
+  --out nuclear.filtered
+
+plink2 \
+  --bfile nuclear.filtered \
+  --allow-extra-chr \
+  --indep-pairwise 50 10 0.2 \
+  --out nuclear.filtered.ld
+
+plink2 \
+  --bfile nuclear.filtered \
+  --allow-extra-chr \
+  --extract nuclear.filtered.ld.prune.in \
+  --make-bed \
+  --out nuclear.filtered.ldpruned
+
+plink2 \
+  --bfile nuclear.filtered.ldpruned \
+  --allow-extra-chr \
+  --pca \
+  --out nuclear.filtered.ldpruned.pca
+```
+
+[`plot_nuclear_pca.R`](plot_nuclear_pca.R) merges the PCA coordinates with isolate metadata and generates the nuclear PCA visualizations used in Figure 5A–C.
+
+```bash
+Rscript plot_nuclear_pca.R
+```
+
+## 5. ADMIXTURE analysis
+
+ADMIXTURE was evaluated from K = 2 to K = 10 using the LD-pruned PLINK dataset.
+
+```bash
+for K in {2..10}; do
+  admixture \
+    -j32 \
+    --cv \
+    nuclear.filtered.ldpruned.bed \
+    "$K" | tee "log$K.out"
+done
+
+grep 'CV' log*.out
+```
+
+The minimum cross-validation error was observed at K = 5:
+
+```text
+K=2:  0.22251
+K=3:  0.21971
+K=4:  0.21453
+K=5:  0.20820
+K=6:  0.21445
+K=7:  0.21443
+K=8:  0.20969
+K=9:  0.21265
+K=10: 0.21222
+```
+
+[`plot_admixture_ancestry.R`](plot_admixture_ancestry.R) combines the K = 5 Q matrix, matching PLINK FAM sample order, and isolate metadata to generate the ancestry plot used in Figure 5D.
+
+```bash
+Rscript plot_admixture_ancestry.R
+```
+
+The required `nuclear.filtered.ldpruned.5.Q` and `nuclear.filtered.ldpruned.fam` files are generated by the commands above but are not currently stored in this directory.
+
+## 6. NeighborNet analysis
+
+Pairwise IBS distances were calculated from the filtered nuclear SNP dataset using PLINK 1.9.
+
+```bash
+plink \
+  --vcf nuclear.raw.biallelic.filtered.vcf.gz \
+  --allow-extra-chr \
+  --distance square 1-ibs \
+  --out nuclear.ibs
+```
+
+[`convert_ibs_to_nexus.R`](convert_ibs_to_nexus.R) combines the PLINK distance matrix with isolate metadata and writes a Nexus file containing TAXA, DISTANCES, and TRAITS blocks for NeighborNet analysis in SplitsTree.
+
+```bash
+Rscript convert_ibs_to_nexus.R
+```
+
+The required `nuclear.ibs.mdist` and `nuclear.ibs.mdist.id` files are generated by PLINK but are not currently stored in this directory. Open the resulting `nuclear_neighbornet_with_traits.nex` file in SplitsTree and select the NeighborNet method to reproduce the network used in Figure 5A–C.
+
+## 7. Additional demographic analyses
+
+The outgroup-`f3`, pairwise cladality, and historical allele-continuity analyses described in the manuscript are not generated by the three scripts in this directory. Their workflows and supporting files should be documented separately.
