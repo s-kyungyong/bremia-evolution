@@ -1,13 +1,11 @@
 # Read processing and alignment
 
 ## Data availability
+- [`sequencing datasets`](https://www.ncbi.nlm.nih.gov/bioproject/PRJNA387192)
+- [`BlacSF5-v10.2.fasta`](https://doi.org/10.5281/zenodo.21223912)
+- [`SF5_mitochondria.fasta`](https://doi.org/10.5281/zenodo.21223912)
 
-Raw sequencing datasets are available through [NCBI BioProject PRJNA387192](https://www.ncbi.nlm.nih.gov/bioproject/PRJNA387192). This BioProject also contains reads from other studies; the isolates included in this study are identified in the [genotype metadata](../data/genotype_metadata.txt).
-
-The following reference sequences are available from [Zenodo](https://doi.org/10.5281/zenodo.21223912):
-
-- `BlacSF5-v10.2.fasta` — SF5 nuclear genome
-- `SF5_mitochondria.fasta` — SF5 mitochondrial genome
+Note that this BioProject also contains reads from other studies. The isolates included in this study are identified in the [genotype metadata](../data/genotype_metadata.txt).
 
 ## Software versions
 
