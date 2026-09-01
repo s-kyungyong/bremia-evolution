@@ -16,6 +16,12 @@ The scripts use R packages including `cluster`, `vegan`, `dplyr`, `tidyr`, `purr
 
 ### 1. Regional phenotype diversity and temporal turnover (Figure 1)
 
+[`explore_europe_usa_phenotypes.R`](explore_europe_usa_phenotypes.R) generates the Figure 1 sampling summaries and supporting visualizations, including geographic maps, temporal sampling distributions, pathotype composition, and phenotype ordinations.
+
+```bash
+Rscript explore_europe_usa_phenotypes.R
+```
+
 [`compare_europe_usa_phenotypes.R`](compare_europe_usa_phenotypes.R) performs the principal regional phenotype comparisons:
 
 - PERMANOVA of overall regional differentiation
@@ -29,15 +35,9 @@ The scripts use R packages including `cluster`, `vegan`, `dplyr`, `tidyr`, `purr
 Rscript compare_europe_usa_phenotypes.R
 ```
 
-[`explore_europe_usa_phenotypes.R`](explore_europe_usa_phenotypes.R) generates the Figure 1 sampling summaries and supporting visualizations, including geographic maps, temporal sampling distributions, pathotype composition, and phenotype ordinations.
-
-```bash
-Rscript explore_europe_usa_phenotypes.R
-```
-
 ### 2. Cultivar-level virulence contrasts and association networks (Figure 2)
 
-[`contrast_EU_USA_cultivars.R`](contrast_EU_USA_cultivars.R) performs cultivar-specific Europe–USA comparisons and temporal analyses:
+[`compare_europe_usa_cultivar_virulence.R`](compare_europe_usa_cultivar_virulence.R) performs cultivar-specific Europe–USA comparisons and temporal analyses:
 
 - rank-biserial regional contrasts on the five-state ordinal phenotype scale
 - year-block bootstrap confidence intervals
@@ -46,10 +46,10 @@ Rscript explore_europe_usa_phenotypes.R
 - visualization of selected trajectories with deployment-history annotations
 
 ```bash
-Rscript contrast_EU_USA_cultivars.R
+Rscript compare_europe_usa_cultivar_virulence.R
 ```
 
-[`network_EU_USA.R`](network_EU_USA.R) analyzes pairwise coupling among cultivar virulence phenotypes:
+[`analyze_europe_usa_virulence_associations.R`](analyze_europe_usa_virulence_associations.R) analyzes pairwise coupling among cultivar virulence phenotypes:
 
 - pairwise phi coefficients and state-balance statistics
 - regional comparisons of virulence associations
@@ -58,7 +58,7 @@ Rscript contrast_EU_USA_cultivars.R
 - temporal analysis of selected cultivar pairs
 
 ```bash
-Rscript network_EU_USA.R
+Rscript analyze_europe_usa_virulence_associations.R
 ```
 
 ### 3. Monterey County and mating-type analyses (Figure 3)
