@@ -17,7 +17,7 @@ bwa-mem2 v2.2.1
 samtools v1.23.1
 picard v3.0.0
 ```
-===
+---
 ## Workflow
 
 The commands below use shell variables so that they can be applied to each sequencing dataset and isolate.
