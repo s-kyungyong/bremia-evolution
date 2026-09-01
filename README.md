@@ -1,34 +1,31 @@
-# Six decades of diversity in *Bremia lactucae*
+# Four decades of phenotypes and genomes reveal evolutionary processes shaping the lettuce downy mildew pathogen *Bremia lactucae*
 
+[![Preprint](https://img.shields.io/badge/Preprint-coming%20soon-B31B1B)](PREPRINT_URL)
 [![Zenodo](https://img.shields.io/badge/Zenodo-10.5281%2Fzenodo.21223912-1682D4?logo=zenodo&logoColor=white)](https://doi.org/10.5281/zenodo.21223912)
 [![BioProject](https://img.shields.io/badge/NCBI-PRJNA387192-4A90E2)](https://www.ncbi.nlm.nih.gov/bioproject/PRJNA387192)
 
-This repository contains datasets, analysis scripts, and documented workflows
-for the genomic and phenotypic analysis of a global collection of
-*Bremia lactucae* isolates.
+This repository contains the analysis scripts and documented workflows supporting the manuscript:
 
-## Interactive data viewers
+> Seong K, Acharya CB, Cavanaugh K, et al. *Four decades of phenotypes and genomes reveal evolutionary processes shaping the lettuce downy mildew pathogen Bremia lactucae.* Preprint forthcoming.
 
-[![Phenotype viewer](https://img.shields.io/badge/Open-Phenotype%20viewer-7A4EAB)](https://YOUR-USERNAME.github.io/YOUR-REPOSITORY/phenotype-viewer.html)
-[![Genotype viewer](https://img.shields.io/badge/Open-Genotype%20viewer-2E8B57)](https://YOUR-USERNAME.github.io/YOUR-REPOSITORY/genotype-viewer.html)
-[![Karyon viewer](https://img.shields.io/badge/Open-Genotype%20viewer-2E8B57)](https://YOUR-USERNAME.github.io/YOUR-REPOSITORY/karyon-viewer.html)
+The study integrates historical virulence records for more than 10,000 *Bremia lactucae* isolates with whole-genome sequencing of more than 200 isolates sampled across Europe, the United States, and other lettuce-producing regions. The analyses examine phenotypic turnover, population structure, migration, genomic linkage, karyotic variation, loss of heterozygosity, and the relationship between virulence phenotypes and genome-wide ancestry.
 
-## Analysis workflows
+## Repository organization
 
-| Section | Description |
+| Directory | Description |
 |---|---|
-| [alignment](alignment/) | Read alignment, deduplication, and sequencing-quality assessment |
-| [Mitochondria](mitochondria/) | Mitochondrial variant calling and population analyses |
-| [nuclear](nuclear/) | Nuclear variant calling and population-genomic analyses |
-| [karyon](karyon/) | Allele-balance and karyotic-state analyses |
-| [phenotype](phenotype/) | Virulence phenotype processing and diversity analyses |
-| [gwas](gwas/) | Association mapping and candidate-locus analyses |
-| [data](data/) | phenotype and genotype datasets |
+| [`alignment/`](alignment/) | Read processing, reference alignment, duplicate marking, and sequencing-quality assessment |
+| [`mitochondria/`](mitochondria/) | Mitochondrial variant calling and population analyses |
+| [`nuclear/`](nuclear/) | Nuclear variant calling and population-genomic analyses |
+| [`karyon/`](karyon/) | Allele-balance and karyotic-state analyses |
+| [`phenotype/`](phenotype/) | Virulence phenotype processing, diversity, temporal turnover, and mating-type analyses |
+| [`gwas/`](gwas/) | Genome-wide association mapping and candidate-locus analyses |
+| [`data/`](data/) | Phenotype and genotype metadata distributed with the repository |
 
-## Datasets
+## Data availability
 
-| Repository | Description |
+| Repository | Data |
 |---|---|
-| [NCBI](https://www.ncbi.nlm.nih.gov/bioproject/PRJNA387192) | Raw sequencing datasets. This BioProject also includes samples from other studies|
-| [Zenodo](https://doi.org/10.5281/zenodo.21223912) | Jointly called variants and additional datasets required to reproduce this study|
-
+| [NCBI Sequence Read Archive](https://www.ncbi.nlm.nih.gov/bioproject/PRJNA387192) | Raw sequencing data under BioProject PRJNA387192. The BioProject also includes samples from other studies; consult [`data/genotype_metadata.txt`](data/genotype_metadata.txt) to identify samples analyzed here. |
+| [Zenodo](https://doi.org/10.5281/zenodo.21223912) | Representative input datasets and final processed outputs required to reproduce the analyses. |
+| [Bremia database](https://bremia.ucdavis.edu/bremia_database_main.php) | Historical isolate metadata and virulence phenotypes. |
