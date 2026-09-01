@@ -14,10 +14,6 @@ unzip ../data/phenotype_metadata.zip
 
 Before running a script, set its `INPUT_FILE` variable to the location of the extracted `phenotype_metadata.txt`.
 
-## Software requirements
-
-The scripts use R packages including `cluster`, `vegan`, `dplyr`, `tidyr`, `purrr`, `tibble`, `readr`, `ggplot2`, `segmented`, `DescTools`, `igraph`, `ggrepel`, `patchwork`, `Rtsne`, `pheatmap`, `geosphere`, `tigris`, and `sf`. Packages required for geographic and interactive exploratory plots are loaded within `explore_europe_usa_phenotypes.R`.
-
 ## Analyses
 
 ### 1. Regional phenotype diversity and temporal turnover (Figure 1)
