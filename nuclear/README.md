@@ -19,6 +19,7 @@ splitstree v6.5.1
 ```
 
 ## Analyses
+
 ### 1. Sample filtering
 
 Nuclear sequencing depth and breadth were evaluated for 202 biological isolates and three independently generated SF5 datasets. A total of 158 isolates and three SF5 controls met the thresholds of mean nuclear depth ≥11× and nuclear genome breadth ≥0.578 at ≥10× coverage, giving 161 datasets for nuclear population-genetic analyses. The retained datasets are identified in Table S4 and [`genotype_metadata.txt`](../data/genotype_metadata.txt).
