@@ -4,13 +4,19 @@ This directory contains the R scripts used to analyze historical virulence pheno
 
 ## Data availability
 
-The analyses use `phenotype_metadata.txt`, which contains isolate metadata and virulence scores for the lettuce differential cultivars. The repository copy is located in the [`data/`](../data/) directory.
+The analyses use `phenotype_metadata.txt`, which contains isolate metadata and virulence scores for the lettuce differential cultivars. A compressed copy is available as [`data/phenotype_metadata.zip`](../data/phenotype_metadata.zip).
 
-Before running a script, set its `INPUT_FILE` variable to the location of `phenotype_metadata.txt`.
+Extract the archive before running the analyses:
+
+```bash
+unzip ../data/phenotype_metadata.zip
+```
+
+Before running a script, set its `INPUT_FILE` variable to the location of the extracted `phenotype_metadata.txt`.
 
 ## Software requirements
 
-The scripts use R packages including `cluster`, `vegan`, `dplyr`, `tidyr`, `purrr`, `tibble`, `readr`, `ggplot2`, `segmented`, `DescTools`, `igraph`, `ggrepel`, `patchwork`, `Rtsne`, and `pheatmap`. Packages required for geographic and interactive exploratory plots are loaded within `explore_europe_usa_phenotypes.R`.
+The scripts use R packages including `cluster`, `vegan`, `dplyr`, `tidyr`, `purrr`, `tibble`, `readr`, `ggplot2`, `segmented`, `DescTools`, `igraph`, `ggrepel`, `patchwork`, `Rtsne`, `pheatmap`, `geosphere`, `tigris`, and `sf`. Packages required for geographic and interactive exploratory plots are loaded within `explore_europe_usa_phenotypes.R`.
 
 ## Analyses
 
@@ -61,7 +67,22 @@ Rscript compare_europe_usa_cultivar_virulence.R
 Rscript analyze_europe_usa_virulence_associations.R
 ```
 
-### 3. Monterey County and mating-type analyses (Figure 3)
+### 3. U.S. spatial and temporal phenotype structure
+
+[`analyze_usa_spatiotemporal_structure.R`](analyze_usa_spatiotemporal_structure.R) evaluates the relative contributions of geography and collection time to virulence structure within the USA:
+
+- county-scale Mantel analysis of geographic and phenotypic distances
+- California–Arizona PERMANOVA and PERMDISP
+- time-adjusted state comparisons
+- comparisons among lettuce-production regions
+- balanced-resampling sensitivity analyses
+- geographic-group and time-bin coverage diagnostics
+
+```bash
+Rscript analyze_usa_spatiotemporal_structure.R
+```
+
+### 4. Monterey County and mating-type analyses (Figure 3)
 
 [`analyze_monterey_mating_type_phenotypes.R`](analyze_monterey_mating_type_phenotypes.R) performs the Monterey County analyses:
 
