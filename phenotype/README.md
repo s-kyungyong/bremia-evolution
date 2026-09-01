@@ -29,6 +29,12 @@ The scripts use R packages including `cluster`, `vegan`, `dplyr`, `tidyr`, `purr
 Rscript compare_europe_usa_phenotypes.R
 ```
 
+[`explore_europe_usa_phenotypes.R`](explore_europe_usa_phenotypes.R) generates the Figure 1 sampling summaries and supporting visualizations, including geographic maps, temporal sampling distributions, pathotype composition, and phenotype ordinations.
+
+```bash
+Rscript explore_europe_usa_phenotypes.R
+```
+
 ### 2. Cultivar-level virulence contrasts and association networks (Figure 2)
 
 [`contrast_EU_USA_cultivars.R`](contrast_EU_USA_cultivars.R) performs cultivar-specific Europe–USA comparisons and temporal analyses:
@@ -61,12 +67,4 @@ Rscript network_EU_USA.R
 
 ```bash
 Rscript analysis_phenotype_monterey.R
-```
-
-### Supporting exploratory analyses
-
-[`explore_europe_usa_phenotypes.R`](explore_europe_usa_phenotypes.R) generates supporting summaries and visualizations of European and U.S. isolates, including sampling distributions, geographic maps, and phenotype ordinations.
-
-```bash
-Rscript explore_europe_usa_phenotypes.R
 ```
