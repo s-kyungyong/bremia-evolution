@@ -1,7 +1,5 @@
 ################################################################################
-# analysis_phenotype_us_eu.R
-#
-# Phenotype analysis of Bremia lactucae isolates from the USA and Europe.
+# explore_europe_usa_phenotypes.R
 ################################################################################
 
 library(dplyr)
