@@ -69,7 +69,7 @@ if (filter_to_central_range) {
 # -----------------------------
 # Plot
 # -----------------------------
-p_full <- ggplot(data, aes(x = allele_balance)) +
+p_full <- ggplot(data_plot, aes(x = allele_balance)) +
   annotate(
     "rect",
     xmin = 0.2, xmax = 0.8,
@@ -91,11 +91,11 @@ p_full <- ggplot(data, aes(x = allele_balance)) +
   ) +
   theme_bw(base_size = 14) +
   coord_cartesian(
-    xlim = c(0, 1),
+    xlim = plot_xlim,
     ylim = c(0, 5)
   ) +
   labs(
-    title = "Allele-balance distribution",
+    title = plot_title,
     subtitle = isolate,
     x = "Allele balance: ALT / (REF + ALT)",
     y = "Density"
