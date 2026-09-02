@@ -2,25 +2,6 @@
 
 # ------------------------------------------------------------------------------
 # Plot ADMIXTURE ancestry proportions by continent
-#
-# Description:
-#   This script reads an ADMIXTURE Q matrix, PLINK .fam sample order, and isolate
-#   metadata, then generates a stacked bar plot of ancestry proportions for K = 5.
-#   Isolates are ordered within continents by a weighted ancestry score and exported
-#   as a table for reproducibility.
-#
-# Inputs:
-#   1. ADMIXTURE Q matrix
-#   2. PLINK .fam file matching the Q matrix sample order
-#   3. Metadata table containing at least:
-#        sample, Continent, Country, Year
-#
-# Outputs:
-#   1. ADMIXTURE_K5_ancestry_by_continent.pdf
-#   2. ADMIXTURE_K5_ordered_isolates_by_continent.tsv
-#
-# Author:
-#   This script was cleaned up with ChatGPT
 # ------------------------------------------------------------------------------
 
 suppressPackageStartupMessages({
