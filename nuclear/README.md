@@ -206,7 +206,7 @@ plink2 \
   --out nuclear.filtered.ldpruned.pca
 ```
 
-[`plot_nuclear_pca.R`](plot_nuclear_pca.R) merges the PCA coordinates with isolate metadata and generates the nuclear PCA visualizations used in Figure 5A–C.
+[`plot_nuclear_pca.R`](plot_nuclear_pca.R) merges the PCA coordinates with isolate metadata and generates the nuclear PCA visualizations.
 
 ```bash
 Rscript plot_nuclear_pca.R
@@ -242,7 +242,7 @@ K=9:  0.21265
 K=10: 0.21222
 ```
 
-[`plot_admixture_ancestry.R`](plot_admixture_ancestry.R) combines the K = 5 Q matrix, matching PLINK FAM sample order, and isolate metadata to generate the ancestry plot used in Figure 5D.
+[`plot_admixture_ancestry.R`](plot_admixture_ancestry.R) combines the K = 5 Q matrix, matching PLINK FAM sample order, and isolate metadata to generate the ancestry plot.
 
 ```bash
 Rscript plot_admixture_ancestry.R
