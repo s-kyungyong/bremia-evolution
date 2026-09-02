@@ -53,8 +53,8 @@ python3 define_confident_windows.py \
   -o confident_windows \
   -s mosdepth_5kb_confident_summary.tsv
 ```
----
 
+---
 ### 2. Generating isolate-specific confident-region VCFs
 
 Each isolate is extracted from the joint nuclear VCF and restricted to its sample-specific confidently mappable windows.
@@ -123,7 +123,7 @@ for vcf in isolate_confident_vcf/*.confident_windows.vcf.gz; do
     ' > "allele_balance/${sample}.biallelic_het_snps.AD10.allele_balance.tsv"
 done
 ```
-
+---
 ### 4. Allele-balance PCA and representative distributions (Figure 6A–B)
 
 [`analyze_allele_balance_pca.R`](analyze_allele_balance_pca.R) converts each isolate's allele-balance distribution into normalized histogram features across the 0.2–0.8 interval, performs PCA, and applies K-means clustering with K = 2. It produces the Figure 6A PCA coordinates and karyotic-state clustering, along with supporting plots and summary tables.
@@ -156,8 +156,6 @@ Rscript plot_allele_balance_distributions.R \
   allele_balance/115.biallelic_het_snps.AD10.allele_balance.tsv \
   representative_distributions/115.allele_balance
 ```
-
-Figure 6C was generated from the annotated `nuclear_neighbornet_with_traits.nex` file distributed in [`../nuclear/nuclear_neighbornet_with_traits.zip`](../nuclear/nuclear_neighbornet_with_traits.zip). The Nexus file contains the nuclear 1−IBS distance matrix together with isolate trait annotations, including inferred karyotic state. It can be opened in SplitsTree, analyzed with NeighborNet, and colored by the embedded karyon trait; no additional R plotting script is required.
 ---
 
 ### 5. Running VCFvariance
@@ -389,3 +387,7 @@ done
 
 Rscript visualize_delta_ab.R
 ```
+
+---
+### 9. Visualization of karyotic diversity across NeighborNet
+Figure 6C was generated from the annotated `nuclear_neighbornet_with_traits.nex` file distributed in [`../nuclear/nuclear_neighbornet_with_traits.zip`](../nuclear/nuclear_neighbornet_with_traits.zip). The Nexus file contains the nuclear 1−IBS distance matrix together with isolate trait annotations, including inferred karyotic state. It can be opened in SplitsTree, analyzed with NeighborNet, and colored by the embedded karyon trait; no additional R plotting script is required.
