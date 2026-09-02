@@ -248,7 +248,7 @@ K=10: 0.21222
 Rscript plot_admixture_ancestry.R
 ```
 
-The K = 5 script expects `nuclear.filtered.ldpruned.5.Q` and `nuclear.filtered.ldpruned.fam` in the `nuclear/` working directory.
+The K = 5 script expects `nuclear.filtered.ldpruned.5.Q` and `nuclear.filtered.ldpruned.fam` under `nuclear/admixture/`.
 
 [`plot_admixture_across_k.R`](plot_admixture_across_k.R) visualizes the complete K = 2–10 analysis:
 
