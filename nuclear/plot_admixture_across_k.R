@@ -1,25 +1,7 @@
 #!/usr/bin/env Rscript
 
 # ------------------------------------------------------------------------------
-# Plot ADMIXTURE ancestry proportions across K = 2-10
-#
-# Description:
-#   This script reads ADMIXTURE Q matrices, a PLINK .fam sample order file,
-#   isolate metadata, and ADMIXTURE cross-validation log files. It generates:
-#
-#     1. Individual ancestry bar plots for each K
-#     2. A combined K = 2-10 ancestry plot
-#     3. Ordered isolate tables for each K
-#     4. A cross-validation error plot
-#
-# Notes:
-#   - Isolate order is determined from a reference K, by default K = 5.
-#   - This makes the K-series visually comparable across plots.
-#   - ADMIXTURE component labels are arbitrary across K, so K1 at K = 5 is not
-#     necessarily equivalent to K1 at K = 6.
-#
-# Author:
-#   This script was cleaned up with ChatGPT
+# plot_admixture_across_k.R
 # ------------------------------------------------------------------------------
 
 suppressPackageStartupMessages({
