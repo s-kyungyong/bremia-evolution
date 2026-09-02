@@ -1,0 +1,72 @@
+****                   ADMIXTURE Version 1.3.0                  ****
+****                    Copyright 2008-2015                     ****
+****           David Alexander, Suyash Shringarpure,            ****
+****                John  Novembre, Ken Lange                   ****
+****                                                            ****
+****                 Please cite our paper!                     ****
+****   Information at www.genetics.ucla.edu/software/admixture  ****
+
+Parallel execution requested.  Will use 32 threads.
+Cross-validation will be performed.  Folds=5.
+Random seed: 43
+Point estimation method: Block relaxation algorithm
+Convergence acceleration algorithm: QuasiNewton, 3 secant conditions
+Point estimation will terminate when objective function delta < 0.0001
+Estimation of standard errors disabled; will compute point estimates only.
+Size of G: 161x1088570
+Performing five EM steps to prime main algorithm
+1 (EM) 	Elapsed: 17.161	Loglikelihood: -8.22727e+07	(delta): 1.68115e+08
+2 (EM) 	Elapsed: 16.88	Loglikelihood: -7.69694e+07	(delta): 5.3033e+06
+3 (EM) 	Elapsed: 17.015	Loglikelihood: -7.60916e+07	(delta): 877783
+4 (EM) 	Elapsed: 16.966	Loglikelihood: -7.55865e+07	(delta): 505103
+5 (EM) 	Elapsed: 17.177	Loglikelihood: -7.51971e+07	(delta): 389401
+Initial loglikelihood: -7.51971e+07
+Starting main algorithm
+1 (QN/Block) 	Elapsed: 53.172	Loglikelihood: -6.71027e+07	(delta): 8.09434e+06
+2 (QN/Block) 	Elapsed: 53.036	Loglikelihood: -6.38315e+07	(delta): 3.27124e+06
+3 (QN/Block) 	Elapsed: 54.59	Loglikelihood: -6.24029e+07	(delta): 1.42857e+06
+4 (QN/Block) 	Elapsed: 54.745	Loglikelihood: -6.16065e+07	(delta): 796438
+5 (QN/Block) 	Elapsed: 54.721	Loglikelihood: -6.1307e+07	(delta): 299481
+6 (QN/Block) 	Elapsed: 54.816	Loglikelihood: -6.11574e+07	(delta): 149555
+7 (QN/Block) 	Elapsed: 54.674	Loglikelihood: -6.10881e+07	(delta): 69339.8
+8 (QN/Block) 	Elapsed: 54.688	Loglikelihood: -6.10659e+07	(delta): 22216.5
+9 (QN/Block) 	Elapsed: 54.899	Loglikelihood: -6.10561e+07	(delta): 9784.78
+10 (QN/Block) 	Elapsed: 54.595	Loglikelihood: -6.10459e+07	(delta): 10215.5
+11 (QN/Block) 	Elapsed: 54.801	Loglikelihood: -6.10376e+07	(delta): 8322.63
+12 (QN/Block) 	Elapsed: 54.768	Loglikelihood: -6.10364e+07	(delta): 1206.27
+13 (QN/Block) 	Elapsed: 54.889	Loglikelihood: -6.10353e+07	(delta): 1070.11
+14 (QN/Block) 	Elapsed: 54.751	Loglikelihood: -6.10346e+07	(delta): 705.047
+15 (QN/Block) 	Elapsed: 55.185	Loglikelihood: -6.10344e+07	(delta): 148.061
+16 (QN/Block) 	Elapsed: 55.342	Loglikelihood: -6.10344e+07	(delta): 16.583
+17 (QN/Block) 	Elapsed: 55.337	Loglikelihood: -6.10344e+07	(delta): 26.9125
+18 (QN/Block) 	Elapsed: 55.047	Loglikelihood: -6.10343e+07	(delta): 52.9065
+19 (QN/Block) 	Elapsed: 55.117	Loglikelihood: -6.10343e+07	(delta): 60.9498
+20 (QN/Block) 	Elapsed: 55.045	Loglikelihood: -6.10342e+07	(delta): 33.8447
+21 (QN/Block) 	Elapsed: 55.078	Loglikelihood: -6.10342e+07	(delta): 1.58983
+22 (QN/Block) 	Elapsed: 55.075	Loglikelihood: -6.10342e+07	(delta): 3.29447
+23 (QN/Block) 	Elapsed: 55.201	Loglikelihood: -6.10342e+07	(delta): 11.5043
+24 (QN/Block) 	Elapsed: 55.026	Loglikelihood: -6.10342e+07	(delta): 5.48842
+25 (QN/Block) 	Elapsed: 54.793	Loglikelihood: -6.10342e+07	(delta): 2.2635
+26 (QN/Block) 	Elapsed: 54.795	Loglikelihood: -6.10342e+07	(delta): 0.887257
+27 (QN/Block) 	Elapsed: 54.598	Loglikelihood: -6.10342e+07	(delta): 0.164504
+28 (QN/Block) 	Elapsed: 54.743	Loglikelihood: -6.10342e+07	(delta): 0.0470333
+29 (QN/Block) 	Elapsed: 54.632	Loglikelihood: -6.10342e+07	(delta): 0.0131398
+30 (QN/Block) 	Elapsed: 54.697	Loglikelihood: -6.10342e+07	(delta): 0.000974491
+31 (QN/Block) 	Elapsed: 54.512	Loglikelihood: -6.10342e+07	(delta): 0.000920974
+32 (QN/Block) 	Elapsed: 54.599	Loglikelihood: -6.10342e+07	(delta): 3.4757e-05
+Summary: 
+Converged in 32 iterations (1841.16 sec)
+Loglikelihood: -61034218.741846
+Fst divergences between estimated populations: 
+	Pop0	Pop1	Pop2	Pop3	Pop4	Pop5	Pop6	Pop7	
+Pop0	
+Pop1	0.083	
+Pop2	0.137	0.144	
+Pop3	0.171	0.175	0.175	
+Pop4	0.194	0.201	0.261	0.275	
+Pop5	0.139	0.148	0.151	0.125	0.241	
+Pop6	0.134	0.148	0.196	0.233	0.257	0.197	
+Pop7	0.204	0.230	0.282	0.321	0.331	0.287	0.297	
+Pop8	0.110	0.123	0.176	0.204	0.228	0.174	0.163	0.261	
+CV error (K=9): 0.21265
+Writing output files.
