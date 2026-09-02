@@ -1,6 +1,8 @@
 # Mitochondrial analyses
 
 ## Data availability
+Primary inputs and joint variant calls are deposited on [Zenodo](https://doi.org/10.5281/zenodo.21223912)  
+
 - [`BlacSF5-v10.2.fasta`](https://doi.org/10.5281/zenodo.21223912): nuclear reference assembly combined with the mitochondrial sequence during read alignment
 - [`SF5_mitochondria.fasta`](https://doi.org/10.5281/zenodo.21223912): mitochondrial reference used for coverage assessment and variant calling
 - [`mitochondria.raw.vcf.gz`](https://doi.org/10.5281/zenodo.21223912): joint haploid mitochondrial variant calls used as input for SNP filtering
