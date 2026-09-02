@@ -20,8 +20,7 @@
 #   2. Histogram feature matrix
 #   3. Per-sample summary statistics
 #   4. PCA plots colored by metadata
-#   5. Histogram heatmap
-#   6. Per-sample allele-balance density plot
+#   5. Per-sample allele-balance density plot
 #
 # Author:
 #   This script was cleaned up with chatgpt
