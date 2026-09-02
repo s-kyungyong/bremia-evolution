@@ -1,9 +1,21 @@
 # Mitochondrial analyses
 
 ## Data availability
-- [`BlacSF5-v10.2.fasta`](https://doi.org/10.5281/zenodo.21223912): nuclear reference assembly used for read alignment and variant calling
-- [`SF5_mitochondria.fasta`](https://doi.org/10.5281/zenodo.21223912): mitochondrial reference combined with the nuclear assembly during alignment
-- [`mitochondria.raw.vcf.gz`](https://doi.org/10.5281/zenodo.21223912): joint mitochondria variant calls used as input 
+
+Primary inputs and joint variant calls are deposited on [Zenodo](https://doi.org/10.5281/zenodo.21223912):
+
+- [`BlacSF5-v10.2.fasta`](https://doi.org/10.5281/zenodo.21223912) — nuclear reference assembly combined with the mitochondrial sequence during read alignment
+- [`SF5_mitochondria.fasta`](https://doi.org/10.5281/zenodo.21223912) — mitochondrial reference used for coverage assessment and variant calling
+- [`mitochondria.raw.vcf.gz`](https://doi.org/10.5281/zenodo.21223912) — joint haploid mitochondrial variant calls used as input for SNP filtering
+- [`data/genotype_metadata.txt`](../data/genotype_metadata.txt) — isolate sampling metadata and mitochondrial lineage assignments used to annotate Figure 4
+
+Derived outputs used for mitochondrial population analyses are provided in this directory:
+
+- [`mitochondria.filtered.min4.phy`](mitochondria.filtered.min4.phy) — PHYLIP alignment generated from filtered mitochondrial SNPs and used for RAxML-NG phylogenetic inference
+- [`mt_GTR_ASC_all.raxml.nwk`](mt_GTR_ASC_all.raxml.nwk) — maximum-likelihood mitochondrial tree used in Figure 4D
+- [`mito.pca.eigenval`](mito.pca.eigenval) and [`mito.pca.eigenvec`](mito.pca.eigenvec) — PLINK PCA outputs used to generate Figure 4C
+
+The filtered mitochondrial VCF is generated from `mitochondria.raw.vcf.gz` using the commands in Section 3 and serves as the input for both phylogenetic analysis and PCA.
 
 ## Software versions
 
