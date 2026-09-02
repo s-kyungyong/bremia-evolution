@@ -1,7 +1,7 @@
 #!/usr/bin/env Rscript
 
 # ------------------------------------------------------------------------------
-# Plot ADMIXTURE ancestry proportions by continent
+# plot_admixture_ancestry.R
 # ------------------------------------------------------------------------------
 
 suppressPackageStartupMessages({
