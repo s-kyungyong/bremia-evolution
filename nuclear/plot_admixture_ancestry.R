@@ -12,8 +12,8 @@ suppressPackageStartupMessages({
 # User-defined input/output paths
 # ------------------------------------------------------------------------------
 
-q_file <- "nuclear.filtered.ldpruned.5.Q"
-fam_file <- "nuclear.filtered.ldpruned.fam"
+q_file <- "admixture/nuclear.filtered.ldpruned.5.Q"
+fam_file <- "admixture/nuclear.filtered.ldpruned.fam"
 metadata_file <- "../data/genotype_metadata.txt"
 
 plot_file <- "ADMIXTURE_K5_ancestry_by_continent.pdf"
