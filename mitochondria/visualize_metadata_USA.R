@@ -1,7 +1,5 @@
 ################################################################################
 # visualize_metadata_USA.R
-#
-# A script used to visualize data associated with US isolates
 ################################################################################
 
 library(dplyr)
