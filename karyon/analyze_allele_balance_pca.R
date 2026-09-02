@@ -1,29 +1,7 @@
 #!/usr/bin/env Rscript
 
 # ------------------------------------------------------------------------------
-# PCA and clustering of per-sample allele-balance distributions
-#
-# Description:
-#   This script reads per-sample allele-balance tables generated from biallelic
-#   heterozygous SNPs, summarizes each sample as a normalized allele-balance
-#   histogram, performs PCA on those histogram features, clusters samples using
-#   k-means in PC space, and generates summary plots/tables.
-#
-# Input allele-balance files must contain a column:
-#   allele_balance
-#
-# Expected input filename pattern:
-#   <sample>.biallelic_het_snps.AD10.allele_balance.tsv
-#
-# Outputs:
-#   1. PCA coordinates and cluster assignments
-#   2. Histogram feature matrix
-#   3. Per-sample summary statistics
-#   4. PCA plots colored by metadata
-#   5. Per-sample allele-balance density plot
-#
-# Author:
-#   This script was cleaned up with chatgpt
+# analyze_allele_balance_pca.R
 # ------------------------------------------------------------------------------
 
 suppressPackageStartupMessages({
