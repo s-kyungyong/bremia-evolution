@@ -30,8 +30,6 @@ suppressPackageStartupMessages({
 # User-defined input/output paths
 # ------------------------------------------------------------------------------
 
-setwd("C:/Users/skyun/Desktop/Research-Michelmore/01.Bremia_genotypeXphenotype/Publication/03.Nuclear_genome_FINAL/Admixture_FINAL")
-
 # ADMIXTURE Q files should look like:
 # inclusive.filtered.ldpruned.2.Q
 # inclusive.filtered.ldpruned.3.Q
@@ -161,10 +159,10 @@ make_admixture_plot <- function(admix_long, K) {
   ) +
     geom_bar(stat = "identity", width = 1, linewidth = 0) +
     facet_grid(
-      ~ Continent,
-      scales = "free_x",
-      space = "free_x"
-    ) +
+    K_value ~ plot_group,
+    scales = "free_x",
+    space = "free_x"
+  ) +
     theme_bw(base_size = 12) +
     theme(
       axis.text.x = element_blank(),
