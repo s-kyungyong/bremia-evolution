@@ -2,31 +2,6 @@
 
 # ------------------------------------------------------------------------------
 # Plot PCA of nuclear SNP genotypes
-#
-# Description:
-#   This script reads PLINK PCA output files generated from LD-pruned nuclear SNPs,
-#   merges the PCA coordinates with isolate metadata, calculates variance explained
-#   by each PC, and generates publication-ready PCA plots.
-#
-# Inputs:
-#   1. PLINK eigenvector file: *.eigenvec
-#   2. PLINK eigenvalue file: *.eigenval
-#   3. Metadata table containing isolate identifiers and geographic metadata
-#
-# Required metadata columns:
-#   Identifier, Continent, Country
-#
-# Optional metadata columns:
-#   Year, Group
-#
-# Outputs:
-#   1. Nuclear_SNP_PCA_PC1_PC2.pdf
-#   2. Nuclear_SNP_PCA_PC1_PC2.tsv
-#   3. Optional subset PCA plots
-#   4. Optional interactive HTML plot
-#
-# Author:
-#   This script was cleaned up with ChatGPT
 # ------------------------------------------------------------------------------
 
 suppressPackageStartupMessages({
