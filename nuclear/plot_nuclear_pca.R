@@ -1,7 +1,7 @@
 #!/usr/bin/env Rscript
 
 # ------------------------------------------------------------------------------
-# Plot PCA of nuclear SNP genotypes
+# plot_nuclear_pca.R
 # ------------------------------------------------------------------------------
 
 suppressPackageStartupMessages({
