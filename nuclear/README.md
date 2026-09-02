@@ -286,7 +286,7 @@ plink \
 Rscript convert_ibs_to_nexus.R
 ```
 
-Open the resulting `nuclear_neighbornet_with_traits.nex` file in SplitsTree and select the NeighborNet method to reproduce the network.
+Open the resulting `nuclear_neighbornet_with_traits.nex` file, provided in [`nuclear_neighbornet_with_traits.zip`](nuclear_neighbornet_with_traits.zip), in SplitsTree and select the NeighborNet method to reproduce the network. The Nexus TRAITS block includes the inferred karyotic-state annotations used to color the network in Figure 6C, as well as other metadata used for the nuclear population-structure visualizations.
 
 ---
 
