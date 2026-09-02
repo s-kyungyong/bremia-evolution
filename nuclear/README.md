@@ -85,6 +85,7 @@ for file in */*.per-base.bed.gz; do
     '
 done
 ```
+---
 
 ## 2. Variant calling
 
@@ -135,6 +136,8 @@ bcftools concat \
 bcftools index -t nuclear.raw.vcf.gz
 ```
 
+---
+
 ## 3. Variant filtering
 
 The nuclear VCF was restricted to biallelic SNPs with QUAL ≥30. Genotypes supported by depth <5 were set to missing. Allele-count and frequency tags were recalculated, and sites with ≥20% missing data or singleton alleles were excluded.
@@ -170,7 +173,7 @@ bcftools view \
 
 bcftools index -t nuclear.raw.biallelic.filtered.vcf.gz
 ```
-
+---
 ## 4. Principal component analysis
 
 SNPs were LD-pruned using a 50-variant window, a 10-variant step, and an `r²` threshold of 0.2 before PCA.
@@ -208,7 +211,7 @@ plink2 \
 ```bash
 Rscript plot_nuclear_pca.R
 ```
-
+---
 ## 5. ADMIXTURE analysis
 
 ADMIXTURE was evaluated from K = 2 to K = 10 using the LD-pruned PLINK dataset.
