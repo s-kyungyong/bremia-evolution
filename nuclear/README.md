@@ -2,10 +2,20 @@
 
 
 ## Data availability
-- [`BlacSF5-v10.2.fasta`](https://doi.org/10.5281/zenodo.21223912)
-- [`SF5_mitochondria.fasta`](https://doi.org/10.5281/zenodo.21223912)
-- [`nuclear.raw.vcf.gz`](https://doi.org/10.5281/zenodo.21223912)
-- [`data/genotype_metadata.txt`](../data/genotype_metadata.txt)
+
+Primary inputs and joint variant calls are deposited on [Zenodo](https://doi.org/10.5281/zenodo.21223912):
+
+- [`BlacSF5-v10.2.fasta`](https://doi.org/10.5281/zenodo.21223912) — nuclear reference assembly used for read alignment and variant calling
+- [`SF5_mitochondria.fasta`](https://doi.org/10.5281/zenodo.21223912) — mitochondrial reference combined with the nuclear assembly during alignment
+- [`nuclear.raw.vcf.gz`](https://doi.org/10.5281/zenodo.21223912) — joint nuclear variant calls used as input for SNP filtering
+- [`data/genotype_metadata.txt`](../data/genotype_metadata.txt) — isolate metadata and sequencing-QC measurements used for sample selection and plot annotation
+
+Derived outputs used for population-structure analyses are provided in this directory:
+
+- [`nuclear.filtered.ldpruned.pca.eigenval`](nuclear.filtered.ldpruned.pca.eigenval) and [`nuclear.filtered.ldpruned.pca.eigenvec`](nuclear.filtered.ldpruned.pca.eigenvec) — PLINK PCA outputs used by `plot_nuclear_pca.R`
+- [`admixture/`](admixture/) — ADMIXTURE Q matrices for K = 2–10 and the matching PLINK FAM file used by the ancestry-plotting scripts
+- [`nuclear.ibs.zip`](nuclear.ibs.zip) and [`nuclear.ibs.mdist.id`](nuclear.ibs.mdist.id) — compressed PLINK IBS-distance output and matching sample order used to prepare the NeighborNet input
+- [`nuclear_neighbornet_with_traits.zip`](nuclear_neighbornet_with_traits.zip) — Nexus output containing distances and isolate traits for visualization in SplitsTree
 
 ## Software versions
 
