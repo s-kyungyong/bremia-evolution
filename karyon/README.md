@@ -61,7 +61,7 @@ Each isolate is extracted from the joint nuclear VCF and restricted to its sampl
 
 **Inputs**
 
-- `nuclear.all_snps.vcf.gz`: joint nuclear SNP calls
+- `nuclear.raw.vcf.gz`: joint nuclear SNP calls
 - `confident_windows/*.nuclear.median_0.7_1.3x.bed`: isolate-specific confident windows
 - [`accessions.list`](accessions.list): VCF identifier-to-sample-name mapping
 
@@ -70,7 +70,7 @@ Each isolate is extracted from the joint nuclear VCF and restricted to its sampl
 - `isolate_confident_vcf/*.confident_windows.vcf.gz`: isolate-specific variant calls within confident windows and their tabix indexes
 
 ```bash
-vcf="nuclear.all_snps.vcf.gz"
+vcf="nuclear.raw.vcf.gz"
 sample_map="accessions.list"
 outdir="isolate_confident_vcf"
 mkdir -p "$outdir"
