@@ -1,9 +1,9 @@
 # Mitochondrial analyses
 
 ## Data availability
-- [`BlacSF5-v10.2.fasta`](https://doi.org/10.5281/zenodo.21223912)
-- [`SF5_mitochondria.fasta`](https://doi.org/10.5281/zenodo.21223912)
-- [`mitochondria.raw.vcf.gz`](https://doi.org/10.5281/zenodo.21223912)
+- [`BlacSF5-v10.2.fasta`](https://doi.org/10.5281/zenodo.21223912): nuclear reference assembly used for read alignment and variant calling
+- [`SF5_mitochondria.fasta`](https://doi.org/10.5281/zenodo.21223912): mitochondrial reference combined with the nuclear assembly during alignment
+- [`mitochondria.raw.vcf.gz`](https://doi.org/10.5281/zenodo.21223912): joint mitochondria variant calls used as input 
 
 ## Software versions
 
