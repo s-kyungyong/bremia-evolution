@@ -159,7 +159,7 @@ make_admixture_plot <- function(admix_long, K) {
   ) +
     geom_bar(stat = "identity", width = 1, linewidth = 0) +
     facet_grid(
-    K_value ~ plot_group,
+    ~ plot_group,
     scales = "free_x",
     space = "free_x"
   ) +
@@ -456,7 +456,7 @@ combined_admix_plot <- ggplot(
 ) +
   geom_bar(stat = "identity", width = 1, linewidth = 0) +
   facet_grid(
-    ~ plot_group,
+    K_value ~ plot_group,
     scales = "free_x",
     space = "free_x"
   ) +
