@@ -1,32 +1,19 @@
 # Karyon analyses
 
-This directory contains workflows used to characterize genome-wide allele-balance variation, classify isolates by inferred karyotic state, screen pairs of homokaryons as candidate components of heterokaryons, and compare observed heterokaryons with synthetic mixtures.
-
 ## Data availability
+Primary inputs and joint variant calls are deposited on [Zenodo](https://doi.org/10.5281/zenodo.21223912):  
 
-- [`../alignment/`](../alignment/): read-processing and alignment workflow that produces the deduplicated BAM files used here
-- `SF5.reference.fa`: combined BlacSF5-v10.2 nuclear and SF5 mitochondrial reference described in the [alignment README](../alignment/README.md)
-- `nuclear.all_snps.vcf.gz`: joint nuclear SNP calls used to generate isolate-specific confident-region VCFs
-- `nuclear.all_snps.biallelic.filtered.vcf.gz`: filtered biallelic nuclear SNP calls used for the homokaryon-pair screen
-- [`accessions.list`](accessions.list): two-column mapping between VCF identifiers and isolate/sample names
-- `metadata.list`: sample classifications used to distinguish inferred homokaryons and heterokaryons
-
-Large primary inputs, including BAM and VCF files, are not stored in this GitHub repository. Raw sequence data are available through NCBI under BioProject **PRJNA387192**, and reproducibility inputs and derived outputs will be deposited in Zenodo under [doi:10.5281/zenodo.21223912](https://doi.org/10.5281/zenodo.21223912).
-
-Derived outputs include isolate-specific callable-region BED and VCF files, per-isolate allele-balance tables, heterozygosity summaries, VCFvariance classifications, homokaryon-pair screening results, and allele-balance comparisons between observed and synthetic heterokaryons.
+- [`BlacSF5-v10.2.fasta`](https://doi.org/10.5281/zenodo.21223912): nuclear reference assembly used for read alignment and variant calling
+- [`SF5_mitochondria.fasta`](https://doi.org/10.5281/zenodo.21223912): mitochondrial reference combined with the nuclear assembly during alignment
+- [`nuclear.raw.vcf.gz`](https://doi.org/10.5281/zenodo.21223912): joint nuclear variant calls used as input for SNP filtering
 
 ## Software
-
-The workflow was developed with:
-
-- bcftools 1.23.1
-- FreeBayes 1.3.10
-- mosdepth 0.3.10
-- Python 3
-- R with ggplot2
-- samtools
-- tabix
-
+```text
+bcftools v1.23.1
+freebayes v1.3.10
+mosdepth v0.3.10
+samtools v1.23.1
+```
 ## Analyses
 
 ### 1. Defining confidently mappable nuclear regions
