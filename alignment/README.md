@@ -1,11 +1,11 @@
 # Read processing and alignment
 
 ## Data availability
-- [`sequencing datasets`](https://www.ncbi.nlm.nih.gov/bioproject/PRJNA387192)
-- [`BlacSF5-v10.2.fasta`](https://doi.org/10.5281/zenodo.21223912)
-- [`SF5_mitochondria.fasta`](https://doi.org/10.5281/zenodo.21223912)
+- [`sequencing datasets`](https://www.ncbi.nlm.nih.gov/bioproject/PRJNA387192): raw sequencing datasets deposited in NCBI*
+- [`BlacSF5-v10.2.fasta`](https://doi.org/10.5281/zenodo.21223912): nuclear reference assembly used for read alignment and variant calling
+- [`SF5_mitochondria.fasta`](https://doi.org/10.5281/zenodo.21223912): mitochondrial reference combined with the nuclear assembly during alignment
 
-Note that this BioProject also contains reads from other studies. The isolates included in this study are identified in the [genotype metadata](../data/genotype_metadata.txt).
+*Note that this BioProject also contains reads from other studies. The isolates included in this study are identified in the [genotype metadata](../data/genotype_metadata.txt).
 
 ## Software versions
 
