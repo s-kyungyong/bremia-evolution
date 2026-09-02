@@ -217,7 +217,7 @@ def main():
     if args.exclude is None:
         exclude = None
     else:
-        exclude = set(args.exclude)
+        exclude = {args.exclude}
     result = analyze_vcf_perl_compatible(
         input_vcf=args.input,
         cov=cov,
