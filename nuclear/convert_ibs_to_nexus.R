@@ -1,35 +1,7 @@
 #!/usr/bin/env Rscript
 
 # ------------------------------------------------------------------------------
-# Convert PLINK IBS distance matrix to Nexus format for NeighborNet analysis
-#
-# Description:
-#   This script reads a PLINK pairwise distance matrix generated with --distance,
-#   combines it with isolate metadata, and writes a Nexus file containing:
-#
-#     1. TAXA block
-#     2. DISTANCES block
-#     3. TRAITS block
-#
-#   The output Nexus file can be opened in SplitsTree for NeighborNet visualization
-#   with associated isolate traits.
-#
-# Inputs:
-#   1. PLINK distance matrix: *.mdist
-#   2. PLINK distance ID file: *.mdist.id
-#   3. Metadata table with isolate identifiers and trait columns
-#
-# Required metadata column:
-#   Identifier
-#
-# Optional metadata columns used as traits if present:
-#   Continent, State, Year, Group, MatingType
-#
-# Output:
-#   inclusive_neighbornet_with_traits.nex
-#
-# Author:
-#   This script was cleaned up with chatgpt 
+# convert_ibs_to_nexus.R
 # ------------------------------------------------------------------------------
 
 suppressPackageStartupMessages({
