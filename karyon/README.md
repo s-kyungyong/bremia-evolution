@@ -157,7 +157,7 @@ Rscript plot_allele_balance_distributions.R \
   representative_distributions/115.allele_balance
 ```
 
-The script used to color the NeighborNet by inferred karyotic state for Figure 6C still needs to be added or identified.
+Figure 6C was generated from the annotated `nuclear_neighbornet_with_traits.nex` file distributed in [`../nuclear/nuclear_neighbornet_with_traits.zip`](../nuclear/nuclear_neighbornet_with_traits.zip). The Nexus file contains the nuclear 1−IBS distance matrix together with isolate trait annotations, including inferred karyotic state. It can be opened in SplitsTree, analyzed with NeighborNet, and colored by the embedded karyon trait; no additional R plotting script is required.
 ---
 
 ### 5. Running VCFvariance
