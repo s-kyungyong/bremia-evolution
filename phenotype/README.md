@@ -3,7 +3,7 @@
 
 ## Data availability
 
-- [`data/phenotype_metadata.zip`](../data/phenotype_metadata.zip).
+- [`data/phenotype_metadata.zip`](../data/phenotype_metadata.zip): isolate phenotype metadata used for analyses in this section
 
 ## Analyses
 
