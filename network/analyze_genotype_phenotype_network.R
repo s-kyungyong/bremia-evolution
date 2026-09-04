@@ -1,40 +1,5 @@
 ################################################################################
 # analyze_genotype_phenotype_network.R
-#
-# Build a genotype-based network of sequenced Bremia lactucae isolates,
-# overlay phenotypically similar isolates, and formally test whether
-# phenotype-similar pairs are enriched for genetic similarity.
-#
-# CHANGES FROM THE PREVIOUS VERSION OF THIS SCRIPT
-# --------------------------------------------------------------------------
-#   - Metadata is now read from a SINGLE consolidated file containing
-#     sequencing ID, isolate name, karyon state, and (optionally) region,
-#     replacing the separate sequenced_isolates.txt + karyon.list.txt files.
-#   - Column auto-detection (find_column) was dropped since the metadata
-#     format is now fixed; column names are set explicitly in Section 1.
-#   - The genotype/phenotype-label permutation test (previously a separate
-#     script) is now integrated here, using the same isolate/edge-building
-#     functions as the plot, so the figure and the reported statistics are
-#     guaranteed to be generated from identical parameters.
-#   - Permutation is region-stratified by default (small regions are merged
-#     into "Other" to avoid underpowered strata), with a fallback to an
-#     unstratified permutation if no region column is supplied.
-#   - Plot edges are split into three mutually exclusive classes -
-#     genotype-only, phenotype-only, and shared (both) - so that shared
-#     edges render as a single solid line in a distinct color rather than
-#     two overlapping strokes. This is meant to make the PDF easy to
-#     select/restyle by edge class in Illustrator.
-#   - All objects needed for the companion Shiny app (shiny_app.R) are
-#     saved to network_data_for_shiny.rds at the end of this script.
-#
-# ID systems
-# --------------------------------------------------------------------------
-#   IBS matrix                 sequencing ID
-#   genotype_metadata.txt      sequencing ID <-> isolate name <-> karyon
-#                               <-> region (region optional)
-#   phenotype_metadata.zip     isolate name
-#
-# Internally, all network/statistical analyses use sequencing IDs.
 ################################################################################
 
 
