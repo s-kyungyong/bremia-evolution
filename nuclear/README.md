@@ -298,6 +298,23 @@ Population membership is derived from [`data/genotype_metadata.txt`](../data/gen
 
 Allelic richness and private allelic richness are rarefied to 80 gene copies in each population. Ho and Hs are calculated using all called genotypes in the retained samples and are not rarefied. The VCF is converted to a disk-backed GDS file and processed in chunks using SeqArray.
 
+The original analysis first extracted these samples from the complete filtered SNP dataset without applying additional site-level filtering:
+
+```bash
+awk '$2=="Europe" || $2 ~ /^USA/' poplist.txt | cut -f1 > eu_usa_samples.txt
+
+bcftools view \\
+  -S eu_usa_samples.txt \\
+  -m2 -M2 -v snps \\
+  -Oz \\
+  -o eu_usa.full_snps.vcf.gz \\
+  ../01.NUCLEAR/inclusive/inclusive.all_snps.biallelic.filtered.vcf.gz
+
+bcftools index -t eu_usa.full_snps.vcf.gz
+```
+
+Here, `poplist.txt` assigned the five French outgroup isolates separately from Europe. Because this step only subsets samples and repeats the biallelic-SNP restriction, the repository script uses the complete `nuclear.raw.biallelic.filtered.vcf.gz` and performs the identical Europe/USA sample selection internally from `genotype_metadata.txt`. No allele-frequency, missingness, or singleton filters are recalculated after population subsetting.
+
 **Inputs**
 
 - `nuclear.raw.biallelic.filtered.vcf.gz`: complete filtered nuclear SNP set generated in Section 3
