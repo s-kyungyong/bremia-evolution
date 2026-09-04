@@ -1,7 +1,5 @@
 # Genotype–phenotype network analyses
 
-This directory contains the workflow used to integrate genome-wide relatedness with virulence-phenotype similarity among sequenced *Bremia lactucae* isolates (Figure 8A–B).
-
 ## Data availability
 
 Primary and derived inputs are available elsewhere in this repository or through the associated deposits:
@@ -10,18 +8,12 @@ Primary and derived inputs are available elsewhere in this repository or through
 - [`../nuclear/nuclear.ibs.mdist.id`](../nuclear/nuclear.ibs.mdist.id): sample order for the IBS matrix
 - [`../data/genotype_metadata.txt`](../data/genotype_metadata.txt): sequencing identifiers, isolate names, geographic metadata, and inferred karyotic states
 - [`../data/phenotype_metadata.zip`](../data/phenotype_metadata.zip): historical differential-cultivar reactions; the analysis reads `phenotype_metadata.txt` directly from this archive
-- NCBI BioProject **PRJNA387192**: raw sequencing reads
-- [Zenodo doi:10.5281/zenodo.21223912](https://doi.org/10.5281/zenodo.21223912): deposited reproducibility inputs and derived outputs
+
 
 ## Software
-
-The analysis requires R with:
-
-- dplyr
-- ggplot2
-- ggrepel
-- igraph
-
+```
+```
+---
 ## Analysis
 
 ### Genotype–phenotype network and type-isolate comparisons (Figure 8A–B)
@@ -52,21 +44,5 @@ Extract the compressed IBS matrix once, then run the analysis from this director
 unzip -o ../nuclear/nuclear.ibs.zip -d ../nuclear
 Rscript analyze_genotype_phenotype_network.R
 ```
-
-**Outputs**
-
-The script writes outputs under `genotype_phenotype_network/`:
-
-- `genotype_network.pdf`: genotype-only network
-- `genotype_phenotype_network.pdf`: integrated network used for Figure 8A
-- `genotype_phenotype_coherence_stats.tsv`: observed statistics and permutation-test results
-- `permutation_null_distributions.rds`: permutation null distributions
-- `network_nodes.tsv`: plotted node metadata and coordinates
-- `genotype_only_edges.tsv`, `phenotype_only_edges.tsv`, and `shared_edges.tsv`: network edge tables
-- `pairwise_gower_distances.tsv`: pairwise phenotype distances and shared-cultivar counts
-- `type_isolate_background_rank_plot.pdf`: ranked European genomic-distance plot used for Figure 8B
-- `type_isolate_background_rank_data.tsv`: complete ranked European pair table
-- `type_isolate_background_highlighted_pairs.tsv`: phenotype-close type-isolate pairs highlighted in Figure 8B
-- `network_data_for_shiny.rds`: nodes, edges, colors, statistics, and parameters for the companion Shiny application
 
 Figure 8C, showing the first- and last-detected years of European type isolates, is generated from the historical phenotype records and is documented with the phenotype analyses.
