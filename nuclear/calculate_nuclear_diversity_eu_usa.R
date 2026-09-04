@@ -1,28 +1,7 @@
 #!/usr/bin/env Rscript
 
 # ==============================================================================
-# EU vs USA nuclear genetic diversity
-#
-# Full quality-filtered biallelic SNP set -- NO LD pruning, NO SNP thinning
-#
-# Statistics:
-#   1. Observed heterozygosity (Ho)
-#   2. Expected heterozygosity / gene diversity (Hs)
-#   3. Rarefied allelic richness (Ar)
-#   4. Rarefied private allelic richness (PAR)
-#
-# Important:
-#   - USA_modern, USA_old1, USA_old2, etc. are merged into "USA"
-#   - Only Europe and USA are analyzed
-#   - Ho/Hs use ALL individuals (Europe = 50; USA = 85)
-#   - Ar and private allelic richness are explicitly rarefied to the same
-#     number of gene copies, correcting for unequal sample size
-#   - Genotypes are processed in chunks using SeqArray/GDS.
-#   - The complete filtered SNP set is retained.
-#
-# Requires:
-#   BiocManager::install("SeqArray")
-#   install.packages(c("tidyverse"))
+# calculate_nuclear_diversity_eu_usa.R
 # ==============================================================================
 
 
