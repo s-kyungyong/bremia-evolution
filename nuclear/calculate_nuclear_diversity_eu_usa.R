@@ -12,8 +12,8 @@
 #   4. Rarefied private allelic richness (PAR)
 #
 # Important:
-#   - USA_modern, USA_old1, USA_old2, etc. are merged into "USA"
-#   - Only Europe and USA are analyzed
+#   - Population assignments are derived from genotype metadata
+#   - Only the defined Europe and USA comparison groups are analyzed
 #   - Ho/Hs use ALL individuals (Europe = 50; USA = 85)
 #   - Ar and private allelic richness are explicitly rarefied to the same
 #     number of gene copies, correcting for unequal sample size
@@ -46,7 +46,7 @@ out_dir <- "eu_usa_diversity_out"
 # It only needs to be generated once.
 gds_path <- file.path(
   out_dir,
-  "inclusive.all_snps.biallelic.filtered.gds"
+  "nuclear.raw.biallelic.filtered.gds"
 )
 
 # Number of variants loaded into memory at a time.
@@ -127,6 +127,16 @@ if (anyDuplicated(poplist$iid)) {
 
 cat("\nPopulation counts derived from genotype metadata:\n")
 print(poplist %>% count(pop) %>% arrange(desc(n)))
+
+observed_counts <- table(factor(poplist$pop, levels = c("Europe", "USA")))
+expected_counts <- c(Europe = 50L, USA = 85L)
+
+if (!identical(as.integer(observed_counts), as.integer(expected_counts))) {
+  warning(
+    "Population sizes differ from the manuscript analysis (Europe = 50, USA = 85): ",
+    paste(names(observed_counts), observed_counts, collapse = ", ")
+  )
+}
 
 
 # ==============================================================================
