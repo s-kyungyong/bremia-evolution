@@ -1,7 +1,28 @@
 #!/usr/bin/env Rscript
 
 # ==============================================================================
-# calculate_nuclear_diversity_eu_usa.R
+# EU vs USA nuclear genetic diversity
+#
+# Full quality-filtered biallelic SNP set -- NO LD pruning, NO SNP thinning
+#
+# Statistics:
+#   1. Observed heterozygosity (Ho)
+#   2. Expected heterozygosity / gene diversity (Hs)
+#   3. Rarefied allelic richness (Ar)
+#   4. Rarefied private allelic richness (PAR)
+#
+# Important:
+#   - USA_modern, USA_old1, USA_old2, etc. are merged into "USA"
+#   - Only Europe and USA are analyzed
+#   - Ho/Hs use ALL individuals (Europe = 50; USA = 85)
+#   - Ar and private allelic richness are explicitly rarefied to the same
+#     number of gene copies, correcting for unequal sample size
+#   - Genotypes are processed in chunks using SeqArray/GDS.
+#   - The complete filtered SNP set is retained.
+#
+# Requires:
+#   BiocManager::install("SeqArray")
+#   install.packages(c("tidyverse"))
 # ==============================================================================
 
 
@@ -15,9 +36,9 @@ suppressPackageStartupMessages({
 # USER SETTINGS
 # ==============================================================================
 
-vcf_path <- "eu_usa.full_snps.vcf.gz"
+vcf_path <- "nuclear.raw.biallelic.filtered.vcf.gz"
 
-poplist_path <- "poplist.txt"
+metadata_path <- "../data/genotype_metadata.txt"
 
 out_dir <- "eu_usa_diversity_out"
 
@@ -53,52 +74,59 @@ dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
 
 
 # ==============================================================================
-# 1. READ POPULATION FILE
+# 1. READ SAMPLE METADATA AND DEFINE POPULATIONS
 # ==============================================================================
 
-poplist <- read_delim(
-  poplist_path,
+metadata <- read_delim(
+  metadata_path,
   delim = "\t",
-  col_names = c("iid", "pop"),
-  col_types = cols(
-    iid = col_character(),
-    pop = col_character()
-  ),
+  col_types = cols(.default = col_character()),
+  name_repair = "unique",
   trim_ws = TRUE
 )
 
+required_metadata_columns <- c(
+  "Identifier", "Continent", "Country", "Included in analyses"
+)
 
-if (any(is.na(poplist$iid) | is.na(poplist$pop))) {
-  
-  warning("Some rows in poplist.txt failed to parse:")
-  
-  print(
-    poplist %>%
-      filter(is.na(iid) | is.na(pop))
+missing_metadata_columns <- setdiff(required_metadata_columns, names(metadata))
+
+if (length(missing_metadata_columns) > 0L) {
+  stop(
+    "Missing required metadata column(s): ",
+    paste(missing_metadata_columns, collapse = ", ")
   )
 }
 
+# These isolates were classified as Outgroup_French in the population list
+# used for the manuscript analysis. They remain in broader nuclear analyses
+# but are excluded from the Europe-USA diversity comparison.
+european_outgroup_ids <- c("11210", "199", "11213", "192", "11359")
 
-# Merge every population beginning with USA into USA
-
-poplist <- poplist %>%
+poplist <- metadata %>%
+  transmute(
+    iid = as.character(Identifier),
+    continent = Continent,
+    country = Country,
+    included = tolower(`Included in analyses`) == "true"
+  ) %>%
+  filter(included) %>%
   mutate(
-    pop_original = pop,
-    pop = if_else(
-      str_starts(pop, "USA"),
-      "USA",
-      pop
+    pop = case_when(
+      continent == "Europe" & !iid %in% european_outgroup_ids ~ "Europe",
+      country == "United States" ~ "USA",
+      TRUE ~ NA_character_
     )
-  )
+  ) %>%
+  filter(!is.na(pop)) %>%
+  select(iid, pop)
 
+if (anyDuplicated(poplist$iid)) {
+  stop("Duplicate sample identifiers found in ", metadata_path)
+}
 
-cat("\nPopulation counts after merging USA groups:\n")
-
-print(
-  poplist %>%
-    count(pop) %>%
-    arrange(desc(n))
-)
+cat("\nPopulation counts derived from genotype metadata:\n")
+print(poplist %>% count(pop) %>% arrange(desc(n)))
 
 
 # ==============================================================================
