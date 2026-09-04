@@ -335,6 +335,48 @@ Rscript calculate_nuclear_diversity_eu_usa.R
 
 ---
 
-## 8. Additional demographic analyses
+## 8. Outgroup-f3 and pairwise cladality analyses
 
-The outgroup-`f3`, pairwise cladality, and historical allele-continuity analyses described in the manuscript are not yet reproduced by the scripts in this directory. Their workflows and supporting files should be added when they become available.
+[`analyze_nuclear_migration_fstatistics.R`](analyze_nuclear_migration_fstatistics.R) evaluates whether globally sampled isolates are more closely associated with the European or U.S. nuclear populations. It calculates outgroup-\(f_3\) statistics and pairwise qpWave cladality tests for the Europe-associated introduction set (Australia, Chile, Canada, and early and late Brazilian populations) and the USA-associated set (Japan, Mexico, and New Zealand).
+
+The analysis uses both `Outgroup_IL4` and `Outgroup_French` as right/outgroup populations. The required population labels are:
+
+- sources: `Europe` and `USA`
+- outgroups: `Outgroup_IL4` and `Outgroup_French`
+- Europe-associated populations: `Australia_1970`, `Chile_2002`, `Canada_2004`, `Brazil_early`, and `Brazil_late`
+- USA-associated populations: `Japan_2005`, `Mexico_2004`, and `NewZealand_2001`
+
+**Inputs**
+
+- `nuclear.raw.biallelic.filtered.geno`
+- `nuclear.raw.biallelic.filtered.snp`
+- `nuclear.raw.biallelic.filtered.ind`: population assignments in its third column, using the labels listed above
+
+**Outputs**
+
+- `outgroup_f3_europe_associated.csv`
+- `pairwise_cladality_europe_associated.csv`
+- `outgroup_f3_usa_associated.csv`
+- `pairwise_cladality_usa_associated.csv`
+
+Run with the default ADMIXTOOLS prefix:
+
+```bash
+Rscript analyze_nuclear_migration_fstatistics.R
+```
+
+Alternatively, provide the genotype prefix and output directory:
+
+```bash
+Rscript analyze_nuclear_migration_fstatistics.R \\
+  nuclear.raw.biallelic.filtered \\
+  nuclear_migration_fstatistics
+```
+
+The rank-0 qpWave \(P\) value is used as the pairwise cladality test: rejection indicates that the two populations are distinguishable relative to the specified outgroups.
+
+---
+
+## 9. Historical allele-continuity analysis
+
+The workflow used to calculate retention of informative alleles in historical and modern U.S. groups, including the approximately 98% and 96.1% values reported in the manuscript, is not yet provided in this directory and should be added when it becomes available.
