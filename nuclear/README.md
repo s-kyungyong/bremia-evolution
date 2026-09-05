@@ -294,12 +294,6 @@ Open the resulting `nuclear_neighbornet_with_traits.nex` file, provided in [`nuc
 
 [`calculate_nuclear_diversity_eu_usa.R`](calculate_nuclear_diversity_eu_usa.R) calculates observed heterozygosity (Ho), unbiased expected heterozygosity (Hs), rarefied allelic richness, and rarefied private allelic richness from the complete filtered biallelic nuclear SNP set without LD pruning or SNP thinning.
 
-Population membership is derived from [`data/genotype_metadata.txt`](../data/genotype_metadata.txt). The analysis retains samples marked `Included in analyses = TRUE`, assigns European isolates from `Continent = Europe`, and assigns U.S. isolates from `Country = United States`. Five isolates classified as `Outgroup_French` in the original population analysis (11210, 199, 11213, 192, and 11359) are explicitly excluded from the European group. This reproduces the manuscript comparison of 50 European and 85 U.S. isolates.
-
-Allelic richness and private allelic richness are rarefied to 80 gene copies in each population. Ho and Hs are calculated using all called genotypes in the retained samples and are not rarefied. The VCF is converted to a disk-backed GDS file and processed in chunks using SeqArray.
-
-The original analysis first extracted these samples from the complete filtered SNP dataset without applying additional site-level filtering:
-
 ```bash
 awk '$2=="Europe" || $2 ~ /^USA/' poplist.txt | cut -f1 > eu_usa_samples.txt
 
@@ -308,13 +302,10 @@ bcftools view \\
   -m2 -M2 -v snps \\
   -Oz \\
   -o eu_usa.full_snps.vcf.gz \\
-  ../01.NUCLEAR/inclusive/inclusive.all_snps.biallelic.filtered.vcf.gz
+  nuclear.raw.biallelic.filtered.vcf.gz
 
 bcftools index -t eu_usa.full_snps.vcf.gz
 ```
-
-Here, `poplist.txt` assigned the five French outgroup isolates separately from Europe. Because this step only subsets samples and repeats the biallelic-SNP restriction, the repository script uses the complete `nuclear.raw.biallelic.filtered.vcf.gz` and performs the identical Europe/USA sample selection internally from `genotype_metadata.txt`. No allele-frequency, missingness, or singleton filters are recalculated after population subsetting.
-
 **Inputs**
 
 - `nuclear.raw.biallelic.filtered.vcf.gz`: complete filtered nuclear SNP set generated in Section 3
@@ -327,8 +318,6 @@ Here, `poplist.txt` assigned the five French outgroup isolates separately from E
 - `rarefied_private_allelic_richness.csv`: total expected private allelic richness after rarefaction, with raw private-allele counts retained for reference
 - `missingness_summary.csv`: population-specific call-rate diagnostics
 
-Run from the `nuclear/` directory after making the filtered VCF available there:
-
 ```bash
 Rscript calculate_nuclear_diversity_eu_usa.R
 ```
@@ -337,14 +326,16 @@ Rscript calculate_nuclear_diversity_eu_usa.R
 
 ## 8. Outgroup-f3 and pairwise cladality analyses
 
-[`analyze_nuclear_migration_fstatistics.R`](analyze_nuclear_migration_fstatistics.R) evaluates whether globally sampled isolates are more closely associated with the European or U.S. nuclear populations. It calculates outgroup-\(f_3\) statistics and pairwise qpWave cladality tests for the Europe-associated introduction set (Australia, Chile, Canada, and early and late Brazilian populations) and the USA-associated set (Japan, Mexico, and New Zealand).
+[`analyze_nuclear_migration_fstatistics.R`](analyze_nuclear_migration_fstatistics.R) evaluates whether globally sampled isolates are more closely associated with the European or U.S. nuclear populations. It calculates outgroup-\(f_3\) statistics and pairwise qpWave cladality tests for the Europe-associated introduction set (Australia, Chile, Canada, and early and late Brazilian populations) and the USA-associated set (Japan, Mexico, and New Zealand). The analysis uses both `Outgroup_IL4` and `Outgroup_French` as right/outgroup populations. The required population labels are:
 
-The analysis uses both `Outgroup_IL4` and `Outgroup_French` as right/outgroup populations. The required population labels are:
-
-- sources: `Europe` and `USA`
-- outgroups: `Outgroup_IL4` and `Outgroup_French`
-- Europe-associated populations: `Australia_1970`, `Chile_2002`, `Canada_2004`, `Brazil_early`, and `Brazil_late`
-- USA-associated populations: `Japan_2005`, `Mexico_2004`, and `NewZealand_2001`
+```bash
+plink2 \
+  --allow-extra-chr \
+  --make-bed \
+  --out nuclear.raw.biallelic.filtered \
+  --set-missing-var-ids @:# \
+  --vcf nuclear.raw.biallelic.filtered.vcf.gz
+```
 
 **Inputs**
 
@@ -365,30 +356,11 @@ Run with the default ADMIXTOOLS prefix:
 Rscript analyze_nuclear_migration_fstatistics.R
 ```
 
-Alternatively, provide the genotype prefix and output directory:
-
-```bash
-Rscript analyze_nuclear_migration_fstatistics.R \\
-  nuclear.raw.biallelic.filtered \\
-  nuclear_migration_fstatistics
-```
-
-The rank-0 qpWave \(P\) value is used as the pairwise cladality test: rejection indicates that the two populations are distinguishable relative to the specified outgroups.
-
 ---
 
 ## 9. Historical allele-continuity analysis
 
-[`analyze_usa_historical_allele_continuity.R`](analyze_usa_historical_allele_continuity.R) evaluates whether alleles present in historical U.S. groups were retained in later or modern populations. The exact assignments of the 85 U.S. isolates are provided in [`usa_historical_groups.tsv`](usa_historical_groups.tsv): 2 `USA_old1`, 12 `USA_old2_early`, 8 `USA_old2_late`, and 63 `USA_modern` isolates.
-
-For each directional comparison, alleles observed at frequency ≥5% in the focal historical group are classified as informative and scored as retained when observed at least once in the recipient group. The comparisons are:
-
-- `USA_old1` → `USA_modern`
-- `USA_old2_early` → `USA_old2_late`
-- `USA_old2_early` → `USA_modern`
-- `USA_old2_late` → `USA_modern`
-
-The same script additionally calculates whole-genome pairwise IBS distance between focal and recipient isolates, identifies each focal isolate's nearest later or modern isolate, and summarizes the closest historical reference for each modern isolate in 500-kb windows containing at least 100 jointly called SNPs.
+[`analyze_usa_historical_allele_continuity.R`](analyze_usa_historical_allele_continuity.R) evaluates whether alleles present in historical U.S. groups were retained in later or modern populations. The exact assignments of the 85 U.S. isolates are provided in [`usa_historical_groups.tsv`](usa_historical_groups.tsv): 2 `USA_old1`, 12 `USA_old2_early`, 8 `USA_old2_late`, and 63 `USA_modern` isolates. This script additionally calculates whole-genome pairwise IBS distance between focal and recipient isolates, identifies each focal isolate's nearest later or modern isolate, and summarizes the closest historical reference for each modern isolate in 500-kb windows containing at least 100 jointly called SNPs.
 
 **Inputs**
 
@@ -410,4 +382,3 @@ Run from the `nuclear/` directory:
 Rscript analyze_usa_historical_allele_continuity.R
 ```
 
-The manuscript's approximately 98% and 96.1% values correspond to `informative_fraction_retained` for `old2_early_to_modern` and `old2_early_to_old2_late`, respectively.
