@@ -6,7 +6,7 @@ library(parallel)
 # Settings
 ###############################################################################
 
-plink_file <- "inclusive.filtered.ldpruned.additive.fixed.raw"
+plink_file <- "nuclear.raw.biallelic.filtered.ldpruned.additive.raw"
 
 usa_poplist <- "USA.poplist.txt"
 eu_poplist  <- "EU.poplist.txt"
