@@ -278,7 +278,47 @@ Rscript plot_pair_loh_ab_chromosome.R \
   --output LDG19_12174_vs_12184.Chr12.pdf
 ```
 
-The windowed \(1-\mathrm{IBS}\) calculation and plotting scripts used for Figure 7E have not yet been deposited.
+## 8. Compare overlapping LOH-compatible regions
+
+[`calculate_windowed_ibs.py`](calculate_windowed_ibs.py) extracts jointly callable SNPs, classifies pairwise genotype differences, and writes site-level data for the within-LDG and between-LDG comparisons. It also derives the overlap between the canonical LOH-compatible events carried by isolates 115 and 12174.
+
+```bash
+python3 calculate_windowed_ibs.py \
+  --vcf nuclear.raw.vcf.gz \
+  --region Chr12 \
+  --loh-track karyogram/homokaryon.canonical_events.tsv \
+  --carrier 115,12174 \
+  --pair 115:12165 \
+  --pair 115:12174 \
+  --window-class-dir confident_windows_1kb \
+  --coverage-classes strict,soft \
+  --matched-class-only \
+  --min-genotype-depth 15 \
+  --min-hom-allele-fraction 0.90 \
+  --min-het-allele-depth 2 \
+  --write-site-level \
+  --output-prefix results/loh_pairwise
+```
+
+Plot pairwise \(1-\mathrm{IBS}\) in 10-kb windows containing at least 50 jointly callable SNPs:
+
+```bash
+Rscript plot_windowed_ibs.R \
+  --sites-a results/loh_pairwise.115_vs_12165.sites.tsv.gz \
+  --sites-b results/loh_pairwise.115_vs_12174.sites.tsv.gz \
+  --label-a "115 vs. 12165 (within LDG5)" \
+  --label-b "115 vs. 12174 (LDG5 vs LDG19)" \
+  --shade-bed results/loh_pairwise.overlap_115_12174.bed \
+  --shade-label "Shared LOH-compatible sequence" \
+  --window-bp 10000 \
+  --min-sites-per-window 50 \
+  --xlim-mb 0,6.1 \
+  --out results/chr12_windowed_ibs.pdf
+```
+
+This produces Figure 7E and the genotype-category summaries used to compare opposite homozygous alleles inside the overlapping regions.
+
+[`make_shared_loh_core.py`](make_shared_loh_core.py) provides an additional comparator-support-based reconstruction of the shared LOH core directly from pairwise HMM tracks. It was used as a diagnostic check of the overlap but is not required to generate Figure 7E.
 
 ## Derived outputs
 
@@ -290,6 +330,9 @@ The workflow produces:
 - HMM model fits and posterior probabilities;
 - LDG-level canonical LOH-compatible events and karyogram summaries;
 - combined structural-variant breakpoint annotations;
-- chromosome-level LOH profile plots.
+- chromosome-level LOH profile plots;
+- shared-LOH interval and genotype-category summaries;
+- site-level and 10-kb-window pairwise \(1-\mathrm{IBS}\) tables;
+- the Figure 7E windowed-distance plot.
 
-Figure 7A is generated from the annotated NeighborNet workflow documented in [`nuclear/`](../nuclear/). Figure 7B and Figure 7C-D are reproduced by the scripts in this directory. Figure 7E remains pending recovery of the windowed-distance scripts.
+Figure 7A is generated from the annotated NeighborNet workflow documented in [`nuclear/`](../nuclear/). Figures 7B-E are reproduced by the scripts in this directory.
