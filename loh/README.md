@@ -10,6 +10,7 @@ The joint and filtered nuclear VCF files used by this workflow were generated as
 
 ```text
 PLINK v1.9.0-b.8
+manta v1.6.0
 samtools
 bcftools v1.23.1
 mosdepth v0.3.10
