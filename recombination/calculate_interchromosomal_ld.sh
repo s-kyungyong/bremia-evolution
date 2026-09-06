@@ -5,7 +5,7 @@ set -euo pipefail
 # SETTINGS
 ###############################################################################
 
-PFILE="inclusive_unpruned"
+PFILE="nuclear.raw.biallelic.filtered.unpruned"
 
 OUTDIR="ld_decay_balanced"
 INTERDIR="${OUTDIR}/interchromosomal"
