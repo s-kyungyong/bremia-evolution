@@ -465,6 +465,33 @@ rownames(final_group_table) <- NULL
 print(ldg_ranking)
 print(final_group_table)
 
+# Write reproducible outputs used by the downstream LOH workflow
+write.table(
+  cutoff_summary,
+  file = "ldg_cutoff_summary.tsv",
+  sep = "\t",
+  quote = FALSE,
+  row.names = FALSE
+)
+
+ldg_metadata <- data.frame(
+  Identifier = final_group_table$isolate,
+  LDG = ifelse(
+    final_group_table$low_divergence_group_size == 1,
+    "Singleton",
+    final_group_table$low_divergence_group
+  ),
+  stringsAsFactors = FALSE
+)
+
+write.table(
+  ldg_metadata,
+  file = "LDG.list",
+  sep = "\t",
+  quote = FALSE,
+  row.names = FALSE
+)
+
 # -----------------------------
 # Confirm validation group recovery
 # -----------------------------
