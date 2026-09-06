@@ -4,7 +4,12 @@ This directory contains the workflow used to identify low-divergence groups (LDG
 
 ## Data availability
 
-The joint and filtered nuclear VCF files used by this workflow were generated as described in [`nuclear/`](../nuclear/). Deduplicated read alignments were generated as described in [`alignment/`](../alignment/). Large input files and derived analysis outputs are available through [Zenodo](https://doi.org/10.5281/zenodo.21223912).
+Primary inputs and joint variant calls are deposited on [Zenodo](https://doi.org/10.5281/zenodo.21223912):
+
+- [`BlacSF5-v10.2.fasta`](https://doi.org/10.5281/zenodo.21223912): nuclear reference assembly used for read alignment and variant calling
+- [`SF5_mitochondria.fasta`](https://doi.org/10.5281/zenodo.21223912): mitochondrial reference combined with the nuclear assembly during alignment
+- [`nuclear.raw.vcf.gz`](https://doi.org/10.5281/zenodo.21223912): joint nuclear variant calls used as input for SNP filtering
+
 
 ## Software
 
