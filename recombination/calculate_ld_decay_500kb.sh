@@ -5,7 +5,7 @@ set -euo pipefail
 # USER SETTINGS
 ###############################################################################
 
-PFILE="inclusive_unpruned"
+PFILE="nuclear.raw.biallelic.filtered.unpruned"
 
 USA_KEEP="USA_all.txt"
 EU_KEEP="EU_all.txt"
