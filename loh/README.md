@@ -173,9 +173,111 @@ awk 'NR > 1 && $2 != "Singleton" {print $1, $2}' LDG.list |
 
 Each comparison produces model-comparison and parameter tables, HMM input and posterior bins, state diagnostics, and the final LOH-compatible track calls.
 
-## 5. Reproduce Figure 7
+## 5. Aggregate LOH-compatible tracks
 
-The final R plotting script used to aggregate LOH-compatible tracks and generate the Figure 7 panels has not yet been deposited. This section will be completed after that script is recovered from the cluster.
+[`aggregate_loh_karyogram.R`](aggregate_loh_karyogram.R) combines pairwise HMM tracks into LDG-level canonical events while preventing LDGs with more isolate pairs from contributing disproportionate weight. The input karyotype table must contain `Identifier`, `Karyon`, and `LDG` columns.
+
+```bash
+Rscript aggregate_loh_karyogram.R \
+  --karyotype karyotype.tsv \
+  --tracks-dir loh_hmm_pairwise/ \
+  --karyon-class Homokaryon \
+  --chrom-sizes SF5.reference.fa.fai \
+  --merge-gap-bp 5000 \
+  --karyogram-bin-bp 100000 \
+  --exclude-ldg LDG12,LDG26,LDG30 \
+  --output-prefix karyogram/homokaryon
+```
+
+The script writes canonical-event, LDG-eligibility, karyogram-bin, and summary-statistics tables together with a karyogram PDF used for Figure 7B.
+
+## 6. Identify structural-variant breakpoints
+
+Manta was run separately for the isolate pairs used to examine interruptions between LOH-compatible tracks. BAM directories `33` and `72` are alternative internal identifiers for isolates `12165` and `11009`, respectively.
+
+```bash
+configManta.py \
+  --bam ../../../001.Merge_Final/115/115.dedup.sorted.filtered.fixed.dedup.bam \
+  --referenceFasta ../../../0000.Reference/SF5.reference.fa \
+  --runDir manta/115
+
+configManta.py \
+  --bam ../../../001.Merge_Final/33/33.dedup.sorted.bam \
+  --referenceFasta ../../../0000.Reference/SF5.reference.fa \
+  --runDir manta/12165
+
+configManta.py \
+  --bam ../../../001.Merge_Final/74/74.dedup.sorted.fixed.dedup.bam \
+  --referenceFasta ../../../0000.Reference/SF5.reference.fa \
+  --runDir manta/74
+
+configManta.py \
+  --bam ../../../001.Merge_Final/72/72.dedup.sorted.bam \
+  --referenceFasta ../../../0000.Reference/SF5.reference.fa \
+  --runDir manta/11009
+
+for sample in 115 12165 74 11009; do
+  "manta/${sample}/runWorkflow.py" -m local -j 20
+done
+```
+
+Convert the single-isolate Manta VCFs to the combined breakpoint table accepted by the chromosome plotting script:
+
+```bash
+python3 manta_vcf_to_breakpoints.py \
+  --input 115=manta/115/results/variants/diploidSV.vcf.gz \
+  --input 12165=manta/12165/results/variants/diploidSV.vcf.gz \
+  --input 74=manta/74/results/variants/diploidSV.vcf.gz \
+  --input 11009=manta/11009/results/variants/diploidSV.vcf.gz \
+  --output compared_isolates.manta.breakpoints.tsv
+```
+
+The output retains breakpoint confidence intervals, filtering status, precision, genotype quality, and paired-read and split-read support.
+
+## 7. Plot chromosome-level LOH profiles
+
+[`plot_pair_loh_ab_chromosome.R`](plot_pair_loh_ab_chromosome.R) plots normalized coverage, HMM posterior probability, relative allele-balance shift, refined LOH-compatible tracks, and optional structural-variant or mapping-break annotations.
+
+Figure 7C:
+
+```bash
+Rscript plot_pair_loh_ab_chromosome.R \
+  --hmm-bins loh_hmm_pairwise/LDG5/LDG5_115_vs_12165.hmm_bins.tsv.gz \
+  --hmm-tracks loh_hmm_pairwise/LDG5/LDG5_115_vs_12165.hmm_tracks.tsv \
+  --coverage-summary mosdepth_1kb_confident_summary.tsv \
+  --window-class-dir confident_windows_1kb \
+  --sv-breakpoints compared_isolates.manta.breakpoints.tsv \
+  --isolate 115 \
+  --comparator 12165 \
+  --chromosome Chr12 \
+  --sv-min-alt-support 5 \
+  --sv-min-split-support 5 \
+  --sv-require-pass FALSE \
+  --sv-require-precise TRUE \
+  --sv-buffer-bp 5000 \
+  --mapping-gap-bp 10000 \
+  --mapping-buffer-bp 5000 \
+  --break-max-gap-bp 0 \
+  --coverage-smooth-windows 1 \
+  --output LDG5_115_vs_12165.Chr12.pdf
+```
+
+Figure 7D:
+
+```bash
+Rscript plot_pair_loh_ab_chromosome.R \
+  --hmm-bins loh_hmm_pairwise/LDG19/LDG19_12174_vs_12184.hmm_bins.tsv.gz \
+  --hmm-tracks loh_hmm_pairwise/LDG19/LDG19_12174_vs_12184.hmm_tracks.tsv \
+  --coverage-summary mosdepth_1kb_confident_summary.tsv \
+  --window-class-dir confident_windows_1kb \
+  --isolate 12174 \
+  --comparator 12184 \
+  --chromosome Chr12 \
+  --coverage-smooth-windows 1 \
+  --output LDG19_12174_vs_12184.Chr12.pdf
+```
+
+The windowed \(1-\mathrm{IBS}\) calculation and plotting scripts used for Figure 7E have not yet been deposited.
 
 ## Derived outputs
 
@@ -185,4 +287,8 @@ The workflow produces:
 - per-isolate coverage and mappability classifications;
 - pairwise directional allele-balance summaries;
 - HMM model fits and posterior probabilities;
-- chromosome-scale LOH-compatible track calls.
+- LDG-level canonical LOH-compatible events and karyogram summaries;
+- combined structural-variant breakpoint annotations;
+- chromosome-level LOH profile plots.
+
+Figure 7A is generated from the annotated NeighborNet workflow documented in [`nuclear/`](../nuclear/). Figure 7B and Figure 7C-D are reproduced by the scripts in this directory. Figure 7E remains pending recovery of the windowed-distance scripts.
