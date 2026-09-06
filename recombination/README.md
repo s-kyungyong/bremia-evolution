@@ -3,14 +3,6 @@
 ## Data availability
 
 
-The \(\bar r_D\) analyses use the LD-pruned additive PLINK export:
-
-```text
-inclusive.filtered.ldpruned.additive.fixed.raw
-```
-
-They additionally require `EU.poplist.txt` and `USA.poplist.txt`, with isolate identifier, region, and karyotic state in three tab-separated columns. These files can be generated from the genotype metadata; they are not currently deposited because the genotype metadata is still being finalized.
-
 ## Software
 
 ```
