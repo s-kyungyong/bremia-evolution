@@ -1,7 +1,5 @@
 # Loss-of-heterozygosity analyses
 
-This directory contains the workflow used to identify low-divergence groups (LDGs) and detect chromosome-scale, LOH-compatible allele-balance shifts among closely related isolates.
-
 ## Data availability
 
 Primary inputs and joint variant calls are deposited on [Zenodo](https://doi.org/10.5281/zenodo.21223912):
@@ -16,12 +14,11 @@ Primary inputs and joint variant calls are deposited on [Zenodo](https://doi.org
 ```text
 PLINK v1.9.0-b.8
 manta v1.6.0
-samtools
+samtools v1.23.1
 bcftools v1.23.1
 mosdepth v0.3.10
-R with poppr, adegenet, vcfR, and ggplot2
-Python 3 with numpy, pandas, scipy, and numba
 ```
+---
 
 ## 1. Identify low-divergence groups
 
@@ -59,6 +56,7 @@ Assign isolates to LDGs using complete-linkage clustering with a \(1-\mathrm{IBS
 ```bash
 Rscript find_low_divergence_group.R
 ```
+---
 
 ## 2. Define confidently mappable windows
 
@@ -108,6 +106,7 @@ python3 define_windows.py \
 ```
 
 The script writes one `*.window_classes_1kb.bed` file per isolate and a combined coverage summary.
+---
 
 ## 3. Calculate directional allele-balance shifts
 
@@ -139,6 +138,7 @@ awk 'NR > 1 && $2 != "Singleton" {print $2}' LDG.list |
 ```
 
 For each LDG, the script writes pairwise allele-balance bins, classified directional-shift bins, provisional directional tracks, and a parameter table.
+---
 
 ## 4. Fit pairwise LOH HMMs
 
@@ -178,6 +178,7 @@ awk 'NR > 1 && $2 != "Singleton" {print $1, $2}' LDG.list |
 ```
 
 Each comparison produces model-comparison and parameter tables, HMM input and posterior bins, state diagnostics, and the final LOH-compatible track calls.
+---
 
 ## 5. Aggregate LOH-compatible tracks
 
@@ -196,35 +197,19 @@ Rscript aggregate_loh_karyogram.R \
 ```
 
 The script writes canonical-event, LDG-eligibility, karyogram-bin, and summary-statistics tables together with a karyogram PDF used for Figure 7B.
+---
 
 ## 6. Identify structural-variant breakpoints
 
-Manta was run separately for the isolate pairs used to examine interruptions between LOH-compatible tracks. BAM directories `33` and `72` are alternative internal identifiers for isolates `12165` and `11009`, respectively.
+Manta was run separately for the isolate pairs used to examine interruptions between LOH-compatible tracks. 
 
 ```bash
 configManta.py \
-  --bam ../../../001.Merge_Final/115/115.dedup.sorted.filtered.fixed.dedup.bam \
-  --referenceFasta ../../../0000.Reference/SF5.reference.fa \
-  --runDir manta/115
-
-configManta.py \
-  --bam ../../../001.Merge_Final/33/33.dedup.sorted.bam \
-  --referenceFasta ../../../0000.Reference/SF5.reference.fa \
+  --bam 12165.dedup.sorted.bam \
+  --referenceFasta reference.fa \
   --runDir manta/12165
 
-configManta.py \
-  --bam ../../../001.Merge_Final/74/74.dedup.sorted.fixed.dedup.bam \
-  --referenceFasta ../../../0000.Reference/SF5.reference.fa \
-  --runDir manta/74
-
-configManta.py \
-  --bam ../../../001.Merge_Final/72/72.dedup.sorted.bam \
-  --referenceFasta ../../../0000.Reference/SF5.reference.fa \
-  --runDir manta/11009
-
-for sample in 115 12165 74 11009; do
-  "manta/${sample}/runWorkflow.py" -m local -j 20
-done
+manta/12165/runWorkflow.py" -m local -j 20
 ```
 
 Convert the single-isolate Manta VCFs to the combined breakpoint table accepted by the chromosome plotting script:
@@ -239,7 +224,7 @@ python3 manta_vcf_to_breakpoints.py \
 ```
 
 The output retains breakpoint confidence intervals, filtering status, precision, genotype quality, and paired-read and split-read support.
-
+---
 ## 7. Plot chromosome-level LOH profiles
 
 [`plot_pair_loh_ab_chromosome.R`](plot_pair_loh_ab_chromosome.R) plots normalized coverage, HMM posterior probability, relative allele-balance shift, refined LOH-compatible tracks, and optional structural-variant or mapping-break annotations.
@@ -282,7 +267,7 @@ Rscript plot_pair_loh_ab_chromosome.R \
   --coverage-smooth-windows 1 \
   --output LDG19_12174_vs_12184.Chr12.pdf
 ```
-
+---
 ## 8. Compare overlapping LOH-compatible regions
 
 [`calculate_windowed_ibs.py`](calculate_windowed_ibs.py) extracts jointly callable SNPs, classifies pairwise genotype differences, and writes site-level data for the within-LDG and between-LDG comparisons. It also derives the overlap between the canonical LOH-compatible events carried by isolates 115 and 12174.
@@ -324,20 +309,5 @@ Rscript plot_windowed_ibs.R \
 This produces Figure 7E and the genotype-category summaries used to compare opposite homozygous alleles inside the overlapping regions.
 
 [`make_shared_loh_core.py`](make_shared_loh_core.py) provides an additional comparator-support-based reconstruction of the shared LOH core directly from pairwise HMM tracks. It was used as a diagnostic check of the overlap but is not required to generate Figure 7E.
-
-## Derived outputs
-
-The workflow produces:
-
-- isolate assignments to LDGs;
-- per-isolate coverage and mappability classifications;
-- pairwise directional allele-balance summaries;
-- HMM model fits and posterior probabilities;
-- LDG-level canonical LOH-compatible events and karyogram summaries;
-- combined structural-variant breakpoint annotations;
-- chromosome-level LOH profile plots;
-- shared-LOH interval and genotype-category summaries;
-- site-level and 10-kb-window pairwise \(1-\mathrm{IBS}\) tables;
-- the Figure 7E windowed-distance plot.
 
 Figure 7A is generated from the annotated NeighborNet workflow documented in [`nuclear/`](../nuclear/). Figures 7B-E are reproduced by the scripts in this directory.
