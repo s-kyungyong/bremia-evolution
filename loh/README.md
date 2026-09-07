@@ -63,6 +63,16 @@ Rscript find_low_divergence_group.R
 **Inputs**
 
 - `*.dedup.sorted.bam`: deduplicated read alignments
+- corresponding BAM indexes (`*.bam.bai`)
+- combined SF5 reference used for alignment
+
+**Outputs**
+
+- `*.filtered.bam` and `*.filtered.bam.bai`: mapping-quality- and flag-filtered alignments
+- `mosdepth_1kb/*.mosdepth.regions.bed.gz`: mean depth in 1-kb windows
+- `mosdepth_1kb/*.mosdepth.thresholds.bed.gz`: numbers of bases meeting the 1×, 5×, and 10× thresholds
+- `confident_windows_1kb/*.window_classes_1kb.bed`: per-isolate strict, soft, and hard window classifications
+- `mosdepth_1kb_confident_summary.tsv`: combined per-isolate coverage summary
 
 Filter alignments and calculate depth in 1-kb windows:
 
@@ -105,10 +115,24 @@ python3 define_windows.py \
   --atomic_window_bp 1000
 ```
 
-The script writes one `*.window_classes_1kb.bed` file per isolate and a combined coverage summary.
 ---
 
 ## 3. Calculate directional allele-balance shifts
+
+**Inputs**
+
+- `nuclear.raw.vcf.gz` and `nuclear.raw.vcf.gz.tbi`: joint nuclear variant calls containing allele-depth fields
+- `LDG.list`: isolate-to-LDG assignments from Section 1
+- `confident_windows_1kb/*.window_classes_1kb.bed`: per-isolate window classifications from Section 2
+
+**Outputs**
+
+For each LDG:
+
+- `directional_shifts/LDG*.pair_ab_bins.tsv.gz`: pairwise allele-balance summaries
+- `directional_shifts/LDG*.directional_shift_bins.tsv.gz`: classified directional-shift bins
+- `directional_shifts/LDG*.directional_shift_tracks.tsv`: provisional directional tracks
+- `directional_shifts/LDG*.directional_shift_parameters.tsv`: analysis parameters
 
 For every multi-isolate LDG, calculate pairwise differences in median allele balance in 3-kb summary bins. Genotypes require depth of at least 15, and candidate bins require at least 10 informative sites.
 
@@ -137,10 +161,25 @@ awk 'NR > 1 && $2 != "Singleton" {print $2}' LDG.list |
   done
 ```
 
-For each LDG, the script writes pairwise allele-balance bins, classified directional-shift bins, provisional directional tracks, and a parameter table.
 ---
 
 ## 4. Fit pairwise LOH HMMs
+
+**Inputs**
+
+- `LDG.list`: isolate-to-LDG assignments
+- `directional_shifts/LDG*.directional_shift_bins.tsv.gz`: classified directional-shift bins from Section 3
+
+**Outputs**
+
+For each within-LDG isolate pair:
+
+- `*.hmm_model_comparison.tsv`: fitted candidate-model comparison
+- `*.hmm_parameters.tsv`: selected-model parameters
+- `*.hmm_input_bins.tsv.gz`: bins supplied to the HMM
+- `*.hmm_bins.tsv.gz`: posterior state probabilities by bin
+- `*.hmm_tracks.tsv`: refined LOH-compatible tracks
+- `*.hmm_state_diagnostics.tsv`: state-identifiability diagnostics
 
 Fit the pair-specific HMM to every within-LDG isolate pair:
 
@@ -177,10 +216,23 @@ awk 'NR > 1 && $2 != "Singleton" {print $1, $2}' LDG.list |
   done
 ```
 
-Each comparison produces model-comparison and parameter tables, HMM input and posterior bins, state diagnostics, and the final LOH-compatible track calls.
 ---
 
 ## 5. Aggregate LOH-compatible tracks
+
+**Inputs**
+
+- `karyotype.tsv`: isolate metadata containing `Identifier`, `Karyon`, and `LDG`
+- `loh_hmm_pairwise/LDG*/*.hmm_tracks.tsv`: pairwise LOH-compatible tracks from Section 4
+- `SF5.reference.fa.fai`: chromosome sizes from the indexed SF5 reference
+
+**Outputs**
+
+- `karyogram/homokaryon.canonical_events.tsv`: aggregated LDG-level events and their carriers
+- `karyogram/homokaryon.ldg_eligibility.tsv`: LDG inclusion and completion summary
+- `karyogram/homokaryon.karyogram_bins.tsv`: LDG-weighted event frequencies by genomic bin
+- `karyogram/homokaryon.summary_stats.tsv`: aggregate analysis statistics
+- `karyogram/homokaryon.karyogram.pdf`: Figure 7B karyogram
 
 [`aggregate_loh_karyogram.R`](aggregate_loh_karyogram.R) combines pairwise HMM tracks into LDG-level canonical events while preventing LDGs with more isolate pairs from contributing disproportionate weight. The input karyotype table must contain `Identifier`, `Karyon`, and `LDG` columns.
 
@@ -196,10 +248,19 @@ Rscript aggregate_loh_karyogram.R \
   --output-prefix karyogram/homokaryon
 ```
 
-The script writes canonical-event, LDG-eligibility, karyogram-bin, and summary-statistics tables together with a karyogram PDF used for Figure 7B.
 ---
 
 ## 6. Identify structural-variant breakpoints
+
+**Inputs**
+
+- deduplicated BAM and BAM-index files for isolates `115`, `12165`, `74`, and `11009`
+- the indexed combined SF5 reference
+- `manta/<isolate>/results/variants/diploidSV.vcf.gz`: per-isolate Manta calls
+
+**Outputs**
+
+- `compared_isolates.manta.breakpoints.tsv`: combined, sample-labeled structural-variant breakpoint table used in Section 7
 
 Manta was run separately for the isolate pairs used to examine interruptions between LOH-compatible tracks. 
 
@@ -226,6 +287,18 @@ python3 manta_vcf_to_breakpoints.py \
 The output retains breakpoint confidence intervals, filtering status, precision, genotype quality, and paired-read and split-read support.
 ---
 ## 7. Plot chromosome-level LOH profiles
+
+**Inputs**
+
+- pair-specific `*.hmm_bins.tsv.gz` and `*.hmm_tracks.tsv` files from Section 4
+- `mosdepth_1kb_confident_summary.tsv` and `confident_windows_1kb/*.window_classes_1kb.bed` from Section 2
+- `compared_isolates.manta.breakpoints.tsv` from Section 6 when breakpoint annotations are requested
+
+**Outputs**
+
+- chromosome-level LOH profile PDFs for Figures 7C, 7D, and S11
+- `*.breaks.tsv`: classifications of interruptions within refined LOH-compatible tracks
+- `*.breaks.summary.tsv`: counts of retained structural-variant breakpoints and classified interruptions
 
 [`plot_pair_loh_ab_chromosome.R`](plot_pair_loh_ab_chromosome.R) plots normalized coverage, HMM posterior probability, relative allele-balance shift, refined LOH-compatible tracks, and optional structural-variant or mapping-break annotations.
 
@@ -269,6 +342,22 @@ Rscript plot_pair_loh_ab_chromosome.R \
 ```
 ---
 ## 8. Compare overlapping LOH-compatible regions
+
+**Inputs**
+
+- `nuclear.raw.vcf.gz` and `nuclear.raw.vcf.gz.tbi`: joint nuclear variant calls
+- `karyogram/homokaryon.canonical_events.tsv`: canonical LOH-compatible events from Section 5
+- `confident_windows_1kb/*.window_classes_1kb.bed`: per-isolate window classifications from Section 2
+
+**Outputs**
+
+- `results/loh_pairwise.tract_<isolate>.bed`: canonical event intervals carried by each focal isolate
+- `results/loh_pairwise.overlap_115_12174.bed`: overlap between the two focal isolates’ canonical events
+- `results/loh_pairwise.<sample_a>_vs_<sample_b>.sites.tsv.gz`: jointly callable site-level genotype data
+- `results/loh_pairwise.summary.tsv`: genotype-category summaries by pair and region
+- `results/loh_pairwise.summary_by_class_pair.tsv`: summaries stratified by coverage-class pairing
+- `results/chr12_windowed_ibs.pdf`: Figure 7E
+- `results/chr12_windowed_ibs.windowed_ibs.tsv`: plotted window-level \(1-\mathrm{IBS}\) values
 
 [`calculate_windowed_ibs.py`](calculate_windowed_ibs.py) extracts jointly callable SNPs, classifies pairwise genotype differences, and writes site-level data for the within-LDG and between-LDG comparisons. It also derives the overlap between the canonical LOH-compatible events carried by isolates 115 and 12174.
 
