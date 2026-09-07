@@ -4,8 +4,7 @@
 
 Primary inputs and joint variant calls are deposited on [Zenodo](https://doi.org/10.5281/zenodo.21223912):
 
-- [`BlacSF5-v10.2.fasta`](https://doi.org/10.5281/zenodo.21223912): nuclear reference assembly used for read alignment and variant calling
-- [`SF5_mitochondria.fasta`](https://doi.org/10.5281/zenodo.21223912): mitochondrial reference combined with the nuclear assembly during alignment
+- `reference.fa`: combined SF5 nuclear and mitochondrial reference used for read alignment and variant calling; component assemblies are deposited on [Zenodo](https://doi.org/10.5281/zenodo.21223912)
 - [`nuclear.raw.vcf.gz`](https://doi.org/10.5281/zenodo.21223912): joint nuclear variant calls used as input for SNP filtering
 
 
@@ -224,7 +223,7 @@ awk 'NR > 1 && $2 != "Singleton" {print $1, $2}' LDG.list |
 
 - `karyotype.tsv`: isolate metadata containing `Identifier`, `Karyon`, and `LDG`
 - `loh_hmm_pairwise/LDG*/*.hmm_tracks.tsv`: pairwise LOH-compatible tracks from Section 4
-- `SF5.reference.fa.fai`: chromosome sizes from the indexed SF5 reference
+- `reference.fa.fai`: chromosome sizes from the indexed SF5 reference
 
 **Outputs**
 
@@ -241,7 +240,7 @@ Rscript aggregate_loh_karyogram.R \
   --karyotype karyotype.tsv \
   --tracks-dir loh_hmm_pairwise/ \
   --karyon-class Homokaryon \
-  --chrom-sizes SF5.reference.fa.fai \
+  --chrom-sizes reference.fa.fai \
   --merge-gap-bp 5000 \
   --karyogram-bin-bp 100000 \
   --exclude-ldg LDG12,LDG26,LDG30 \
