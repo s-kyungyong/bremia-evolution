@@ -130,7 +130,7 @@ Identifier	Sample	Isolate		BioProject	BioSample	Num. datasets		Year listed	Conti
 10639	71	BL32EU				1		2015	Europe					251.95	0.912336	2		2.35256	0.0143127	FALSE																	
 11515	96	PR03/16				1		2016	South America	Brazil				1117.15	0.876035	2		39.3037	0.773953	TRUE		0.028489516	Heterokaryon	Heterokaryon	Heterokaryon			61018754	1092732	1.790813362				+	+		
 11520	101	PR04/16				1		2016	South America	Brazil				1445.7	0.887566	2		36.3964	0.760979	TRUE		0.0279495	Heterokaryon	Heterokaryon	Heterokaryon			59788754	1066895	1.784440933				+	+		
-11286	42B	PR14/16				1		2016	South America	Brazil				4695.92	0.912733	2		25.512	0.730602	TRUE		0.027290834	Heterokaryon	Heterokaryon	Heterokaryon			58058959	1026024	1.767210466				+	+		
+11286	0	PR14/16				1		2016	South America	Brazil				4695.92	0.912733	2		25.512	0.730602	TRUE		0.027290834	Heterokaryon	Heterokaryon	Heterokaryon			58058959	1026024	1.767210466				+	+		
 11294	256	PR06/16				1		2016	South America	Brazil				2736.33	0.912382	2		8.37621	0.403984	FALSE																	
 11581	219	PR16/16				1		2016	South America	Brazil				490.67	0.876082	2		8.3365	0.405934	FALSE																	
 11166	218	181/16				1		2016	South America	Brazil				261.47	0.911985	2		2.24299	0.00559991	FALSE																	
@@ -175,7 +175,7 @@ Identifier	Sample	Isolate		BioProject	BioSample	Num. datasets		Year listed	Conti
 11896	149	C19M2143				1		2019	North America	United States	San Luis Obispo	CA		1061.01	0.865229	2		22.7237	0.712784	TRUE		0.02794381	Heterokaryon	Heterokaryon	Heterokaryon			67783959	1006162	1.48436594		B1		+		+	
 11895	148	C19M2142				1		2019	North America	United States	San Luis Obispo	CA		1412.75	0.894864	2		20.0144	0.698585	TRUE		0.027642995	Heterokaryon	Heterokaryon	Heterokaryon			67828959	1042300	1.53665929		B1			-		
 11529	145	C19M2089				1		2019	North America	United States	Yolo	CA		618.7	0.857183	2		17.5729	0.681623	TRUE		0.01746109	Homokaryon	Homokaryon	Homokaryon			65253959	598205	0.91673365		B2		+	-	+	
-11536	78A	C19M2147				1		2019	North America	United States	San Luis Obispo	CA		264.83	0.779576	2		12.7408	0.603654	TRUE		0.023582118	Heterokaryon	Heterokaryon	Heterokaryon			60580000	856822	1.414364477		B2		+		+	
+11536	152	C19M2147				1		2019	North America	United States	San Luis Obispo	CA		264.83	0.779576	2		12.7408	0.603654	TRUE		0.023582118	Heterokaryon	Heterokaryon	Heterokaryon			60580000	856822	1.414364477		B2		+		+	
 11899	156	C19M2208				1		2019	North America	United States	Monterey	CA		1369.83	0.907213	2		9.32196	0.283377	FALSE																	
 11894	147	C19M2091				1		2019	North America	United States	Yolo	CA		791.67	0.876433	2		8.72373	0.442094	FALSE												B2					
 11535	151	C19M2146				1		2019	North America	United States	San Luis Obispo	CA		288.26	0.822286	2		6.49062	0.259098	FALSE												B1					
