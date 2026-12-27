@@ -1,6 +1,6 @@
 # bremia-evolution
 
-[![Preprint](https://img.shields.io/badge/Preprint-coming%20soon-B31B1B)](PREPRINT_URL)
+[![Preprint](https://img.shields.io/badge/Preprint-coming%20soon-B31B1B)](https://www.biorxiv.org/content/10.64898/2026.12.25.776141v1)
 [![Zenodo](https://img.shields.io/badge/Zenodo-10.5281%2Fzenodo.21223912-1682D4?logo=zenodo&logoColor=white)](https://doi.org/10.5281/zenodo.21223912)
 [![BioProject](https://img.shields.io/badge/NCBI-PRJNA387192-4A90E2)](https://www.ncbi.nlm.nih.gov/bioproject/PRJNA387192)
 
